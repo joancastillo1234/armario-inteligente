@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -14,27 +15,72 @@ import '../../domain/models/enums.dart';
 import '../../providers/app_providers.dart';
 import '../widgets/dialogo_paleta.dart';
 
-/// Una fotografía preparada que espera la clasificación del usuario.
-class _Pendiente {
-  _Pendiente({
-    required this.nombre,
-    required this.fotoPath,
-    required this.thumbPath,
-    required this.principal,
-    required this.secundarios,
-  });
+/// Estado de procesado de cada fotografía del lote.
+enum EstadoPendiente {
+  esperando,
+  preparando,
+  analizandoIA,
+  listo,
+  error;
 
-  final String fotoPath;
-  final String thumbPath;
-  String nombre;
-  Categoria categoria = Categoria.otrosComplementos;
-  Color principal;
-  final List<Color> secundarios;
+  bool get ocupado => this == esperando || this == preparando || this == analizandoIA;
 }
 
-/// Importación por lotes de fotografías: prepara las imágenes, detecta
-/// el color principal localmente y permite clasificar cada prenda
-/// antes de guardar.
+/// Una fotografía del lote de importación con TODA su ficha editable.
+///
+/// Conserva todas las características que la IA obtuvo, no solo la
+/// categoría: colores, estilo, formalidad, material, estaciones,
+/// temperaturas y atributos físicos.
+class _Pendiente {
+  _Pendiente({required this.rutaOrigen, required this.nombre});
+
+  /// Archivo original elegido por el usuario (solo lectura, nunca se borra
+  /// desde aquí).
+  final String rutaOrigen;
+
+  /// Rutas de la foto optimizada y la miniatura, creadas al preparar la
+  /// imagen.
+  String fotoPath = '';
+  String thumbPath = '';
+
+  String nombre;
+  String subcategoria = '';
+  Categoria categoria = Categoria.otrosComplementos;
+  Color principal = colorDeHex('#9E9E9E');
+  final List<Color> secundarios = [];
+  String material = '';
+  String manga = '';
+  String cuello = '';
+  String corte = '';
+  String ajuste = '';
+  String longitud = '';
+  String cierre = '';
+  String estampado = '';
+  String textura = '';
+  String detalles = '';
+  Estilo estilo = Estilo.casual;
+  double formalidad = 2;
+  Set<Estacion> estaciones = Estacion.values.toSet();
+  double? tempMin;
+  double? tempMax;
+  double? confianzaIA;
+  bool colorEditadoManual = false;
+
+  EstadoPendiente estado = EstadoPendiente.esperando;
+  String? error;
+
+  String get nombreSeguro =>
+      nombre.trim().isEmpty ? 'Prenda' : nombre.trim();
+}
+
+/// Importación por lotes de fotografías.
+///
+/// Cada imagen se prepara localmente (optimización + detección de color
+/// con separación del fondo) y, si la IA está configurada, se analiza
+/// automáticamente. Los resultados van a una ficha PENDIENTE completa que
+/// el usuario revisa y edita; nada se guarda hasta que él lo decide, y
+/// entonces el guardado es transaccional: o se guardan todas las prendas
+/// del lote o ninguna.
 class ImportarScreen extends ConsumerStatefulWidget {
   const ImportarScreen({super.key});
 
@@ -45,6 +91,7 @@ class ImportarScreen extends ConsumerStatefulWidget {
 class _ImportarScreenState extends ConsumerState<ImportarScreen> {
   final List<_Pendiente> _pendientes = [];
   bool _procesando = false;
+  bool _guardando = false;
   bool _iaActiva = false;
   int _total = 0;
 
@@ -72,6 +119,8 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
   @override
   Widget build(BuildContext context) {
     final esquema = Theme.of(context).colorScheme;
+    final enProceso = _procesando || _guardando;
+    final listas = _pendientes.where((x) => x.estado == EstadoPendiente.listo).length;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Importar fotografías')),
@@ -85,7 +134,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                   children: [
                     Expanded(
                       child: FilledButton.icon(
-                        onPressed: _procesando ? null : _elegirFotos,
+                        onPressed: enProceso ? null : _elegirFotos,
                         icon: const Icon(Icons.photo_library),
                         label: const Text('Elegir fotografías'),
                       ),
@@ -93,7 +142,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                     if (Platform.isAndroid) ...[
                       const SizedBox(width: 8),
                       FilledButton.tonalIcon(
-                        onPressed: _procesando ? null : _hacerFoto,
+                        onPressed: enProceso ? null : _hacerFoto,
                         icon: const Icon(Icons.photo_camera),
                         label: const Text('Cámara'),
                       ),
@@ -107,22 +156,17 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                 ),
                 if (_iaActiva)
                   Text(
-                    'IA activada: se intentará identificar la categoría de cada prenda. Revisa el resultado antes de guardar.',
+                    'IA activada: cada foto se identificará automáticamente. '
+                    'Revisa cada ficha antes de guardar.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
-                if (_procesando)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        SizedBox(width: 12),
-                        Text('Preparando imágenes…'),
-                      ],
+                if (_procesando && _pendientes.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      'Analizando… $listas de ${_pendientes.length} listas '
+                      '(puedes ir editando las que ya están).',
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
               ],
@@ -147,9 +191,10 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                           ),
                           const SizedBox(height: 8),
                           const Text(
-                            'Se optimizarán automáticamente y la app intentará '
-                            'detectar el color principal. Revisa la categoría '
-                            'de cada prenda antes de guardar.',
+                            'Se optimizarán, se detectará su color y, si '
+                            'tienes la IA activada, se identificarán '
+                            'automáticamente. Revisa cada ficha y guarda '
+                            'cuando quieras.',
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -173,119 +218,328 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: FilledButton.icon(
-                  onPressed: _procesando ? null : _guardarTodo,
-                  icon: const Icon(Icons.save),
-                  label: Text('Guardar ${_pendientes.length} prendas'),
+                  onPressed:
+                      (enProceso || _pendientes.any((x) => x.estado.ocupado))
+                          ? null
+                          : _guardarTodo,
+                  icon: _guardando
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.save),
+                  label: Text(
+                      'Guardar ${_pendientes.where((x) => x.estado != EstadoPendiente.error).length} prendas'),
                 ),
               ),
             ),
     );
   }
 
+  // ------------------------------- Filas ----------------------------------
+
   Widget _fila(_Pendiente item, int indice) {
+    final esquema = Theme.of(context).colorScheme;
+    final enProceso = _procesando || _guardando;
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.file(
+      child: ExpansionTile(
+        initiallyExpanded: item.estado == EstadoPendiente.error,
+        leading: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Stack(
+            children: [
+              Image.file(
                 File(item.thumbPath),
-                width: 64,
-                height: 64,
+                width: 56,
+                height: 56,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
-                  width: 64,
-                  height: 64,
+                  width: 56,
+                  height: 56,
                   color: item.principal.withValues(alpha: 0.2),
                   child: Icon(Icons.checkroom, color: item.principal),
                 ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextFormField(
-                    initialValue: item.nombre,
-                    decoration: const InputDecoration(
-                      labelText: 'Nombre',
-                      isDense: true,
+              if (item.estado.ocupado)
+                Container(
+                  width: 56,
+                  height: 56,
+                  color: Colors.black38,
+                  child: const Center(
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white),
                     ),
-                    onChanged: (v) => item.nombre = v,
                   ),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<Categoria>(
-                    initialValue: item.categoria,
-                    decoration: const InputDecoration(
-                      labelText: 'Categoría',
-                      isDense: true,
-                    ),
-                    isExpanded: true,
-                    items: [
-                      for (final c in Categoria.values)
-                        DropdownMenuItem(value: c, child: Text(c.etiqueta)),
-                    ],
-                    onChanged: (c) => setState(() {
-                      if (c != null) item.categoria = c;
-                    }),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Text(
-                        'Temperatura: ${item.categoria.tempMinDefecto.toStringAsFixed(0)}…${item.categoria.tempMaxDefecto.toStringAsFixed(0)} °C',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const Spacer(),
-                      CirculoColor(color: item.principal, tamano: 24),
-                      for (final c in item.secundarios) ...[
-                        const SizedBox(width: 4),
-                        CirculoColor(color: c, tamano: 18),
-                      ],
-                      IconButton(
-                        tooltip: 'Cambiar color principal',
-                        icon: const Icon(Icons.palette_outlined, size: 20),
-                        onPressed: () async {
-                          final elegido = await showDialog<Color>(
-                            context: context,
-                            builder: (_) => DialogoPaleta(
-                                colorInicial: item.principal),
-                          );
-                          if (elegido != null) {
-                            setState(() => item.principal = elegido);
-                          }
-                        },
-                      ),
-                      IconButton(
-                        tooltip: 'Quitar de la lista',
-                        icon: const Icon(Icons.close, size: 20),
-                        onPressed: () => setState(() {
-                          _pendientes.removeAt(indice);
-                        }),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
+              if (item.estado == EstadoPendiente.listo)
+                Positioned(
+                  right: 2,
+                  bottom: 2,
+                  child: Icon(Icons.check_circle,
+                      size: 18, color: esquema.primary),
+                ),
+            ],
+          ),
+        ),
+        title: Text(
+          item.nombreSeguro,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
+        subtitle: Text(
+          switch (item.estado) {
+            EstadoPendiente.esperando => 'En cola…',
+            EstadoPendiente.preparando => 'Preparando imagen…',
+            EstadoPendiente.analizandoIA => 'Identificando con IA…',
+            EstadoPendiente.listo =>
+              '${item.categoria.etiqueta}'
+              '${item.confianzaIA != null ? ' · IA ${(_confianza(item) * 100).round()}%' : ''}',
+            EstadoPendiente.error => item.error ?? 'Error al procesar',
+          },
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 12,
+            color: item.estado == EstadoPendiente.error
+                ? esquema.error
+                : esquema.onSurfaceVariant,
+          ),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (item.estado == EstadoPendiente.error)
+              IconButton(
+                tooltip: 'Reintentar',
+                icon: const Icon(Icons.refresh),
+                onPressed: () => _reintentar(item),
               ),
+            IconButton(
+              tooltip: 'Quitar de la lista',
+              icon: const Icon(Icons.close, size: 20),
+              onPressed: enProceso
+                  ? null
+                  : () => setState(() {
+                        _pendientes.removeAt(indice);
+                      }),
             ),
           ],
         ),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+            child: Column(
+              children: [
+                TextFormField(
+                  initialValue: item.nombre,
+                  enabled: !item.estado.ocupado,
+                  decoration: const InputDecoration(
+                      labelText: 'Nombre', isDense: true),
+                  onChanged: (v) => item.nombre = v,
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  initialValue: item.subcategoria,
+                  enabled: !item.estado.ocupado,
+                  decoration: const InputDecoration(
+                    labelText: 'Subcategoría (opcional)',
+                    isDense: true,
+                  ),
+                  onChanged: (v) => item.subcategoria = v,
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<Categoria>(
+                  initialValue: item.categoria,
+                  enabled: !item.estado.ocupado,
+                  decoration: const InputDecoration(
+                      labelText: 'Categoría', isDense: true),
+                  isExpanded: true,
+                  items: [
+                    for (final c in Categoria.values)
+                      DropdownMenuItem(value: c, child: Text(c.etiqueta)),
+                  ],
+                  onChanged: (c) => setState(() {
+                    if (c != null) {
+                      item.categoria = c;
+                      item.tempMin ??= null;
+                    }
+                  }),
+                ),
+                const SizedBox(height: 10),
+                _coloresFila(item),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<Estilo>(
+                        initialValue: item.estilo,
+                        enabled: !item.estado.ocupado,
+                        decoration: const InputDecoration(
+                            labelText: 'Estilo', isDense: true),
+                        items: [
+                          for (final e in Estilo.values)
+                            DropdownMenuItem(
+                                value: e, child: Text(e.etiqueta)),
+                        ],
+                        onChanged: (e) => setState(() {
+                          if (e != null) item.estilo = e;
+                        }),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextFormField(
+                        initialValue: item.material,
+                        enabled: !item.estado.ocupado,
+                        decoration: const InputDecoration(
+                          labelText: 'Material',
+                          isDense: true,
+                        ),
+                        onChanged: (v) => item.material = v,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text('Estaciones',
+                    style: Theme.of(context).textTheme.labelSmall),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final e in Estacion.values)
+                      FilterChip(
+                        label: Text(e.etiqueta,
+                            style: const TextStyle(fontSize: 12)),
+                        selected: item.estaciones.contains(e),
+                        onSelected: item.estado.ocupado
+                            ? null
+                            : (sel) => setState(() {
+                                  sel
+                                      ? item.estaciones.add(e)
+                                      : item.estaciones.remove(e);
+                                }),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        initialValue:
+                            item.tempMin?.toStringAsFixed(0) ?? '',
+                        enabled: !item.estado.ocupado,
+                        decoration: const InputDecoration(
+                          labelText: 'Temp. mín (°C)',
+                          isDense: true,
+                        ),
+                        keyboardType: TextInputType.number,
+                        onChanged: (v) =>
+                            item.tempMin = double.tryParse(
+                                v.trim().replaceAll(',', '.')),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextFormField(
+                        initialValue:
+                            item.tempMax?.toStringAsFixed(0) ?? '',
+                        enabled: !item.estado.ocupado,
+                        decoration: const InputDecoration(
+                          labelText: 'Temp. máx (°C)',
+                          isDense: true,
+                        ),
+                        keyboardType: TextInputType.number,
+                        onChanged: (v) =>
+                            item.tempMax = double.tryParse(
+                                v.trim().replaceAll(',', '.')),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Temperatura por defecto de la categoría: '
+                  '${item.categoria.tempMinDefecto.toStringAsFixed(0)}…'
+                  '${item.categoria.tempMaxDefecto.toStringAsFixed(0)} °C '
+                  '(se usará si dejas los campos vacíos).',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
+  double _confianza(_Pendiente item) => item.confianzaIA ?? 0;
+
+  Widget _coloresFila(_Pendiente item) {
+    return Row(
+      children: [
+        CirculoColor(color: item.principal, tamano: 28),
+        const SizedBox(width: 4),
+        for (final c in item.secundarios.take(4)) ...[
+          const SizedBox(width: 4),
+          CirculoColor(color: c, tamano: 20),
+        ],
+        const Spacer(),
+        IconButton(
+          tooltip: 'Cambiar color principal',
+          icon: const Icon(Icons.palette_outlined, size: 20),
+          onPressed: item.estado.ocupado ? null : () => _elegirPrincipal(item),
+        ),
+        IconButton(
+          tooltip: 'Añadir color secundario',
+          icon: const Icon(Icons.add_circle_outline, size: 20),
+          onPressed: item.estado.ocupado ? null : () => _elegirSecundario(item),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _elegirPrincipal(_Pendiente item) async {
+    final elegido = await showDialog<Color>(
+      context: context,
+      builder: (_) => DialogoPaleta(
+          colorInicial: item.principal, titulo: 'Color principal'),
+    );
+    if (elegido != null) {
+      setState(() {
+        item.principal = elegido;
+        item.colorEditadoManual = true;
+      });
+    }
+  }
+
+  Future<void> _elegirSecundario(_Pendiente item) async {
+    final elegido = await showDialog<Color>(
+      context: context,
+      builder: (_) => DialogoPaleta(
+          colorInicial: item.principal, titulo: 'Color secundario'),
+    );
+    if (elegido != null) {
+      setState(() {
+        item.secundarios.add(elegido);
+        item.colorEditadoManual = true;
+      });
+    }
+  }
+
+  // --------------------------- Captura y proceso --------------------------
+
   Future<void> _elegirFotos() async {
     try {
       final archivos = await FilePicker.pickFiles(type: FileType.image);
-      final rutas = archivos
-          .map((f) => f.path)
-          .whereType<String>()
-          .toList();
+      final rutas =
+          archivos.map((f) => f.path).whereType<String>().toList();
       await _procesar(rutas);
     } catch (e) {
       _error('No se pudo elegir las imágenes: $e');
@@ -305,15 +559,10 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
 
   Future<void> _procesar(List<String> rutas) async {
     if (rutas.isEmpty) return;
-    setState(() => _procesando = true);
 
-    final servicio = ref.read(imageServiceProvider);
-
-    final yaHay = _total + _pendientes.length;
-    final cupo = 1000 - yaHay;
+    final cupo = 1000 - _total - _pendientes.length;
     if (cupo <= 0) {
       _error('El armario está lleno (máximo 1 000 prendas).');
-      setState(() => _procesando = false);
       return;
     }
     final aceptadas = rutas.take(cupo).toList();
@@ -329,84 +578,208 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
       }
     }
 
+    setState(() => _procesando = true);
+
+    // Añadir todas las entradas en cola y procesarlas una a una para que
+    // la interfaz siga viva y el usuario vea el progreso de cada foto.
+    final nuevos = <_Pendiente>[];
     for (final ruta in aceptadas) {
-      try {
-        final nombreBase = p.basenameWithoutExtension(ruta)
-            .replaceAll(RegExp(r'[_\-]+'), ' ')
-            .trim();
-        final r = await servicio.preparar(ruta, nombre: nombreBase);
-        final analisis = await servicio.analizarColoresArchivo(r.foto);
-
-        // Clasificación automática con IA si está configurada.
-        SugerenciaReconocimiento? sugerencia;
-        if (configIA != null) {
-          sugerencia = await ref.read(reconocimientoProvider).analizar(
-                rutaFoto: r.foto,
-                config: configIA,
-                nombrePista: nombreBase,
-              );
-        }
-
-        if (mounted) {
-          setState(() {
-            final item = _Pendiente(
-              nombre: nombreBase.isEmpty
-                  ? 'Prenda ${_pendientes.length + 1}'
-                  : _mayuscula(nombreBase),
-              fotoPath: r.foto,
-              thumbPath: r.miniatura,
-              principal:
-                  analisis != null ? colorDeHex(analisis.principal) : colorDePaleta(paletaBase[1].$2),
-              secundarios: analisis != null
-                  ? analisis.secundarios.map(colorDeHex).toList()
-                  : const <Color>[],
-            );
-            if (sugerencia?.categoria != null) {
-              item.categoria = sugerencia!.categoria!;
-            }
-            _pendientes.add(item);
-          });
-        }
-      } catch (_) {
-        _error('No se pudo procesar: ${p.basename(ruta)}');
-      }
+      var nombreBase = p.basenameWithoutExtension(ruta)
+          .replaceAll(RegExp(r'[_\-]+'), ' ')
+          .trim();
+      if (nombreBase.length > 60) nombreBase = nombreBase.substring(0, 60);
+      final item = _Pendiente(
+        rutaOrigen: ruta,
+        nombre: nombreBase.isEmpty
+            ? 'Prenda ${_pendientes.length + nuevos.length + 1}'
+            : _mayuscula(nombreBase),
+      );
+      item.estado = EstadoPendiente.preparando;
+      item.error = null;
+      nuevos.add(item);
     }
+    if (mounted) setState(() => _pendientes.addAll(nuevos));
+
+    for (final item in nuevos) {
+      await _procesarItem(item, configIA);
+    }
+
     await _refrescarConteo();
     if (mounted) setState(() => _procesando = false);
   }
 
-  Future<void> _guardarTodo() async {
-    setState(() => _procesando = true);
-    final repo = ref.read(itemRepoProvider);
+  /// Prepara y analiza UNA fotografía, actualizando su estado en pantalla.
+  Future<void> _procesarItem(_Pendiente item, ConfigIA? configIA) async {
+    void refrescar() {
+      if (mounted) setState(() {});
+    }
+
     try {
-      for (final item in _pendientes) {
-        await repo.insertar(ItemsCompanion.insert(
-          nombre: item.nombre.trim().isEmpty
-              ? 'Prenda'
-              : item.nombre.trim(),
+      refrescar();
+      final servicio = ref.read(imageServiceProvider);
+
+      // 1. Optimizar y crear miniatura.
+      final r = await servicio.preparar(item.rutaOrigen, nombre: item.nombre);
+      item.fotoPath = r.foto;
+      item.thumbPath = r.miniatura;
+
+      // 2. Color local (separando el fondo cuando se puede).
+      final analisis = await servicio.analizarColoresArchivo(r.foto);
+      if (analisis != null && !item.colorEditadoManual) {
+        item.principal = colorDeHex(analisis.$1);
+        item.secundarios
+          ..clear()
+          ..addAll(analisis.$2.map(colorDeHex).take(3));
+      }
+      item.estado = EstadoPendiente.analizandoIA;
+      refrescar();
+
+      // 3. IA si está configurada.
+      if (configIA != null) {
+        final sugerencia = await ref.read(reconocimientoProvider).analizar(
+              rutaFoto: r.foto,
+              config: configIA,
+              nombrePista: item.nombre,
+            );
+        _aplicarSugerencia(item, sugerencia);
+      }
+      item.estado = EstadoPendiente.listo;
+      item.error = null;
+      refrescar();
+    } on ErrorIA catch (e) {
+      item.estado = EstadoPendiente.error;
+      item.error = '${e.titulo}: ${e.mensaje}';
+      refrescar();
+    } catch (e) {
+      item.estado = EstadoPendiente.error;
+      item.error = 'No se pudo procesar la imagen: $e';
+      refrescar();
+    }
+  }
+
+  /// Aplica una sugerencia IA a la ficha pendiente, campo a campo.
+  void _aplicarSugerencia(_Pendiente item, SugerenciaReconocimiento s) {
+    item.confianzaIA = s.confianza;
+    if (s.nombre != null) item.nombre = s.nombre!;
+    if (s.categoria != null) item.categoria = s.categoria!;
+    if (s.subcategoria != null) item.subcategoria = s.subcategoria!;
+    if (s.colorPrincipal?.hex != null && !item.colorEditadoManual) {
+      item.principal = colorDeHex(s.colorPrincipal!.hex!);
+    }
+    if (s.coloresSecundarios.isNotEmpty && !item.colorEditadoManual) {
+      for (final c in s.coloresSecundarios) {
+        if (c.hex == null) continue;
+        final color = colorDeHex(c.hex!);
+        if (color != item.principal && !item.secundarios.contains(color)) {
+          item.secundarios.add(color);
+        }
+        if (item.secundarios.length >= 3) break;
+      }
+    }
+    if (s.material != null) item.material = s.material!;
+    if (s.manga != null) item.manga = s.manga!;
+    if (s.cuello != null) item.cuello = s.cuello!;
+    if (s.corte != null) item.corte = s.corte!;
+    if (s.ajuste != null) item.ajuste = s.ajuste!;
+    if (s.longitud != null) item.longitud = s.longitud!;
+    if (s.cierre != null) item.cierre = s.cierre!;
+    if (s.estampado != null) item.estampado = s.estampado!;
+    if (s.textura != null) item.textura = s.textura!;
+    if (s.detalles != null) item.detalles = s.detalles!;
+    if (s.estilo != null) item.estilo = s.estilo!;
+    if (s.formalidad != null) item.formalidad = s.formalidad!.toDouble();
+    if (s.estaciones.isNotEmpty) item.estaciones = s.estaciones;
+    if (s.tempMin != null) item.tempMin = s.tempMin;
+    if (s.tempMax != null) item.tempMax = s.tempMax;
+  }
+
+  /// Reintenta una fotografía que falló.
+  Future<void> _reintentar(_Pendiente item) async {
+    if (item.estado.ocupado) return;
+    ConfigIA? configIA;
+    if (_iaActiva) {
+      try {
+        configIA = await ref.read(configIAProvider.future);
+        if (configIA != null && !configIA.valida) configIA = null;
+      } catch (_) {
+        configIA = null;
+      }
+    }
+    item.estado = EstadoPendiente.preparando;
+    item.error = null;
+    setState(() {});
+    await _procesarItem(item, configIA);
+  }
+
+  // ------------------------------ Guardado --------------------------------
+
+  /// Guarda TODAS las fichas listas en una única transacción: o se guardan
+  /// todas o no se guarda ninguna. Así no hay guardados parciales
+  /// silenciosos ni duplicados al reintentar.
+  Future<void> _guardarTodo() async {
+    final guardables = _pendientes
+        .where((x) => x.estado != EstadoPendiente.error && !x.estado.ocupado)
+        .toList();
+    if (guardables.isEmpty) return;
+
+    setState(() => _guardando = true);
+    try {
+      final lote = <ItemsCompanion>[];
+      for (final item in guardables) {
+        final tempMin = item.tempMin ?? item.categoria.tempMinDefecto;
+        final tempMax = item.tempMax ?? item.categoria.tempMaxDefecto;
+        lote.add(ItemsCompanion.insert(
+          nombre: item.nombreSeguro,
           categoria: item.categoria,
           colorPrincipal: hexDeColor(item.principal),
+          subcategoria: Value(item.subcategoria.trim()),
           coloresSecundarios:
               Value(item.secundarios.map(hexDeColor).join(',')),
-          tempMin: Value(item.categoria.tempMinDefecto),
-          tempMax: Value(item.categoria.tempMaxDefecto),
+          estaciones: Value(item.estaciones.isEmpty
+              ? Estacion.values.toSet()
+              : item.estaciones),
+          tempMin: Value(tempMin),
+          tempMax: Value(tempMax),
+          estilo: Value(item.estilo),
+          formalidad: Value(item.formalidad.round()),
+          material: Value(item.material.trim().isEmpty ? null : item.material.trim()),
+          disponibilidad: const Value(Disponibilidad.disponible),
           fotoPath: Value(item.fotoPath),
           thumbPath: Value(item.thumbPath),
+          manga: Value(item.manga.trim().isEmpty ? null : item.manga.trim()),
+          cuello: Value(item.cuello.trim().isEmpty ? null : item.cuello.trim()),
+          corte: Value(item.corte.trim().isEmpty ? null : item.corte.trim()),
+          ajuste: Value(item.ajuste.trim().isEmpty ? null : item.ajuste.trim()),
+          longitud:
+              Value(item.longitud.trim().isEmpty ? null : item.longitud.trim()),
+          cierre: Value(item.cierre.trim().isEmpty ? null : item.cierre.trim()),
+          estampado: Value(
+              item.estampado.trim().isEmpty ? null : item.estampado.trim()),
+          textura:
+              Value(item.textura.trim().isEmpty ? null : item.textura.trim()),
+          detalles: Value(
+              item.detalles.trim().isEmpty ? null : item.detalles.trim()),
+          confianzaIA: Value(item.confianzaIA),
         ));
       }
+
+      await ref.read(itemRepoProvider).insertarVarias(lote);
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                '${_pendientes.length} prendas guardadas en el armario.'),
+                '${lote.length} prendas guardadas en el armario.'),
           ),
         );
         Navigator.of(context).pop();
       }
     } catch (e) {
-      _error('No se pudieron guardar las prendas: $e');
+      _error(
+          'No se pudo guardar el lote. No se guardó ninguna prenda y no se '
+          'ha perdido nada: revisa e inténtalo de nuevo. Detalle: $e');
     } finally {
-      if (mounted) setState(() => _procesando = false);
+      if (mounted) setState(() => _guardando = false);
     }
   }
 

@@ -210,6 +210,115 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _mangaMeta = const VerificationMeta('manga');
+  @override
+  late final GeneratedColumn<String> manga = GeneratedColumn<String>(
+    'manga',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cuelloMeta = const VerificationMeta('cuello');
+  @override
+  late final GeneratedColumn<String> cuello = GeneratedColumn<String>(
+    'cuello',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _corteMeta = const VerificationMeta('corte');
+  @override
+  late final GeneratedColumn<String> corte = GeneratedColumn<String>(
+    'corte',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ajusteMeta = const VerificationMeta('ajuste');
+  @override
+  late final GeneratedColumn<String> ajuste = GeneratedColumn<String>(
+    'ajuste',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _longitudMeta = const VerificationMeta(
+    'longitud',
+  );
+  @override
+  late final GeneratedColumn<String> longitud = GeneratedColumn<String>(
+    'longitud',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cierreMeta = const VerificationMeta('cierre');
+  @override
+  late final GeneratedColumn<String> cierre = GeneratedColumn<String>(
+    'cierre',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _estampadoMeta = const VerificationMeta(
+    'estampado',
+  );
+  @override
+  late final GeneratedColumn<String> estampado = GeneratedColumn<String>(
+    'estampado',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _texturaMeta = const VerificationMeta(
+    'textura',
+  );
+  @override
+  late final GeneratedColumn<String> textura = GeneratedColumn<String>(
+    'textura',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _detallesMeta = const VerificationMeta(
+    'detalles',
+  );
+  @override
+  late final GeneratedColumn<String> detalles = GeneratedColumn<String>(
+    'detalles',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _usosMeta = const VerificationMeta('usos');
+  @override
+  late final GeneratedColumn<String> usos = GeneratedColumn<String>(
+    'usos',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _confianzaIAMeta = const VerificationMeta(
+    'confianzaIA',
+  );
+  @override
+  late final GeneratedColumn<double> confianzaIA = GeneratedColumn<double>(
+    'confianza_i_a',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -230,6 +339,17 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
     fechaAlta,
     vecesUsado,
     ultimoUso,
+    manga,
+    cuello,
+    corte,
+    ajuste,
+    longitud,
+    cierre,
+    estampado,
+    textura,
+    detalles,
+    usos,
+    confianzaIA,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -337,6 +457,75 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
         ultimoUso.isAcceptableOrUnknown(data['ultimo_uso']!, _ultimoUsoMeta),
       );
     }
+    if (data.containsKey('manga')) {
+      context.handle(
+        _mangaMeta,
+        manga.isAcceptableOrUnknown(data['manga']!, _mangaMeta),
+      );
+    }
+    if (data.containsKey('cuello')) {
+      context.handle(
+        _cuelloMeta,
+        cuello.isAcceptableOrUnknown(data['cuello']!, _cuelloMeta),
+      );
+    }
+    if (data.containsKey('corte')) {
+      context.handle(
+        _corteMeta,
+        corte.isAcceptableOrUnknown(data['corte']!, _corteMeta),
+      );
+    }
+    if (data.containsKey('ajuste')) {
+      context.handle(
+        _ajusteMeta,
+        ajuste.isAcceptableOrUnknown(data['ajuste']!, _ajusteMeta),
+      );
+    }
+    if (data.containsKey('longitud')) {
+      context.handle(
+        _longitudMeta,
+        longitud.isAcceptableOrUnknown(data['longitud']!, _longitudMeta),
+      );
+    }
+    if (data.containsKey('cierre')) {
+      context.handle(
+        _cierreMeta,
+        cierre.isAcceptableOrUnknown(data['cierre']!, _cierreMeta),
+      );
+    }
+    if (data.containsKey('estampado')) {
+      context.handle(
+        _estampadoMeta,
+        estampado.isAcceptableOrUnknown(data['estampado']!, _estampadoMeta),
+      );
+    }
+    if (data.containsKey('textura')) {
+      context.handle(
+        _texturaMeta,
+        textura.isAcceptableOrUnknown(data['textura']!, _texturaMeta),
+      );
+    }
+    if (data.containsKey('detalles')) {
+      context.handle(
+        _detallesMeta,
+        detalles.isAcceptableOrUnknown(data['detalles']!, _detallesMeta),
+      );
+    }
+    if (data.containsKey('usos')) {
+      context.handle(
+        _usosMeta,
+        usos.isAcceptableOrUnknown(data['usos']!, _usosMeta),
+      );
+    }
+    if (data.containsKey('confianza_i_a')) {
+      context.handle(
+        _confianzaIAMeta,
+        confianzaIA.isAcceptableOrUnknown(
+          data['confianza_i_a']!,
+          _confianzaIAMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -426,6 +615,50 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}ultimo_uso'],
       ),
+      manga: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manga'],
+      ),
+      cuello: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cuello'],
+      ),
+      corte: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}corte'],
+      ),
+      ajuste: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ajuste'],
+      ),
+      longitud: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}longitud'],
+      ),
+      cierre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cierre'],
+      ),
+      estampado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estampado'],
+      ),
+      textura: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}textura'],
+      ),
+      detalles: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}detalles'],
+      ),
+      usos: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}usos'],
+      ),
+      confianzaIA: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}confianza_i_a'],
+      ),
     );
   }
 
@@ -475,6 +708,19 @@ class Prenda extends DataClass implements Insertable<Prenda> {
   final DateTime fechaAlta;
   final int vecesUsado;
   final DateTime? ultimoUso;
+  final String? manga;
+  final String? cuello;
+  final String? corte;
+  final String? ajuste;
+  final String? longitud;
+  final String? cierre;
+  final String? estampado;
+  final String? textura;
+  final String? detalles;
+  final String? usos;
+
+  /// Confianza global del reconocimiento IA (0-1) que rellenó la ficha.
+  final double? confianzaIA;
   const Prenda({
     required this.id,
     required this.nombre,
@@ -494,6 +740,17 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     required this.fechaAlta,
     required this.vecesUsado,
     this.ultimoUso,
+    this.manga,
+    this.cuello,
+    this.corte,
+    this.ajuste,
+    this.longitud,
+    this.cierre,
+    this.estampado,
+    this.textura,
+    this.detalles,
+    this.usos,
+    this.confianzaIA,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -542,6 +799,39 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     if (!nullToAbsent || ultimoUso != null) {
       map['ultimo_uso'] = Variable<DateTime>(ultimoUso);
     }
+    if (!nullToAbsent || manga != null) {
+      map['manga'] = Variable<String>(manga);
+    }
+    if (!nullToAbsent || cuello != null) {
+      map['cuello'] = Variable<String>(cuello);
+    }
+    if (!nullToAbsent || corte != null) {
+      map['corte'] = Variable<String>(corte);
+    }
+    if (!nullToAbsent || ajuste != null) {
+      map['ajuste'] = Variable<String>(ajuste);
+    }
+    if (!nullToAbsent || longitud != null) {
+      map['longitud'] = Variable<String>(longitud);
+    }
+    if (!nullToAbsent || cierre != null) {
+      map['cierre'] = Variable<String>(cierre);
+    }
+    if (!nullToAbsent || estampado != null) {
+      map['estampado'] = Variable<String>(estampado);
+    }
+    if (!nullToAbsent || textura != null) {
+      map['textura'] = Variable<String>(textura);
+    }
+    if (!nullToAbsent || detalles != null) {
+      map['detalles'] = Variable<String>(detalles);
+    }
+    if (!nullToAbsent || usos != null) {
+      map['usos'] = Variable<String>(usos);
+    }
+    if (!nullToAbsent || confianzaIA != null) {
+      map['confianza_i_a'] = Variable<double>(confianzaIA);
+    }
     return map;
   }
 
@@ -577,6 +867,37 @@ class Prenda extends DataClass implements Insertable<Prenda> {
       ultimoUso: ultimoUso == null && nullToAbsent
           ? const Value.absent()
           : Value(ultimoUso),
+      manga: manga == null && nullToAbsent
+          ? const Value.absent()
+          : Value(manga),
+      cuello: cuello == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cuello),
+      corte: corte == null && nullToAbsent
+          ? const Value.absent()
+          : Value(corte),
+      ajuste: ajuste == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ajuste),
+      longitud: longitud == null && nullToAbsent
+          ? const Value.absent()
+          : Value(longitud),
+      cierre: cierre == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cierre),
+      estampado: estampado == null && nullToAbsent
+          ? const Value.absent()
+          : Value(estampado),
+      textura: textura == null && nullToAbsent
+          ? const Value.absent()
+          : Value(textura),
+      detalles: detalles == null && nullToAbsent
+          ? const Value.absent()
+          : Value(detalles),
+      usos: usos == null && nullToAbsent ? const Value.absent() : Value(usos),
+      confianzaIA: confianzaIA == null && nullToAbsent
+          ? const Value.absent()
+          : Value(confianzaIA),
     );
   }
 
@@ -612,6 +933,17 @@ class Prenda extends DataClass implements Insertable<Prenda> {
       fechaAlta: serializer.fromJson<DateTime>(json['fechaAlta']),
       vecesUsado: serializer.fromJson<int>(json['vecesUsado']),
       ultimoUso: serializer.fromJson<DateTime?>(json['ultimoUso']),
+      manga: serializer.fromJson<String?>(json['manga']),
+      cuello: serializer.fromJson<String?>(json['cuello']),
+      corte: serializer.fromJson<String?>(json['corte']),
+      ajuste: serializer.fromJson<String?>(json['ajuste']),
+      longitud: serializer.fromJson<String?>(json['longitud']),
+      cierre: serializer.fromJson<String?>(json['cierre']),
+      estampado: serializer.fromJson<String?>(json['estampado']),
+      textura: serializer.fromJson<String?>(json['textura']),
+      detalles: serializer.fromJson<String?>(json['detalles']),
+      usos: serializer.fromJson<String?>(json['usos']),
+      confianzaIA: serializer.fromJson<double?>(json['confianzaIA']),
     );
   }
   @override
@@ -642,6 +974,17 @@ class Prenda extends DataClass implements Insertable<Prenda> {
       'fechaAlta': serializer.toJson<DateTime>(fechaAlta),
       'vecesUsado': serializer.toJson<int>(vecesUsado),
       'ultimoUso': serializer.toJson<DateTime?>(ultimoUso),
+      'manga': serializer.toJson<String?>(manga),
+      'cuello': serializer.toJson<String?>(cuello),
+      'corte': serializer.toJson<String?>(corte),
+      'ajuste': serializer.toJson<String?>(ajuste),
+      'longitud': serializer.toJson<String?>(longitud),
+      'cierre': serializer.toJson<String?>(cierre),
+      'estampado': serializer.toJson<String?>(estampado),
+      'textura': serializer.toJson<String?>(textura),
+      'detalles': serializer.toJson<String?>(detalles),
+      'usos': serializer.toJson<String?>(usos),
+      'confianzaIA': serializer.toJson<double?>(confianzaIA),
     };
   }
 
@@ -664,6 +1007,17 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     DateTime? fechaAlta,
     int? vecesUsado,
     Value<DateTime?> ultimoUso = const Value.absent(),
+    Value<String?> manga = const Value.absent(),
+    Value<String?> cuello = const Value.absent(),
+    Value<String?> corte = const Value.absent(),
+    Value<String?> ajuste = const Value.absent(),
+    Value<String?> longitud = const Value.absent(),
+    Value<String?> cierre = const Value.absent(),
+    Value<String?> estampado = const Value.absent(),
+    Value<String?> textura = const Value.absent(),
+    Value<String?> detalles = const Value.absent(),
+    Value<String?> usos = const Value.absent(),
+    Value<double?> confianzaIA = const Value.absent(),
   }) => Prenda(
     id: id ?? this.id,
     nombre: nombre ?? this.nombre,
@@ -683,6 +1037,17 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     fechaAlta: fechaAlta ?? this.fechaAlta,
     vecesUsado: vecesUsado ?? this.vecesUsado,
     ultimoUso: ultimoUso.present ? ultimoUso.value : this.ultimoUso,
+    manga: manga.present ? manga.value : this.manga,
+    cuello: cuello.present ? cuello.value : this.cuello,
+    corte: corte.present ? corte.value : this.corte,
+    ajuste: ajuste.present ? ajuste.value : this.ajuste,
+    longitud: longitud.present ? longitud.value : this.longitud,
+    cierre: cierre.present ? cierre.value : this.cierre,
+    estampado: estampado.present ? estampado.value : this.estampado,
+    textura: textura.present ? textura.value : this.textura,
+    detalles: detalles.present ? detalles.value : this.detalles,
+    usos: usos.present ? usos.value : this.usos,
+    confianzaIA: confianzaIA.present ? confianzaIA.value : this.confianzaIA,
   );
   Prenda copyWithCompanion(ItemsCompanion data) {
     return Prenda(
@@ -718,6 +1083,19 @@ class Prenda extends DataClass implements Insertable<Prenda> {
           ? data.vecesUsado.value
           : this.vecesUsado,
       ultimoUso: data.ultimoUso.present ? data.ultimoUso.value : this.ultimoUso,
+      manga: data.manga.present ? data.manga.value : this.manga,
+      cuello: data.cuello.present ? data.cuello.value : this.cuello,
+      corte: data.corte.present ? data.corte.value : this.corte,
+      ajuste: data.ajuste.present ? data.ajuste.value : this.ajuste,
+      longitud: data.longitud.present ? data.longitud.value : this.longitud,
+      cierre: data.cierre.present ? data.cierre.value : this.cierre,
+      estampado: data.estampado.present ? data.estampado.value : this.estampado,
+      textura: data.textura.present ? data.textura.value : this.textura,
+      detalles: data.detalles.present ? data.detalles.value : this.detalles,
+      usos: data.usos.present ? data.usos.value : this.usos,
+      confianzaIA: data.confianzaIA.present
+          ? data.confianzaIA.value
+          : this.confianzaIA,
     );
   }
 
@@ -741,13 +1119,24 @@ class Prenda extends DataClass implements Insertable<Prenda> {
           ..write('thumbPath: $thumbPath, ')
           ..write('fechaAlta: $fechaAlta, ')
           ..write('vecesUsado: $vecesUsado, ')
-          ..write('ultimoUso: $ultimoUso')
+          ..write('ultimoUso: $ultimoUso, ')
+          ..write('manga: $manga, ')
+          ..write('cuello: $cuello, ')
+          ..write('corte: $corte, ')
+          ..write('ajuste: $ajuste, ')
+          ..write('longitud: $longitud, ')
+          ..write('cierre: $cierre, ')
+          ..write('estampado: $estampado, ')
+          ..write('textura: $textura, ')
+          ..write('detalles: $detalles, ')
+          ..write('usos: $usos, ')
+          ..write('confianzaIA: $confianzaIA')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     nombre,
     categoria,
@@ -766,7 +1155,18 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     fechaAlta,
     vecesUsado,
     ultimoUso,
-  );
+    manga,
+    cuello,
+    corte,
+    ajuste,
+    longitud,
+    cierre,
+    estampado,
+    textura,
+    detalles,
+    usos,
+    confianzaIA,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -788,7 +1188,18 @@ class Prenda extends DataClass implements Insertable<Prenda> {
           other.thumbPath == this.thumbPath &&
           other.fechaAlta == this.fechaAlta &&
           other.vecesUsado == this.vecesUsado &&
-          other.ultimoUso == this.ultimoUso);
+          other.ultimoUso == this.ultimoUso &&
+          other.manga == this.manga &&
+          other.cuello == this.cuello &&
+          other.corte == this.corte &&
+          other.ajuste == this.ajuste &&
+          other.longitud == this.longitud &&
+          other.cierre == this.cierre &&
+          other.estampado == this.estampado &&
+          other.textura == this.textura &&
+          other.detalles == this.detalles &&
+          other.usos == this.usos &&
+          other.confianzaIA == this.confianzaIA);
 }
 
 class ItemsCompanion extends UpdateCompanion<Prenda> {
@@ -810,6 +1221,17 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
   final Value<DateTime> fechaAlta;
   final Value<int> vecesUsado;
   final Value<DateTime?> ultimoUso;
+  final Value<String?> manga;
+  final Value<String?> cuello;
+  final Value<String?> corte;
+  final Value<String?> ajuste;
+  final Value<String?> longitud;
+  final Value<String?> cierre;
+  final Value<String?> estampado;
+  final Value<String?> textura;
+  final Value<String?> detalles;
+  final Value<String?> usos;
+  final Value<double?> confianzaIA;
   const ItemsCompanion({
     this.id = const Value.absent(),
     this.nombre = const Value.absent(),
@@ -829,6 +1251,17 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     this.fechaAlta = const Value.absent(),
     this.vecesUsado = const Value.absent(),
     this.ultimoUso = const Value.absent(),
+    this.manga = const Value.absent(),
+    this.cuello = const Value.absent(),
+    this.corte = const Value.absent(),
+    this.ajuste = const Value.absent(),
+    this.longitud = const Value.absent(),
+    this.cierre = const Value.absent(),
+    this.estampado = const Value.absent(),
+    this.textura = const Value.absent(),
+    this.detalles = const Value.absent(),
+    this.usos = const Value.absent(),
+    this.confianzaIA = const Value.absent(),
   });
   ItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -849,6 +1282,17 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     this.fechaAlta = const Value.absent(),
     this.vecesUsado = const Value.absent(),
     this.ultimoUso = const Value.absent(),
+    this.manga = const Value.absent(),
+    this.cuello = const Value.absent(),
+    this.corte = const Value.absent(),
+    this.ajuste = const Value.absent(),
+    this.longitud = const Value.absent(),
+    this.cierre = const Value.absent(),
+    this.estampado = const Value.absent(),
+    this.textura = const Value.absent(),
+    this.detalles = const Value.absent(),
+    this.usos = const Value.absent(),
+    this.confianzaIA = const Value.absent(),
   }) : nombre = Value(nombre),
        categoria = Value(categoria),
        colorPrincipal = Value(colorPrincipal);
@@ -871,6 +1315,17 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     Expression<DateTime>? fechaAlta,
     Expression<int>? vecesUsado,
     Expression<DateTime>? ultimoUso,
+    Expression<String>? manga,
+    Expression<String>? cuello,
+    Expression<String>? corte,
+    Expression<String>? ajuste,
+    Expression<String>? longitud,
+    Expression<String>? cierre,
+    Expression<String>? estampado,
+    Expression<String>? textura,
+    Expression<String>? detalles,
+    Expression<String>? usos,
+    Expression<double>? confianzaIA,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -891,6 +1346,17 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
       if (fechaAlta != null) 'fecha_alta': fechaAlta,
       if (vecesUsado != null) 'veces_usado': vecesUsado,
       if (ultimoUso != null) 'ultimo_uso': ultimoUso,
+      if (manga != null) 'manga': manga,
+      if (cuello != null) 'cuello': cuello,
+      if (corte != null) 'corte': corte,
+      if (ajuste != null) 'ajuste': ajuste,
+      if (longitud != null) 'longitud': longitud,
+      if (cierre != null) 'cierre': cierre,
+      if (estampado != null) 'estampado': estampado,
+      if (textura != null) 'textura': textura,
+      if (detalles != null) 'detalles': detalles,
+      if (usos != null) 'usos': usos,
+      if (confianzaIA != null) 'confianza_i_a': confianzaIA,
     });
   }
 
@@ -913,6 +1379,17 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     Value<DateTime>? fechaAlta,
     Value<int>? vecesUsado,
     Value<DateTime?>? ultimoUso,
+    Value<String?>? manga,
+    Value<String?>? cuello,
+    Value<String?>? corte,
+    Value<String?>? ajuste,
+    Value<String?>? longitud,
+    Value<String?>? cierre,
+    Value<String?>? estampado,
+    Value<String?>? textura,
+    Value<String?>? detalles,
+    Value<String?>? usos,
+    Value<double?>? confianzaIA,
   }) {
     return ItemsCompanion(
       id: id ?? this.id,
@@ -933,6 +1410,17 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
       fechaAlta: fechaAlta ?? this.fechaAlta,
       vecesUsado: vecesUsado ?? this.vecesUsado,
       ultimoUso: ultimoUso ?? this.ultimoUso,
+      manga: manga ?? this.manga,
+      cuello: cuello ?? this.cuello,
+      corte: corte ?? this.corte,
+      ajuste: ajuste ?? this.ajuste,
+      longitud: longitud ?? this.longitud,
+      cierre: cierre ?? this.cierre,
+      estampado: estampado ?? this.estampado,
+      textura: textura ?? this.textura,
+      detalles: detalles ?? this.detalles,
+      usos: usos ?? this.usos,
+      confianzaIA: confianzaIA ?? this.confianzaIA,
     );
   }
 
@@ -1001,6 +1489,39 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     if (ultimoUso.present) {
       map['ultimo_uso'] = Variable<DateTime>(ultimoUso.value);
     }
+    if (manga.present) {
+      map['manga'] = Variable<String>(manga.value);
+    }
+    if (cuello.present) {
+      map['cuello'] = Variable<String>(cuello.value);
+    }
+    if (corte.present) {
+      map['corte'] = Variable<String>(corte.value);
+    }
+    if (ajuste.present) {
+      map['ajuste'] = Variable<String>(ajuste.value);
+    }
+    if (longitud.present) {
+      map['longitud'] = Variable<String>(longitud.value);
+    }
+    if (cierre.present) {
+      map['cierre'] = Variable<String>(cierre.value);
+    }
+    if (estampado.present) {
+      map['estampado'] = Variable<String>(estampado.value);
+    }
+    if (textura.present) {
+      map['textura'] = Variable<String>(textura.value);
+    }
+    if (detalles.present) {
+      map['detalles'] = Variable<String>(detalles.value);
+    }
+    if (usos.present) {
+      map['usos'] = Variable<String>(usos.value);
+    }
+    if (confianzaIA.present) {
+      map['confianza_i_a'] = Variable<double>(confianzaIA.value);
+    }
     return map;
   }
 
@@ -1024,7 +1545,18 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
           ..write('thumbPath: $thumbPath, ')
           ..write('fechaAlta: $fechaAlta, ')
           ..write('vecesUsado: $vecesUsado, ')
-          ..write('ultimoUso: $ultimoUso')
+          ..write('ultimoUso: $ultimoUso, ')
+          ..write('manga: $manga, ')
+          ..write('cuello: $cuello, ')
+          ..write('corte: $corte, ')
+          ..write('ajuste: $ajuste, ')
+          ..write('longitud: $longitud, ')
+          ..write('cierre: $cierre, ')
+          ..write('estampado: $estampado, ')
+          ..write('textura: $textura, ')
+          ..write('detalles: $detalles, ')
+          ..write('usos: $usos, ')
+          ..write('confianzaIA: $confianzaIA')
           ..write(')'))
         .toString();
   }
@@ -2561,6 +3093,17 @@ typedef $$ItemsTableCreateCompanionBuilder = ItemsCompanion Function({
   Value<DateTime> fechaAlta,
   Value<int> vecesUsado,
   Value<DateTime?> ultimoUso,
+  Value<String?> manga,
+  Value<String?> cuello,
+  Value<String?> corte,
+  Value<String?> ajuste,
+  Value<String?> longitud,
+  Value<String?> cierre,
+  Value<String?> estampado,
+  Value<String?> textura,
+  Value<String?> detalles,
+  Value<String?> usos,
+  Value<double?> confianzaIA,
 });
 typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<int> id,
@@ -2581,6 +3124,17 @@ typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<DateTime> fechaAlta,
   Value<int> vecesUsado,
   Value<DateTime?> ultimoUso,
+  Value<String?> manga,
+  Value<String?> cuello,
+  Value<String?> corte,
+  Value<String?> ajuste,
+  Value<String?> longitud,
+  Value<String?> cierre,
+  Value<String?> estampado,
+  Value<String?> textura,
+  Value<String?> detalles,
+  Value<String?> usos,
+  Value<double?> confianzaIA,
 });
 
 final class $$ItemsTableReferences
@@ -2708,6 +3262,61 @@ class $$ItemsTableFilterComposer extends Composer<_$AppDatabase, $ItemsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get manga => $composableBuilder(
+    column: $table.manga,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cuello => $composableBuilder(
+    column: $table.cuello,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get corte => $composableBuilder(
+    column: $table.corte,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ajuste => $composableBuilder(
+    column: $table.ajuste,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get longitud => $composableBuilder(
+    column: $table.longitud,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cierre => $composableBuilder(
+    column: $table.cierre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estampado => $composableBuilder(
+    column: $table.estampado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get textura => $composableBuilder(
+    column: $table.textura,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get detalles => $composableBuilder(
+    column: $table.detalles,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get usos => $composableBuilder(
+    column: $table.usos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get confianzaIA => $composableBuilder(
+    column: $table.confianzaIA,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> outfitItemsRefs(
     Expression<bool> Function($$OutfitItemsTableFilterComposer f) f,
   ) {
@@ -2832,6 +3441,61 @@ class $$ItemsTableOrderingComposer
     column: $table.ultimoUso,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get manga => $composableBuilder(
+    column: $table.manga,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cuello => $composableBuilder(
+    column: $table.cuello,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get corte => $composableBuilder(
+    column: $table.corte,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ajuste => $composableBuilder(
+    column: $table.ajuste,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get longitud => $composableBuilder(
+    column: $table.longitud,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cierre => $composableBuilder(
+    column: $table.cierre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estampado => $composableBuilder(
+    column: $table.estampado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get textura => $composableBuilder(
+    column: $table.textura,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get detalles => $composableBuilder(
+    column: $table.detalles,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get usos => $composableBuilder(
+    column: $table.usos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get confianzaIA => $composableBuilder(
+    column: $table.confianzaIA,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ItemsTableAnnotationComposer
@@ -2913,6 +3577,41 @@ class $$ItemsTableAnnotationComposer
   GeneratedColumn<DateTime> get ultimoUso =>
       $composableBuilder(column: $table.ultimoUso, builder: (column) => column);
 
+  GeneratedColumn<String> get manga =>
+      $composableBuilder(column: $table.manga, builder: (column) => column);
+
+  GeneratedColumn<String> get cuello =>
+      $composableBuilder(column: $table.cuello, builder: (column) => column);
+
+  GeneratedColumn<String> get corte =>
+      $composableBuilder(column: $table.corte, builder: (column) => column);
+
+  GeneratedColumn<String> get ajuste =>
+      $composableBuilder(column: $table.ajuste, builder: (column) => column);
+
+  GeneratedColumn<String> get longitud =>
+      $composableBuilder(column: $table.longitud, builder: (column) => column);
+
+  GeneratedColumn<String> get cierre =>
+      $composableBuilder(column: $table.cierre, builder: (column) => column);
+
+  GeneratedColumn<String> get estampado =>
+      $composableBuilder(column: $table.estampado, builder: (column) => column);
+
+  GeneratedColumn<String> get textura =>
+      $composableBuilder(column: $table.textura, builder: (column) => column);
+
+  GeneratedColumn<String> get detalles =>
+      $composableBuilder(column: $table.detalles, builder: (column) => column);
+
+  GeneratedColumn<String> get usos =>
+      $composableBuilder(column: $table.usos, builder: (column) => column);
+
+  GeneratedColumn<double> get confianzaIA => $composableBuilder(
+    column: $table.confianzaIA,
+    builder: (column) => column,
+  );
+
   Expression<T> outfitItemsRefs<T extends Object>(
     Expression<T> Function($$OutfitItemsTableAnnotationComposer a) f,
   ) {
@@ -2985,6 +3684,17 @@ class $$ItemsTableTableManager
                 Value<DateTime> fechaAlta = const Value.absent(),
                 Value<int> vecesUsado = const Value.absent(),
                 Value<DateTime?> ultimoUso = const Value.absent(),
+                Value<String?> manga = const Value.absent(),
+                Value<String?> cuello = const Value.absent(),
+                Value<String?> corte = const Value.absent(),
+                Value<String?> ajuste = const Value.absent(),
+                Value<String?> longitud = const Value.absent(),
+                Value<String?> cierre = const Value.absent(),
+                Value<String?> estampado = const Value.absent(),
+                Value<String?> textura = const Value.absent(),
+                Value<String?> detalles = const Value.absent(),
+                Value<String?> usos = const Value.absent(),
+                Value<double?> confianzaIA = const Value.absent(),
               }) => ItemsCompanion(
                 id: id,
                 nombre: nombre,
@@ -3004,6 +3714,17 @@ class $$ItemsTableTableManager
                 fechaAlta: fechaAlta,
                 vecesUsado: vecesUsado,
                 ultimoUso: ultimoUso,
+                manga: manga,
+                cuello: cuello,
+                corte: corte,
+                ajuste: ajuste,
+                longitud: longitud,
+                cierre: cierre,
+                estampado: estampado,
+                textura: textura,
+                detalles: detalles,
+                usos: usos,
+                confianzaIA: confianzaIA,
               ),
           createCompanionCallback:
               ({
@@ -3025,6 +3746,17 @@ class $$ItemsTableTableManager
                 Value<DateTime> fechaAlta = const Value.absent(),
                 Value<int> vecesUsado = const Value.absent(),
                 Value<DateTime?> ultimoUso = const Value.absent(),
+                Value<String?> manga = const Value.absent(),
+                Value<String?> cuello = const Value.absent(),
+                Value<String?> corte = const Value.absent(),
+                Value<String?> ajuste = const Value.absent(),
+                Value<String?> longitud = const Value.absent(),
+                Value<String?> cierre = const Value.absent(),
+                Value<String?> estampado = const Value.absent(),
+                Value<String?> textura = const Value.absent(),
+                Value<String?> detalles = const Value.absent(),
+                Value<String?> usos = const Value.absent(),
+                Value<double?> confianzaIA = const Value.absent(),
               }) => ItemsCompanion.insert(
                 id: id,
                 nombre: nombre,
@@ -3044,6 +3776,17 @@ class $$ItemsTableTableManager
                 fechaAlta: fechaAlta,
                 vecesUsado: vecesUsado,
                 ultimoUso: ultimoUso,
+                manga: manga,
+                cuello: cuello,
+                corte: corte,
+                ajuste: ajuste,
+                longitud: longitud,
+                cierre: cierre,
+                estampado: estampado,
+                textura: textura,
+                detalles: detalles,
+                usos: usos,
+                confianzaIA: confianzaIA,
               ),
           withReferenceMapper: (p0) => p0
               .map(

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/database/app_database.dart';
 import '../../domain/models/enums.dart';
+import '../../domain/utils/duplicados.dart';
 import '../../providers/app_providers.dart';
 import '../widgets/prenda_card.dart';
 import 'item_form_screen.dart';
@@ -106,6 +107,64 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
+
+                // Posibles duplicados: misma categoría, nombre y color
+                // parecidos. El usuario decide si son el mismo artículo.
+                if (e.duplicados.isNotEmpty) ...[
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.copy_all_rounded,
+                                  size: 18,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .secondary),
+                              const SizedBox(width: 8),
+                              Text('Posibles duplicados',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleSmall),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Prendas con nombre y color muy parecidos: '
+                            'revísalas por si son la misma.',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: 6),
+                          for (final (a, b, s) in e.duplicados.take(5))
+                            ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.compare, size: 20),
+                              title: Text(
+                                '${a.nombre} ↔ ${b.nombre}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                              subtitle: Text(
+                                  'semejanza ${(s * 100).round()}%',
+                                  style: const TextStyle(fontSize: 11)),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      ItemFormScreen(prendaId: a.id),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
 
                 // Filtros por categoría y temporada.
                 Wrap(
@@ -273,6 +332,7 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
           .where((p) => p.vecesUsado > 0)
           .take(10)
           .toList(),
+      duplicados: posiblesDuplicados(todas),
     );
   }
 }
@@ -287,6 +347,7 @@ class _Estadisticas {
     required this.sinEstrenarLista,
     required this.menosUsadas,
     required this.sinUsarHaceMucho,
+    required this.duplicados,
   });
 
   final int total;
@@ -297,4 +358,5 @@ class _Estadisticas {
   final List<Prenda> sinEstrenarLista;
   final List<Prenda> menosUsadas;
   final List<Prenda> sinUsarHaceMucho;
+  final List<ParDuplicado> duplicados;
 }

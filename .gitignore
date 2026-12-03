@@ -49,3 +49,9 @@ app.*.map.json
 
 # APKs generados (no versionar binarios grandes)
 /dist/
+
+# Firma de la APK: NUNCA subir al repositorio
+android/key.properties
+android/key/
+*.jks
+*.keystore

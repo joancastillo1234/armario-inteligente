@@ -20,6 +20,11 @@ void main() {
   sobrecargas() => [
         baseDatosProvider.overrideWithValue(baseDatosPruebas),
         totalPrendasProvider.overrideWith((ref) => Stream.value(0)),
+        // Los resúmenes del inicio usan consultas reales: en pruebas se
+        // simulan para no dejar streams de Drift pendientes al desmontar.
+        resumenArmarioProvider.overrideWith((ref) => Future.value((0, 0))),
+        prendasRecientesProvider
+            .overrideWith((ref) => Stream.value(const <Prenda>[])),
         meteoServiceProvider.overrideWith((ref) => MeteoService(
               cliente: MockClient((request) async => http.Response('no', 500)),
             )),

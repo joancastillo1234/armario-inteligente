@@ -1,5 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -114,5 +117,214 @@ void main() {
       () => servicio.restaurar(falso.path),
       throwsA(isA<FormatException>()),
     );
+  });
+
+  test('La copia NUNCA incluye la clave API de la configuración de IA',
+      () async {
+    await db.into(db.ajustes).insertOnConflictUpdate(
+          AjustesCompanion.insert(
+            clave: 'config_ia',
+            valor:
+                '{"activado":true,"endpoint":"https://api.ejemplo.test",'
+                '"modelo":"m","clave":"SECRETA-1234"}',
+          ),
+        );
+    // Clave con otro nombre también protegida.
+    await db.into(db.ajustes).insertOnConflictUpdate(
+          AjustesCompanion.insert(clave: 'clave_api_x', valor: 'abc'),
+        );
+
+    final rutaZip = await servicio.exportar();
+
+    // Leer el JSON real de dentro del ZIP (comprimido).
+    final archive =
+        ZipDecoder().decodeBytes(await File(rutaZip).readAsBytes());
+    final json = utf8.decode(
+        archive.files.firstWhere((f) => f.name == 'copia_tevisto.json')
+            .content as List<int>);
+    final datos = jsonDecode(json) as Map<String, dynamic>;
+
+    final ajustesJson = jsonEncode(datos['ajustes']);
+    expect(ajustesJson.contains('SECRETA-1234'), isFalse);
+    expect(ajustesJson.contains('clave_api_x'), isFalse);
+    expect(ajustesJson.contains('https://api.ejemplo.test'), isTrue);
+  });
+
+  test('Restaurar una copia antigua con clave NO la importa', () async {
+    // Construir a mano un ZIP con formato v1 que aún guarda la clave.
+    final datos = <String, dynamic>{
+      'app': 'tevisto',
+      'version': 1,
+      'prendas': [
+        {
+          'id': 1,
+          'nombre': 'Antigua',
+          'categoria': 0,
+          'colorPrincipal': '#123456',
+        }
+      ],
+      'conjuntos': [],
+      'ajustes': [
+        {
+          'clave': 'config_ia',
+          'valor': '{"activado":true,"endpoint":"https://x.test",'
+              '"modelo":"m","clave":"CLAVE-VIEJA"}',
+        }
+      ],
+    };
+    final zip = ZipEncoder().encodeBytes(
+      Archive()..addFile(ArchiveFile.string(
+          'copia_tevisto.json', jsonEncode(datos))),
+    );
+    final ruta = '${temporal.path}${Platform.pathSeparator}vieja.zip';
+    await File(ruta).writeAsBytes(zip);
+
+    final resultado = await servicio.restaurar(ruta);
+    expect(resultado.prendas, 1);
+
+    final config = await (db.select(db.ajustes)
+          ..where((t) => t.clave.equals('config_ia')))
+        .getSingle();
+    expect(config.valor.contains('CLAVE-VIEJA'), isFalse);
+    expect(config.valor.contains('https://x.test'), isTrue);
+  });
+
+  test('Rechaza versiones de formato futuras', () async {
+    final datos = <String, dynamic>{
+      'app': 'tevisto',
+      'version': 99,
+      'prendas': [],
+      'conjuntos': [],
+      'ajustes': [],
+    };
+    final zip = ZipEncoder().encodeBytes(
+      Archive()..addFile(ArchiveFile.string(
+          'copia_tevisto.json', jsonEncode(datos))),
+    );
+    final ruta = '${temporal.path}${Platform.pathSeparator}futuro.zip';
+    await File(ruta).writeAsBytes(zip);
+
+    expect(
+      () => servicio.restaurar(ruta),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('Rechaza entradas con ruta manipulada (path traversal)', () async {
+    final datos = <String, dynamic>{
+      'app': 'tevisto',
+      'version': 1,
+      'prendas': [],
+      'conjuntos': [],
+      'ajustes': [],
+    };
+    final archivo = Archive()
+      ..addFile(ArchiveFile.string(
+          'copia_tevisto.json', jsonEncode(datos)))
+      ..addFile(ArchiveFile.string('fotos/../../malo.txt', 'x'));
+    final zip = ZipEncoder().encodeBytes(archivo);
+    final ruta = '${temporal.path}${Platform.pathSeparator}malo.zip';
+    await File(ruta).writeAsBytes(zip);
+
+    expect(
+      () => servicio.restaurar(ruta),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('Rechaza prendas duplicadas en la copia', () async {
+    final prenda = {
+      'id': 1,
+      'nombre': 'Repetida',
+      'categoria': 0,
+      'colorPrincipal': '#123456',
+    };
+    final datos = <String, dynamic>{
+      'app': 'tevisto',
+      'version': 1,
+      'prendas': [prenda, prenda],
+      'conjuntos': [],
+      'ajustes': [],
+    };
+    final zip = ZipEncoder().encodeBytes(
+      Archive()..addFile(ArchiveFile.string(
+          'copia_tevisto.json', jsonEncode(datos))),
+    );
+    final ruta = '${temporal.path}${Platform.pathSeparator}dup.zip';
+    await File(ruta).writeAsBytes(zip);
+
+    expect(
+      () => servicio.restaurar(ruta),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('Rechaza conjuntos que referencian prendas inexistentes', () async {
+    final datos = <String, dynamic>{
+      'app': 'tevisto',
+      'version': 1,
+      'prendas': [
+        {'id': 1, 'nombre': 'A', 'categoria': 0, 'colorPrincipal': '#123456'},
+      ],
+      'conjuntos': [
+        {
+          'outfit': {'id': 1, 'fecha': '2026-12-01T10:00:00.000'},
+          'items': [
+            {'prendaId': 777, 'rol': 0},
+          ],
+        }
+      ],
+      'ajustes': [],
+    };
+    final zip = ZipEncoder().encodeBytes(
+      Archive()..addFile(ArchiveFile.string(
+          'copia_tevisto.json', jsonEncode(datos))),
+    );
+    final ruta = '${temporal.path}${Platform.pathSeparator}ref.zip';
+    await File(ruta).writeAsBytes(zip);
+
+    expect(
+      () => servicio.restaurar(ruta),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('Restauración con fotos: adopta las imágenes y limpia temporales',
+      () async {
+    // Crear una foto real para la prenda.
+    final bytes = Uint8List.fromList(List.filled(64, 7));
+    final rutaFoto = '${temporal.path}${Platform.pathSeparator}fotos'
+        '${Platform.pathSeparator}a.jpg';
+    Directory('${temporal.path}${Platform.pathSeparator}fotos')
+        .createSync();
+    await File(rutaFoto).writeAsBytes(bytes);
+
+    await db.into(db.items).insert(
+          ItemsCompanion.insert(
+            nombre: 'Con foto',
+            categoria: Categoria.camisetas,
+            colorPrincipal: '#123456',
+            fotoPath: Value(rutaFoto),
+            thumbPath: const Value(null),
+          ),
+        );
+
+    final rutaZip = await servicio.exportar();
+    await db.customStatement('DELETE FROM items');
+
+    final resultado = await servicio.restaurar(rutaZip);
+    expect(resultado.prendas, 1);
+
+    final p = await db.select(db.items).getSingle();
+    expect(p.fotoPath, isNotNull);
+    expect(File(p.fotoPath!).existsSync(), isTrue);
+
+    // No quedan carpetas temporales de restauración.
+    final restos = temporal
+        .listSync()
+        .whereType<Directory>()
+        .where((d) => d.path.contains('restauracion_'))
+        .toList();
+    expect(restos, isEmpty);
   });
 }

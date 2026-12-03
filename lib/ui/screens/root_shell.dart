@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../providers/app_providers.dart';
 import 'ajustes_screen.dart';
 import 'armario_screen.dart';
 import 'calendario_screen.dart';
@@ -10,15 +14,43 @@ import 'rotacion_screen.dart';
 ///
 /// En pantallas estrechas (teléfono) usa una barra inferior; en pantallas
 /// anchas (Windows/tableta) usa un riel lateral de navegación.
-class RootShell extends StatefulWidget {
+///
+/// Al arrancar lanza la limpieza de fotografías huérfanas (archivos que
+/// quedaron sin referencia por una edición interrumpida).
+class RootShell extends ConsumerStatefulWidget {
   const RootShell({super.key});
 
   @override
-  State<RootShell> createState() => _RootShellState();
+  ConsumerState<RootShell> createState() => _RootShellState();
 }
 
-class _RootShellState extends State<RootShell> {
+class _RootShellState extends ConsumerState<RootShell> {
   int _indice = 0;
+  Timer? _limpiezaProgramada;
+
+  @override
+  void initState() {
+    super.initState();
+    // Tras el primer frame y con margen, para no estorbar al arranque.
+    _limpiezaProgramada = Timer(const Duration(seconds: 10), _limpiarHuerfanos);
+  }
+
+  @override
+  void dispose() {
+    _limpiezaProgramada?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _limpiarHuerfanos() async {
+    try {
+      final referidas = await ref.read(itemRepoProvider).rutasFotosReferidas();
+      await ref
+          .read(imageServiceProvider)
+          .limpiarHuerfanos(referidas);
+    } catch (_) {
+      // La limpieza es un mantenimiento: si falla, no molesta.
+    }
+  }
 
   List<Widget> get _pantallas => [
         HomeScreen(alCambiarPestana: (i) => setState(() => _indice = i)),

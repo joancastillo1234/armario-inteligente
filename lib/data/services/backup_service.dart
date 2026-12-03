@@ -24,6 +24,17 @@ class ResultadoRestauracion {
 /// fotografías) en un único archivo ZIP.
 ///
 /// El mismo archivo sirve para mover el inventario entre Windows y Android.
+///
+/// Seguridad de la restauración:
+/// - Se valida la versión del formato y la estructura completa del JSON
+///   ANTES de tocar los datos actuales.
+/// - Límites contra ZIP malformados y ZIP bombs (número de entradas,
+///   tamaño por entrada y total, rutas de extracción manipuladas).
+/// - Las fotografías se extraen a una carpeta temporal y solo se adoptan
+///   si la transacción de base de datos tiene éxito; si algo falla, la
+///   copia temporal se limpia y los datos actuales quedan intactos.
+/// - Nunca se importa una credencial API: las claves se eliminan de los
+///   ajustes al exportar y al restaurar.
 class CopiaSeguridadService {
   CopiaSeguridadService(this._db, {this.destinoExportacion, this.baseFotos});
 
@@ -36,7 +47,18 @@ class CopiaSeguridadService {
   /// Carpeta base para las fotografías restauradas (para pruebas).
   final Directory? baseFotos;
 
-  static const _versionFormato = 1;
+  /// Versión del formato de copia. La 1 es la original; las copias de
+  /// versión 1 siguen pudiendo restaurarse.
+  static const int _versionFormato = 1;
+
+  // Límites de seguridad de la restauración.
+  static const int _maxEntradas = 5000;
+  static const int _maxBytesEntrada = 60 * 1024 * 1024; // 60 MB por foto
+  static const int _maxBytesTotal = 1200 * 1024 * 1024; // ~1,2 GB descomprimido
+  static const int _maxBytesZip = 900 * 1024 * 1024; // ~900 MB comprimido
+  static const int _maxPrendas = 2000;
+  static const int _maxConjuntos = 5000;
+  static const int _maxFotos = 4000;
 
   /// Exporta todo y devuelve la ruta del archivo generado.
   Future<String> exportar() async {
@@ -61,7 +83,10 @@ class CopiaSeguridadService {
           },
       ],
       'ajustes': [
-        for (final a in ajustes) {'clave': a.clave, 'valor': a.valor},
+        // Ajustes sin secretos: la clave API jamás sale del dispositivo.
+        for (final a in ajustes)
+          if (!_esClaveSensible(a.clave))
+            {'clave': a.clave, 'valor': _ajusteSinSecretos(a.clave, a.valor)},
       ],
     };
 
@@ -100,118 +125,394 @@ class CopiaSeguridadService {
 
   /// Restaura una copia de seguridad, sustituyendo los datos actuales.
   ///
-  /// Devuelve el número de prendas y conjuntos restaurados.
+  /// Devuelve el número de prendas y conjuntos restaurados. Lanza
+  /// [FormatException] con un mensaje claro si la copia no es válida; en
+  /// ese caso los datos actuales quedan exactamente como estaban.
   Future<ResultadoRestauracion> restaurar(String rutaZip) async {
-    final bytes = await File(rutaZip).readAsBytes();
-    final archive = ZipDecoder().decodeBytes(bytes);
+    final archivoZip = File(rutaZip);
+    if (!archivoZip.existsSync()) {
+      throw const FormatException('No se encontró el archivo de copia.');
+    }
+    final peso = await archivoZip.length();
+    if (peso > _maxBytesZip) {
+      throw const FormatException(
+          'El archivo de copia es demasiado grande para procesarse.');
+    }
+
+    final Archive archive;
+    final bytes = await archivoZip.readAsBytes();
+    try {
+      archive = ZipDecoder().decodeBytes(bytes);
+    } catch (_) {
+      throw const FormatException(
+          'El ZIP está dañado o no es un archivo válido.');
+    }
+
+    // ---- Validación del contenedor ZIP ---------------------------------
+    if (archive.files.length > _maxEntradas) {
+      throw const FormatException(
+          'La copia contiene demasiados archivos y no parece legítima.');
+    }
+    var totalDescomprimido = 0;
+    for (final f in archive.files) {
+      if (!f.isFile) continue;
+      // Rutas manipuladas: solo se aceptan copia_tevisto.json y
+      // fotos/<nombre-sin-ruta>. Se rechazan '..' y separadores internos.
+      if (!_nombreEntradaSeguro(f.name)) {
+        throw FormatException(
+            'La copia contiene una entrada de nombre no seguro '
+            '(${_acortar(f.name)}).');
+      }
+      totalDescomprimido += f.size;
+      if (f.size > _maxBytesEntrada) {
+        throw const FormatException(
+            'La copia contiene un archivo demasiado grande.');
+      }
+      if (totalDescomprimido > _maxBytesTotal) {
+        throw const FormatException(
+            'La copia descomprimida sería demasiado grande.');
+      }
+    }
 
     final entradaJson = archive.files
-        .where((f) => f.name == 'copia_tevisto.json')
+        .where((f) => f.isFile && f.name == 'copia_tevisto.json')
         .firstOrNull;
     if (entradaJson == null) {
       throw const FormatException(
           'El archivo no parece una copia de TEVISTO.');
     }
-    final datos =
-        jsonDecode(utf8.decode(entradaJson.content)) as Map<String, dynamic>;
+
+    // ---- Validación del JSON -------------------------------------------
+    final Map<String, dynamic> datos;
+    try {
+      datos = jsonDecode(utf8.decode(entradaJson.content))
+          as Map<String, dynamic>;
+    } catch (_) {
+      throw const FormatException(
+          'Los datos de la copia no se pudieron leer (JSON inválido).');
+    }
     if (datos['app'] != 'tevisto') {
       throw const FormatException('Formato de copia no reconocido.');
     }
+    final version = (datos['version'] as num?)?.toInt() ?? 0;
+    if (version < 1 || version > _versionFormato) {
+      throw FormatException(
+          'La copia usa una versión de formato ($version) que esta '
+          'aplicación no admite.');
+    }
 
-    // Extraer las fotografías a la carpeta local.
-    final carpetaFotos = await _carpetaFotosLocal();
-    final nuevasRutas = <String, String>{};
-    for (final f in archive.files) {
-      if (f.isFile && f.name.startsWith('fotos/')) {
-        final destino = p.join(carpetaFotos, p.basename(f.name));
-        await File(destino).writeAsBytes(f.content);
-        nuevasRutas[f.name] = destino;
+    final listaPrendas = _validarLista(datos['prendas'], 'prendas');
+    final listaConjuntos = _validarLista(datos['conjuntos'], 'conjuntos');
+    final listaAjustes = _validarLista(datos['ajustes'], 'ajustes');
+    if (listaPrendas.length > _maxPrendas || listaConjuntos.length > _maxConjuntos) {
+      throw const FormatException(
+          'La copia contiene demasiados registros y no parece legítima.');
+    }
+
+    // Estructura de cada prenda: ids únicos y campos válidos.
+    final idsPrendas = <int>{};
+    for (final j in listaPrendas) {
+      final mapa = j as Map<String, dynamic>;
+      final id = (mapa['id'] as num?)?.toInt();
+      if (id == null || id <= 0) {
+        throw const FormatException(
+            'Una prenda de la copia no tiene identificador válido.');
+      }
+      if (!idsPrendas.add(id)) {
+        throw FormatException(
+            'La copia tiene prendas duplicadas (id $id).');
+      }
+      if ((mapa['nombre'] as String?)?.trim().isEmpty ?? true) {
+        throw const FormatException(
+            'Una prenda de la copia no tiene nombre.');
+      }
+      final hex = mapa['colorPrincipal'] as String?;
+      if (hex != null && !_hexValido(hex)) {
+        throw const FormatException(
+            'La copia contiene un color con formato inválido.');
       }
     }
 
-    final listaPrendas = (datos['prendas'] as List?) ?? const [];
-    final listaConjuntos = (datos['conjuntos'] as List?) ?? const [];
-    final listaAjustes = (datos['ajustes'] as List?) ?? const [];
+    // Referencias entre conjuntos y prendas.
+    for (final c in listaConjuntos) {
+      final mapa = c as Map<String, dynamic>;
+      final outfit =
+          mapa['outfit'] as Map<String, dynamic>? ?? const <String, dynamic>{};
+      final id = (outfit['id'] as num?)?.toInt();
+      if (id == null || id <= 0) {
+        throw const FormatException(
+            'Un conjunto de la copia no tiene identificador válido.');
+      }
+      for (final i in (mapa['items'] as List?) ?? const []) {
+        final prendaId = ((i as Map<String, dynamic>)['prendaId'] as num?)
+                ?.toInt() ??
+            0;
+        if (!idsPrendas.contains(prendaId)) {
+          throw FormatException(
+              'La copia referencia una prenda que no existe en ella '
+              '(conjunto $id).');
+        }
+      }
+    }
 
-    await _db.transaction(() async {
-      // Vaciar tablas (el orden evita romper las referencias lógicas).
-      await _db.customStatement('DELETE FROM outfit_items');
-      await _db.customStatement('DELETE FROM outfits');
-      await _db.customStatement('DELETE FROM items');
-      await _db.customStatement('DELETE FROM ajustes');
+    // Ajustes sin secretos: aunque la copia venga de una versión antigua
+    // que guardaba la clave, nunca se importa ninguna credencial.
+    final ajustesLimpios = <(String, String)>[];
+    for (final a in listaAjustes) {
+      final mapa = a as Map<String, dynamic>;
+      final clave = mapa['clave'];
+      final valor = mapa['valor'];
+      if (clave is! String || clave.isEmpty || valor is! String) continue;
+      if (_esClaveSensible(clave)) continue;
+      ajustesLimpios.add((clave, _ajusteSinSecretos(clave, valor)));
+    }
 
-      for (final j in listaPrendas) {
-        final mapa = j as Map<String, dynamic>;
-        final fotoNueva = _rutaRestaurada(mapa['fotoPath'], nuevasRutas);
-        final thumbNueva = _rutaRestaurada(mapa['thumbPath'], nuevasRutas);
-        await _db.into(_db.items).insert(ItemsCompanion.insert(
-              id: Value(mapa['id'] as int),
-              nombre: mapa['nombre'] as String? ?? 'Prenda',
-              categoria: _categoriaDe(mapa['categoria']),
-              subcategoria: Value(mapa['subcategoria'] as String? ?? ''),
-              colorPrincipal: mapa['colorPrincipal'] as String? ?? '#9E9E9E',
-              coloresSecundarios:
-                  Value(mapa['coloresSecundarios'] as String? ?? ''),
-              estaciones: Value(_estacionesDe(mapa['estaciones'])),
-              tempMin: Value(_double(mapa['tempMin'])),
-              tempMax: Value(_double(mapa['tempMax'])),
-              estilo: Value(_estiloDe(mapa['estilo'])),
-              formalidad: Value((mapa['formalidad'] as num?)?.toInt() ?? 2),
-              material: Value(mapa['material'] as String?),
-              disponibilidad:
-                  Value(_disponibilidadDe(mapa['disponibilidad'])),
-              fotoPath: Value(fotoNueva),
-              thumbPath: Value(thumbNueva),
-              fechaAlta:
-                  Value(DateTime.tryParse(mapa['fechaAlta'] ?? '') ?? DateTime.now()),
-              vecesUsado: Value((mapa['vecesUsado'] as num?)?.toInt() ?? 0),
-              ultimoUso: Value(_fecha(mapa['ultimoUso'])),
-            ));
+    // ---- Extracción de fotografías a una carpeta temporal ---------------
+    final carpetaTemp = await _carpetaTemporalRestauracion();
+    var contadorFotos = 0;
+    final fotosExtraidas = <String, String>{}; // entrada → ruta temporal
+    try {
+      for (final f in archive.files) {
+        if (!f.isFile || !f.name.startsWith('fotos/')) continue;
+        if (contadorFotos >= _maxFotos) break;
+        final nombre = p.basename(f.name);
+        final destino = p.join(carpetaTemp.path, nombre);
+        await File(destino).writeAsBytes(f.content as List<int>);
+        fotosExtraidas['fotos/$nombre'] = destino;
+        contadorFotos++;
       }
 
-      for (final c in listaConjuntos) {
-        final mapa = c as Map<String, dynamic>;
-        final outfit = (mapa['outfit'] ?? {}) as Map<String, dynamic>;
-        final conjuntoId = (outfit['id'] as num?)?.toInt() ?? 0;
-        await _db.into(_db.outfits).insert(OutfitsCompanion.insert(
-              id: Value(conjuntoId),
-              fecha: DateTime.tryParse(outfit['fecha'] ?? '') ?? DateTime.now(),
-              aceptado: Value(outfit['aceptado'] == true),
-              planificado: Value(outfit['planificado'] == true),
-              ocasion: Value(_ocasionDe(outfit['ocasion'])),
-              tempReal: Value(_double(outfit['tempReal'])),
-              sensacion: Value(_double(outfit['sensacion'])),
-              condicion: Value(outfit['condicion'] as String? ?? ''),
-              nota: Value(outfit['nota'] as String? ?? ''),
-            ));
-        for (final i in (mapa['items'] as List?) ?? const []) {
-          final m = i as Map<String, dynamic>;
-          await _db.into(_db.outfitItems).insert(OutfitItemsCompanion.insert(
-                conjuntoId: conjuntoId,
-                prendaId: (m['prendaId'] as num?)?.toInt() ?? 0,
-                rol: _rolDe(m['rol']),
+      // ---- Sustitución de datos (transaccional) ------------------------
+      await _db.transaction(() async {
+        await _db.customStatement('DELETE FROM outfit_items');
+        await _db.customStatement('DELETE FROM outfits');
+        await _db.customStatement('DELETE FROM items');
+        await _db.customStatement('DELETE FROM ajustes');
+
+        for (final j in listaPrendas) {
+          final mapa = j as Map<String, dynamic>;
+          await _db.into(_db.items).insert(_prendaDeJson(mapa, fotosExtraidas));
+        }
+
+        for (final c in listaConjuntos) {
+          final mapa = c as Map<String, dynamic>;
+          final outfit = (mapa['outfit'] ?? const {}) as Map<String, dynamic>;
+          final conjuntoId = (outfit['id'] as num?)?.toInt() ?? 0;
+          await _db.into(_db.outfits).insert(OutfitsCompanion.insert(
+                id: Value(conjuntoId),
+                fecha:
+                    DateTime.tryParse(outfit['fecha'] ?? '') ?? DateTime.now(),
+                aceptado: Value(outfit['aceptado'] == true),
+                planificado: Value(outfit['planificado'] == true),
+                ocasion: Value(_ocasionDe(outfit['ocasion'])),
+                tempReal: Value(_double(outfit['tempReal'])),
+                sensacion: Value(_double(outfit['sensacion'])),
+                condicion: Value(outfit['condicion'] as String? ?? ''),
+                nota: Value(outfit['nota'] as String? ?? ''),
               ));
+          for (final i in (mapa['items'] as List?) ?? const []) {
+            final m = i as Map<String, dynamic>;
+            await _db.into(_db.outfitItems).insert(
+                  OutfitItemsCompanion.insert(
+                    conjuntoId: conjuntoId,
+                    prendaId: (m['prendaId'] as num?)?.toInt() ?? 0,
+                    rol: _rolDe(m['rol']),
+                  ),
+                );
+          }
+        }
+
+        for (final (clave, valor) in ajustesLimpios) {
+          await _db.into(_db.ajustes).insertOnConflictUpdate(
+                AjustesCompanion.insert(clave: clave, valor: valor),
+              );
+        }
+      });
+
+      // Transacción confirmada: adoptar las fotos temporales como
+      // definitivas.
+      final carpetaFotos = await _carpetaFotosLocal();
+      final fotosDefinitivas = <String, String>{};
+      for (final entrada in fotosExtraidas.keys.toList()) {
+        final origen = fotosExtraidas[entrada]!;
+        final destino = p.join(carpetaFotos, p.basename(origen));
+        try {
+          if (File(destino).existsSync()) await File(destino).delete();
+          await File(origen).rename(destino);
+          fotosDefinitivas[entrada] = destino;
+        } catch (_) {
+          // Si no se puede mover, copiar; si tampoco, la foto queda en la
+          // ruta temporal pero referenciada, lo cual sigue funcionando.
+          try {
+            await File(origen).copy(destino);
+            fotosDefinitivas[entrada] = destino;
+          } catch (_) {}
         }
       }
 
-      for (final a in listaAjustes) {
-        final m = a as Map<String, dynamic>;
-        await _db.into(_db.ajustes).insertOnConflictUpdate(
-              AjustesCompanion.insert(
-                clave: m['clave'] as String? ?? '',
-                valor: m['valor'] as String? ?? '',
-              ),
-            );
+      // Actualizar las rutas de las prendas a su ubicación definitiva.
+      final cambiaron = <Prenda>[];
+      final todas = await _db.select(_db.items).get();
+      for (final prenda in todas) {
+        final nuevaFoto = _rutaAdoptada(
+            prenda.fotoPath, fotosExtraidas, fotosDefinitivas);
+        final nuevoThumb = _rutaAdoptada(
+            prenda.thumbPath, fotosExtraidas, fotosDefinitivas);
+        if (nuevaFoto != prenda.fotoPath || nuevoThumb != prenda.thumbPath) {
+          cambiaron.add(prenda.copyWith(
+            fotoPath: Value(nuevaFoto),
+            thumbPath: Value(nuevoThumb),
+          ));
+        }
       }
-    });
+      if (cambiaron.isNotEmpty) {
+        await _db.batch((b) => b.replaceAll(_db.items, cambiaron));
+      }
 
-    return ResultadoRestauracion(
-      prendas: listaPrendas.length,
-      conjuntos: listaConjuntos.length,
-    );
+      // Éxito: la carpeta temporal ya está vacía; retirarla.
+      await _limpiarCarpeta(carpetaTemp);
+
+      return ResultadoRestauracion(
+        prendas: listaPrendas.length,
+        conjuntos: listaConjuntos.length,
+      );
+    } catch (_) {
+      // Cualquier fallo: limpiar las fotos temporales para no dejar
+      // basura; los datos actuales quedaron intactos gracias a la
+      // transacción.
+      await _limpiarCarpeta(carpetaTemp);
+      rethrow;
+    }
   }
 
   // ------------------------------ Helpers ---------------------------------
+
+  /// ¿La clave de ajustes contiene o podría contener credenciales?
+  bool _esClaveSensible(String clave) {
+    final c = clave.toLowerCase();
+    return c.contains('clave_api') ||
+        c.contains('apikey') ||
+        c.contains('api_key') ||
+        c.contains('secret') ||
+        c.contains('token');
+  }
+
+  /// Devuelve el valor de un ajuste sin credenciales. Hoy el único ajuste
+  /// que podría contener una es la configuración de IA (versiones
+  /// antiguas): se elimina el campo 'clave' de su JSON.
+  String _ajusteSinSecretos(String clave, String valor) {
+    if (clave != 'config_ia') return valor;
+    try {
+      final j = jsonDecode(valor) as Map<String, dynamic>;
+      j.remove('clave');
+      return jsonEncode(j);
+    } catch (_) {
+      return valor;
+    }
+  }
+
+  List _validarLista(Object? v, String campo) {
+    if (v == null) return const [];
+    if (v is! List) {
+      throw FormatException(
+          'La sección «$campo» de la copia no tiene el formato esperado.');
+    }
+    return v;
+  }
+
+  bool _hexValido(String s) {
+    final t = s.replaceAll('#', '');
+    return t.length == 6 && int.tryParse(t, radix: 16) != null;
+  }
+
+  bool _nombreEntradaSeguro(String nombre) {
+    if (nombre.isEmpty) return false;
+    if (nombre == 'copia_tevisto.json') return true;
+    if (!nombre.startsWith('fotos/')) return false;
+    final resto = nombre.substring('fotos/'.length);
+    // Solo basename: sin subcarpetas, sin '..' ni absolutos.
+    if (resto.isEmpty ||
+        resto.contains('/') ||
+        resto.contains('\\') ||
+        resto.contains('..')) {
+      return false;
+    }
+    if (p.basename(resto) != resto) return false;
+    return true;
+  }
+
+  String _acortar(String s) =>
+      s.length > 40 ? '${s.substring(0, 40)}…' : s;
+
+  ItemsCompanion _prendaDeJson(
+      Map<String, dynamic> mapa, Map<String, String> fotosTemp) {
+    final fotoNueva = _rutaRestaurada(mapa['fotoPath'], fotosTemp);
+    final thumbNueva = _rutaRestaurada(mapa['thumbPath'], fotosTemp);
+    return ItemsCompanion.insert(
+      id: Value((mapa['id'] as num).toInt()),
+      nombre: (mapa['nombre'] as String?)?.trim() ?? 'Prenda',
+      categoria: _categoriaDe(mapa['categoria']),
+      subcategoria: Value(mapa['subcategoria'] as String? ?? ''),
+      colorPrincipal: mapa['colorPrincipal'] as String? ?? '#9E9E9E',
+      coloresSecundarios:
+          Value(mapa['coloresSecundarios'] as String? ?? ''),
+      estaciones: Value(_estacionesDe(mapa['estaciones'])),
+      tempMin: Value(_double(mapa['tempMin'])),
+      tempMax: Value(_double(mapa['tempMax'])),
+      estilo: Value(_estiloDe(mapa['estilo'])),
+      formalidad: Value((mapa['formalidad'] as num?)?.toInt() ?? 2),
+      material: Value(mapa['material'] as String?),
+      disponibilidad: Value(_disponibilidadDe(mapa['disponibilidad'])),
+      fotoPath: Value(fotoNueva),
+      thumbPath: Value(thumbNueva),
+      fechaAlta:
+          Value(DateTime.tryParse(mapa['fechaAlta'] ?? '') ?? DateTime.now()),
+      vecesUsado: Value((mapa['vecesUsado'] as num?)?.toInt() ?? 0),
+      ultimoUso: Value(_fecha(mapa['ultimoUso'])),
+      // Columnas v2 (opcionales; copias v1 no las traen).
+      manga: Value(mapa['manga'] as String?),
+      cuello: Value(mapa['cuello'] as String?),
+      corte: Value(mapa['corte'] as String?),
+      ajuste: Value(mapa['ajuste'] as String?),
+      longitud: Value(mapa['longitud'] as String?),
+      cierre: Value(mapa['cierre'] as String?),
+      estampado: Value(mapa['estampado'] as String?),
+      textura: Value(mapa['textura'] as String?),
+      detalles: Value(mapa['detalles'] as String?),
+      usos: Value(mapa['usos'] as String?),
+      confianzaIA: Value(_double(mapa['confianzaIA'])),
+    );
+  }
+
+  /// Resuelve la ruta definitiva de una foto: si la ruta guardada apunta
+  /// a un archivo temporal de la restauración, devuelve su ubicación
+  /// definitiva; si no, la deja como está.
+  String? _rutaAdoptada(String? actual,
+      Map<String, String> fotosTemp, Map<String, String> fotosDefinitivas) {
+    if (actual == null) return null;
+    for (final entrada in fotosTemp.keys) {
+      if (fotosTemp[entrada] == actual) {
+        return fotosDefinitivas[entrada] ?? actual;
+      }
+    }
+    return actual;
+  }
+
+  Future<Directory> _carpetaTemporalRestauracion() async {
+    final Directory base = baseFotos ?? await getApplicationSupportDirectory();
+    final temp = Directory(p.join(
+        base.path, 'restauracion_${DateTime.now().microsecondsSinceEpoch}'));
+    await temp.create(recursive: true);
+    return temp;
+  }
+
+  Future<void> _limpiarCarpeta(Directory carpeta) async {
+    try {
+      if (carpeta.existsSync()) {
+        await carpeta.delete(recursive: true);
+      }
+    } catch (_) {}
+  }
 
   Future<String> _carpetaDestino() async {
     if (destinoExportacion != null) {
@@ -257,25 +558,37 @@ class CopiaSeguridadService {
     return mapa[clave];
   }
 
-  Map<String, dynamic> _prendaAJson(Prenda p) => {
-        'id': p.id,
-        'nombre': p.nombre,
-        'categoria': p.categoria.index,
-        'subcategoria': p.subcategoria,
-        'colorPrincipal': p.colorPrincipal,
-        'coloresSecundarios': p.coloresSecundarios,
-        'estaciones': p.estaciones.map((e) => e.index).toList(),
-        'tempMin': p.tempMin,
-        'tempMax': p.tempMax,
-        'estilo': p.estilo.index,
-        'formalidad': p.formalidad,
-        'material': p.material,
-        'disponibilidad': p.disponibilidad.index,
-        'fotoPath': p.fotoPath,
-        'thumbPath': p.thumbPath,
-        'fechaAlta': p.fechaAlta.toIso8601String(),
-        'vecesUsado': p.vecesUsado,
-        'ultimoUso': p.ultimoUso?.toIso8601String(),
+  Map<String, dynamic> _prendaAJson(Prenda prenda) => {
+        'id': prenda.id,
+        'nombre': prenda.nombre,
+        'categoria': prenda.categoria.index,
+        'subcategoria': prenda.subcategoria,
+        'colorPrincipal': prenda.colorPrincipal,
+        'coloresSecundarios': prenda.coloresSecundarios,
+        'estaciones': prenda.estaciones.map((e) => e.index).toList(),
+        'tempMin': prenda.tempMin,
+        'tempMax': prenda.tempMax,
+        'estilo': prenda.estilo.index,
+        'formalidad': prenda.formalidad,
+        'material': prenda.material,
+        'disponibilidad': prenda.disponibilidad.index,
+        'fotoPath': prenda.fotoPath,
+        'thumbPath': prenda.thumbPath,
+        'fechaAlta': prenda.fechaAlta.toIso8601String(),
+        'vecesUsado': prenda.vecesUsado,
+        'ultimoUso': prenda.ultimoUso?.toIso8601String(),
+        // Columnas v2.
+        'manga': prenda.manga,
+        'cuello': prenda.cuello,
+        'corte': prenda.corte,
+        'ajuste': prenda.ajuste,
+        'longitud': prenda.longitud,
+        'cierre': prenda.cierre,
+        'estampado': prenda.estampado,
+        'textura': prenda.textura,
+        'detalles': prenda.detalles,
+        'usos': prenda.usos,
+        'confianzaIA': prenda.confianzaIA,
       };
 
   Map<String, dynamic> _conjuntoAJson(Conjunto c) => {

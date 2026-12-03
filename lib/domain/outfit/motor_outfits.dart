@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:material_ui/material_ui.dart' show Color;
+
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
 import '../models/enums.dart';
@@ -299,6 +301,49 @@ class MotorOutfits {
     );
   }
 
+  /// Armonía entre dos prendas incluyendo sus colores secundarios.
+  ///
+  /// Si los colores principales combinan bien, se queda esa puntuación.
+  /// Si chocan, comprueba los secundarios: una prenda con un acento que
+  /// combine con la otra no se castiga tanto. Sin secundarios es
+  /// idéntica a [puntuacionArmoniaColor].
+  double _armoniaConSecundarios(
+    Color principalA,
+    String secundariosCsvA,
+    Color principalB,
+    String secundariosCsvB,
+  ) {
+    final base = puntuacionArmoniaColor(principalA, principalB);
+    if (base >= 0) return base;
+
+    final secundariosA = secundariosCsvA
+        .split(',')
+        .where((h) => h.trim().isNotEmpty)
+        .map(colorDeHex);
+    final secundariosB = secundariosCsvB
+        .split(',')
+        .where((h) => h.trim().isNotEmpty)
+        .map(colorDeHex);
+
+    var mejorSecundario = double.negativeInfinity;
+    for (final sa in secundariosA) {
+      mejorSecundario =
+          math.max(mejorSecundario, puntuacionArmoniaColor(sa, principalB));
+      for (final sb in secundariosB) {
+        mejorSecundario =
+            math.max(mejorSecundario, puntuacionArmoniaColor(sa, sb));
+      }
+    }
+    for (final sb in secundariosB) {
+      mejorSecundario =
+          math.max(mejorSecundario, puntuacionArmoniaColor(principalA, sb));
+    }
+
+    if (mejorSecundario == double.negativeInfinity) return base;
+    // Mitiga el choque proporcionalmente a lo bien que combinan los acentos.
+    return base * 0.5 + mejorSecundario * 0.5;
+  }
+
   /// Ordena prendas de un hueco por idoneidad individual y limita el número.
   List<Prenda> _ordenados(List<Prenda>? prendas, ContextoDia c, bool llueve) {
     if (prendas == null || prendas.isEmpty) return const [];
@@ -414,16 +459,20 @@ class MotorOutfits {
     }
 
     // Armonía de colores.
-    puntos += puntuacionArmoniaColor(
+    puntos += _armoniaConSecundarios(
         colorDeHex(combinacion.top.colorPrincipal),
-        colorDeHex(combinacion.bottom.colorPrincipal));
+        combinacion.top.coloresSecundarios,
+        colorDeHex(combinacion.bottom.colorPrincipal),
+        combinacion.bottom.coloresSecundarios);
     puntos += bonificacionContrasteVertical(
         colorDeHex(combinacion.top.colorPrincipal),
         colorDeHex(combinacion.bottom.colorPrincipal));
     if (combinacion.abrigo != null) {
-      puntos += puntuacionArmoniaColor(
+      puntos += _armoniaConSecundarios(
           colorDeHex(combinacion.abrigo!.colorPrincipal),
-          colorDeHex(combinacion.top.colorPrincipal));
+          combinacion.abrigo!.coloresSecundarios,
+          colorDeHex(combinacion.top.colorPrincipal),
+          combinacion.top.coloresSecundarios);
     }
 
     // Complemento por lluvia: calzado impermeable o botas ayudan.

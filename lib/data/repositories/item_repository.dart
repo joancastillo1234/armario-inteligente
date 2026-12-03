@@ -74,10 +74,59 @@ class ItemRepository {
     return (await prendaPorId(id))!;
   }
 
+  /// Inserta varias prendas dentro de UNA transacción: o se guardan todas
+  /// o no se guarda ninguna. Evita guardados parciales silenciosos en la
+  /// importación por lotes y las duplicaciones al reintentar.
+  Future<List<Prenda>> insertarVarias(List<ItemsCompanion> lote) async {
+    if (lote.isEmpty) return const [];
+    return _db.transaction(() async {
+      final resultado = <Prenda>[];
+      for (final datos in lote) {
+        final id = await _db.into(_db.items).insert(datos);
+        final p = await (_db.select(_db.items)..where((t) => t.id.equals(id)))
+            .getSingleOrNull();
+        if (p == null) {
+          throw Exception('No se pudo guardar una prenda del lote.');
+        }
+        resultado.add(p);
+      }
+      return resultado;
+    });
+  }
+
   Future<bool> actualizar(Prenda prenda) => _db.update(_db.items).replace(prenda);
 
-  Future<int> eliminar(int id) {
-    return (_db.delete(_db.items)..where((t) => t.id.equals(id))).go();
+  /// Elimina una prenda y sus referencias dentro de una transacción.
+  ///
+  /// Devuelve las rutas de foto y miniatura que la prenda tenía, para que
+  /// la capa de UI borre los archivos SOLO después de que la base de datos
+  /// haya confirmado: si la base falla, los archivos siguen ahí y no hay
+  /// pérdida; si la base tiene éxito y un archivo no se puede borrar, se
+  /// convierte en huérfano que la limpieza periódica retirará.
+  Future<({String? foto, String? miniatura})?> eliminarConReferencias(int id) {
+    return _db.transaction(() async {
+      final prenda = await (_db.select(_db.items)
+            ..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      if (prenda == null) return null;
+      await (_db.delete(_db.outfitItems)
+            ..where((t) => t.prendaId.equals(id)))
+          .go();
+      await (_db.delete(_db.items)..where((t) => t.id.equals(id))).go();
+      return (foto: prenda.fotoPath, miniatura: prenda.thumbPath);
+    });
+  }
+
+  /// Todas las rutas de fotografías y miniaturas referenciadas por fichas
+  /// existentes (para la limpieza de huérfanos).
+  Future<Set<String>> rutasFotosReferidas() async {
+    final filas = await _db.select(_db.items).get();
+    return {
+      for (final p in filas) ...[
+        if (p.fotoPath != null) p.fotoPath!,
+        if (p.thumbPath != null) p.thumbPath!,
+      ]
+    };
   }
 
   /// Cambia la disponibilidad (en uso, lavándose, no disponible…).

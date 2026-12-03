@@ -57,7 +57,7 @@ void main() {
       await File(origen).readAsBytes(),
     );
 
-    final hex = analisis.principal.replaceAll('#', '');
+    final hex = analisis.$1.replaceAll('#', '');
     final rojo = int.parse(hex.substring(0, 2), radix: 16);
     final verde = int.parse(hex.substring(2, 4), radix: 16);
     final azul = int.parse(hex.substring(4, 6), radix: 16);
@@ -65,7 +65,7 @@ void main() {
     expect(rojo, greaterThan(150));
     expect(rojo, greaterThan(verde + 60));
     expect(rojo, greaterThan(azul + 60));
-    expect(analisis.secundarios, isEmpty);
+    expect(analisis.$2, isEmpty);
   });
 
   test('borrar elimina los archivos', () async {
@@ -76,5 +76,76 @@ void main() {
 
     expect(File(r.foto).existsSync(), isFalse);
     expect(File(r.miniatura).existsSync(), isFalse);
+  });
+
+  test('analizarColores separa la prenda del fondo blanco', () async {
+    // Fondo blanco con una prenda azul en el centro: el color dominante
+    // debe ser el AZUL de la prenda, no el blanco del fondo.
+    final imagen = img.Image(width: 120, height: 120);
+    for (int y = 0; y < 120; y++) {
+      for (int x = 0; x < 120; x++) {
+        final enPrenda = x >= 20 && x < 100 && y >= 20 && y < 100;
+        if (enPrenda) {
+          imagen.setPixelRgb(x, y, 20, 60, 160);
+        } else {
+          imagen.setPixelRgb(x, y, 250, 250, 250);
+        }
+      }
+    }
+    final ruta = '${temporal.path}${Platform.pathSeparator}prenda.png';
+    await File(ruta).writeAsBytes(img.encodePng(imagen));
+
+    final analisis = servicio.analizarColores(await File(ruta).readAsBytes());
+
+    final hex = analisis.$1.replaceAll('#', '');
+    final rojo = int.parse(hex.substring(0, 2), radix: 16);
+    final verde = int.parse(hex.substring(2, 4), radix: 16);
+    final azul = int.parse(hex.substring(4, 6), radix: 16);
+    expect(azul, greaterThan(rojo));
+    expect(azul, greaterThan(verde));
+    expect(analisis.fondoSeparado, isTrue);
+  });
+
+  test('analizarColores con prenda multicolor da principal y secundarios',
+      () async {
+    // Mitad superior azul, mitad inferior amarilla, sobre fondo blanco.
+    final imagen = img.Image(width: 120, height: 120);
+    for (int y = 0; y < 120; y++) {
+      for (int x = 0; x < 120; x++) {
+        final enPrenda = x >= 15 && x < 105 && y >= 15 && y < 105;
+        if (!enPrenda) {
+          imagen.setPixelRgb(x, y, 248, 248, 248);
+        } else if (y < 60) {
+          imagen.setPixelRgb(x, y, 25, 60, 160);
+        } else {
+          imagen.setPixelRgb(x, y, 230, 200, 40);
+        }
+      }
+    }
+    final ruta = '${temporal.path}${Platform.pathSeparator}multi.png';
+    await File(ruta).writeAsBytes(img.encodePng(imagen));
+
+    final analisis = servicio.analizarColores(await File(ruta).readAsBytes());
+    expect(analisis.$2, isNotEmpty);
+    expect(analisis.fondoSeparado, isTrue);
+  });
+
+  test('limpiarHuerfanos borra solo los archivos sin referencia y antiguos',
+      () async {
+    final origen = await crearImagenRoja(80, 80);
+    final r = await servicio.preparar(origen, nombre: 'referida');
+    final huerfano = '${temporal.path}${Platform.pathSeparator}fotos'
+        '${Platform.pathSeparator}viejo.jpg';
+    await File(huerfano).writeAsBytes([1, 2, 3]);
+    // Antigüedad artificial para que supere el umbral.
+    File(huerfano).setLastModifiedSync(
+        DateTime.now().subtract(const Duration(hours: 5)));
+
+    final borrados = await servicio
+        .limpiarHuerfanos({r.foto, r.miniatura});
+
+    expect(borrados, 1);
+    expect(File(r.foto).existsSync(), isTrue);
+    expect(File(huerfano).existsSync(), isFalse);
   });
 }

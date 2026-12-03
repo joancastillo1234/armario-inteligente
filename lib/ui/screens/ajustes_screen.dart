@@ -54,7 +54,9 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
       setState(() {
         _endpoint.text = config.endpoint;
         _modelo.text = config.modelo;
-        _clave.text = config.clave;
+        // La clave NUNCA se muestra completa: solo se indica si hay una
+        // guardada y sus últimos 4 caracteres.
+        _claveGuardada = config.clave;
         _iaActivada = config.activado;
         _diasSinRepetir = dias;
         _cargandoAjustes = false;
@@ -62,6 +64,17 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
     } catch (_) {
       if (mounted) setState(() => _cargandoAjustes = false);
     }
+  }
+
+  /// Últimos 4 caracteres de la clave guardada, o cadena vacía si no hay.
+  String _claveGuardada = '';
+
+  String get _resumenClave {
+    if (_claveGuardada.isEmpty) return '';
+    final cola = _claveGuardada.length >= 4
+        ? _claveGuardada.substring(_claveGuardada.length - 4)
+        : _claveGuardada;
+    return '••••$cola';
   }
 
   @override
@@ -214,6 +227,10 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
   }
 
   Widget _seccionIA() {
+    final endpointHttpInseguro = _endpoint.text.trim().startsWith('http://') &&
+        !(_endpoint.text.trim().startsWith('http://localhost') ||
+            _endpoint.text.trim().startsWith('http://127.0.0.1'));
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -226,7 +243,8 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
               contentPadding: EdgeInsets.zero,
               title: const Text('Activar identificación de prendas'),
               subtitle: const Text(
-                  'Requiere conexión a Internet y tu propia clave de API.'),
+                  'Al añadir una foto se analizará automáticamente. '
+                  'Requiere conexión (o un servicio local como Ollama).'),
               value: _iaActivada,
               onChanged: _cargandoAjustes
                   ? null
@@ -234,10 +252,36 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
             ),
             if (_iaActivada) ...[
               const Text(
-                'La clave se guarda solo en este dispositivo. Compatible con '
-                'cualquier servicio de chat con visión (OpenAI, Azure, '
-                'Ollama local…).',
+                'La clave se guarda en el almacenamiento seguro del '
+                'sistema (cifrada), nunca en la base de datos ni en las '
+                'copias de seguridad.',
                 style: TextStyle(fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              InputDecorator(
+                decoration: const InputDecoration(
+                  labelText: 'Proveedor preconfigurado',
+                  isDense: true,
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<PresetProveedor>(
+                    isExpanded: true,
+                    isDense: true,
+                    hint: const Text('Elegir un proveedor…'),
+                    items: [
+                      for (final pr in presetsProveedores)
+                        DropdownMenuItem(
+                            value: pr, child: Text(pr.nombre)),
+                    ],
+                    onChanged: (pr) {
+                      if (pr == null) return;
+                      setState(() {
+                        _endpoint.text = pr.endpoint;
+                        if (pr.modelo.isNotEmpty) _modelo.text = pr.modelo;
+                      });
+                    },
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -247,6 +291,28 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
                   isDense: true,
                 ),
               ),
+              if (endpointHttpInseguro)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(
+                    children: [
+                      Icon(Icons.warning_amber_rounded,
+                          size: 15,
+                          color: Theme.of(context).colorScheme.error),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Endpoint sin cifrar (http): la foto y la clave '
+                          'viajarían en claro. Usa https salvo en tu '
+                          'propia red local.',
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: Theme.of(context).colorScheme.error),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 8),
               TextField(
                 controller: _modelo,
@@ -261,13 +327,30 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
                 controller: _clave,
                 obscureText: !_iaVisible,
                 decoration: InputDecoration(
-                  labelText: 'Clave API',
+                  labelText: _claveGuardada.isEmpty
+                      ? 'Clave API'
+                      : 'Clave API (guardada: $_resumenClave)',
                   isDense: true,
-                  suffixIcon: IconButton(
-                    icon: Icon(_iaVisible
-                        ? Icons.visibility_off
-                        : Icons.visibility),
-                    onPressed: () => setState(() => _iaVisible = !_iaVisible),
+                  helperText: _claveGuardada.isEmpty
+                      ? null
+                      : 'Deja vacío para conservar la clave actual.',
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_claveGuardada.isNotEmpty)
+                        IconButton(
+                          tooltip: 'Borrar clave guardada',
+                          icon: const Icon(Icons.key_off, size: 20),
+                          onPressed: _borrarClave,
+                        ),
+                      IconButton(
+                        icon: Icon(_iaVisible
+                            ? Icons.visibility_off
+                            : Icons.visibility),
+                        onPressed: () =>
+                            setState(() => _iaVisible = !_iaVisible),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -289,12 +372,32 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
       activado: _iaActivada,
       endpoint: _endpoint.text.trim(),
       modelo: _modelo.text.trim(),
+      // Clave vacía = conservar la actual (lo gestiona el notificador).
       clave: _clave.text.trim(),
     );
     await ref.read(configIAProvider.notifier).guardar(config);
+    // Refrescar el resumen en pantalla.
+    final guardada = await ref.read(configIAProvider.future);
     if (mounted) {
+      setState(() {
+        _claveGuardada = guardada.clave;
+        _clave.clear();
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Configuración de IA guardada.')),
+      );
+    }
+  }
+
+  Future<void> _borrarClave() async {
+    final actual = await ref.read(configIAProvider.future);
+    await ref
+        .read(configIAProvider.notifier)
+        .guardar(actual.copyWith(clave: ''));
+    if (mounted) {
+      setState(() => _claveGuardada = '');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Clave API borrada.')),
       );
     }
   }
@@ -311,8 +414,11 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
             const Text(
               'Todo tu inventario, fotografías e historial se guardan '
               'únicamente en este dispositivo. Solo se envía a Internet lo '
-              'estrictamente necesario: la previsión del tiempo y, si la '
-              'activas tú, las fotografías que decidas identificar con IA.',
+              'estrictamente necesario: la previsión del tiempo y, si '
+              'tienes la IA activada, las fotografías que añadas se envían '
+              'ÚNICAMENTE al proveedor que configures (nunca a ningún otro '
+              'servicio). Sin IA activada, ninguna foto sale del '
+              'dispositivo.',
               style: TextStyle(fontSize: 13),
             ),
           ],
@@ -334,7 +440,7 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
               'Exporta todo el armario (fichas, outfits, ajustes y '
               'fotografías) en un archivo ZIP. El mismo archivo sirve para '
               'restaurar aquí o importar en otro dispositivo (Windows o '
-              'Android).',
+              'Android). Las claves API NUNCA se incluyen en la copia.',
               style: TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 12),

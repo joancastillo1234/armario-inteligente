@@ -21,6 +21,61 @@ String hexDeColor(Color c) {
   return '#${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}';
 }
 
+/// ¿La cadena es un HEX válido (#RRGGBB, con o sin almohadilla)?
+bool esHexValido(String s) {
+  final t = s.trim().replaceAll('#', '');
+  return t.length == 6 && int.tryParse(t, radix: 16) != null;
+}
+
+/// Normaliza un HEX introducido por el usuario a '#RRGGBB', o null si es
+/// inválido.
+String? hexNormalizado(String s) {
+  final t = s.trim().replaceAll('#', '');
+  if (!esHexValido(t)) return null;
+  return '#${t.toUpperCase()}';
+}
+
+/// Componentes RGB 0-255 de un color.
+(int r, int g, int b) rgbDeColor(Color c) => (
+      (c.toARGB32() >> 16) & 0xFF,
+      (c.toARGB32() >> 8) & 0xFF,
+      c.toARGB32() & 0xFF,
+    );
+
+/// Construye un color a partir de RGB 0-255, acotando los valores.
+Color colorDeRgb(int r, int g, int b) => Color.fromARGB(
+      255,
+      r.clamp(0, 255),
+      g.clamp(0, 255),
+      b.clamp(0, 255),
+    );
+
+/// Construye un color a partir de HSL (h 0-360, s y l 0-1).
+Color colorDeHsl(double h, double s, double l) {
+  final c = (1 - (2 * l - 1).abs()) * s;
+  final hp = (h % 360) / 60;
+  final x = c * (1 - (hp % 2 - 1).abs());
+  final (r1, g1, b1) = switch (hp) {
+    < 1 => (c, x, 0.0),
+    < 2 => (x, c, 0.0),
+    < 3 => (0.0, c, x),
+    < 4 => (0.0, x, c),
+    < 5 => (x, 0.0, c),
+    _ => (c, 0.0, x),
+  };
+  final m = l - c / 2;
+  return colorDeRgb(
+    ((r1 + m) * 255).round(),
+    ((g1 + m) * 255).round(),
+    ((b1 + m) * 255).round(),
+  );
+}
+
+/// Blanco o negro según dé mejor contraste sobre [fondo], para etiquetas
+/// y leyendas sobre muestras de color.
+Color textoContraste(Color fondo) =>
+    hslDeColor(fondo).$3 > 0.55 ? const Color(0xFF1A1A1A) : Colors.white;
+
 /// Divide la lista de colores secundarios '#AABBCC,#DDEEFF'.
 List<Color> coloresSecundariosDe(String csv) => csv
     .split(',')
@@ -82,6 +137,25 @@ Color colorDePaleta(int valor) => Color(valor | 0xFF000000);
 bool esColorNeutro(Color c) {
   final (h, s, l) = hslDeColor(c);
   return s < 0.15 || l < 0.12 || l > 0.9;
+}
+
+/// Dos colores «se parecen» si son cercanos en tono y luminosidad
+/// razonable, o si ambos son neutros.
+///
+/// Se usa para el filtro cromático del armario y la detección de
+/// duplicados: colores percibidos como el mismo tono.
+bool coloresParecidos(Color a, Color b) {
+  if (esColorNeutro(a) && esColorNeutro(b)) {
+    final (_, _, la) = hslDeColor(a);
+    final (_, _, lb) = hslDeColor(b);
+    return (la - lb).abs() < 0.25;
+  }
+  final (ha, sa, _) = hslDeColor(a);
+  final (hb, sb, _) = hslDeColor(b);
+  if (sa < 0.15 || sb < 0.15) return false;
+  var diff = (ha - hb).abs();
+  if (diff > 180) diff = 360 - diff;
+  return diff <= 30;
 }
 
 /// Puntuación de compatibilidad entre dos colores de prendas.

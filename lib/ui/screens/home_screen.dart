@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/models/enums.dart';
 import '../../providers/app_providers.dart';
@@ -11,6 +14,7 @@ import '../widgets/tarjeta_meteo.dart';
 import '../widgets/tarjeta_outfit.dart';
 import 'historial_screen.dart';
 import 'importar_screen.dart';
+import 'item_form_screen.dart';
 
 /// Pantalla principal: meteorología del día y outfit recomendado.
 class HomeScreen extends ConsumerWidget {
@@ -90,6 +94,12 @@ class HomeScreen extends ConsumerWidget {
             _acceso(context, Icons.checkroom, 'Armario',
                 () => alCambiarPestana?.call(1)),
             const SizedBox(width: 8),
+            _acceso(context, Icons.add_a_photo, 'Añadir prenda',
+                () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const ItemFormScreen()),
+                    )),
+            const SizedBox(width: 8),
             _acceso(context, Icons.history, 'Historial',
                 () => Navigator.of(context).push(
                       MaterialPageRoute(
@@ -100,7 +110,194 @@ class HomeScreen extends ConsumerWidget {
                 () => alCambiarPestana?.call(3)),
           ],
         ),
+        const SizedBox(height: 20),
+        _resumenInventario(context, ref),
+        const SizedBox(height: 20),
+        _anadidasRecientemente(context, ref),
         const SizedBox(height: 24),
+      ],
+    );
+  }
+
+  // ---------------------------- Inventario --------------------------------
+
+  /// Resumen compacto y útil del armario: total, disponibles y reparto
+  /// por categorías principales.
+  Widget _resumenInventario(BuildContext context, WidgetRef ref) {
+    final esquema = Theme.of(context).colorScheme;
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => alCambiarPestana?.call(1),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.door_sliding,
+                      size: 19, color: esquema.primary),
+                  const SizedBox(width: 8),
+                  Text('Tu armario',
+                      style: Theme.of(context).textTheme.titleSmall),
+                  const Spacer(),
+                  const Icon(Icons.chevron_right, size: 20),
+                ],
+              ),
+              const SizedBox(height: 10),
+              ref.watch(resumenArmarioProvider).when(
+                    loading: () => const SizedBox(
+                        height: 40,
+                        child: Center(
+                            child: SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2)))),
+                    error: (_, _) => Text(
+                      'Abre el armario para ver el detalle.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    data: (resumen) {
+                      final (total, disponibles) = resumen;
+                      if (total == 0) {
+                        return Text(
+                          'Aún no tienes prendas: añade la primera con una foto.',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        );
+                      }
+                      return Row(
+                        children: [
+                          _datoInventario(context, '$total', 'prendas'),
+                          const SizedBox(width: 16),
+                          _datoInventario(
+                              context, '$disponibles', 'disponibles'),
+                          const SizedBox(width: 16),
+                          _datoInventario(
+                              context, '${total - disponibles}', 'ocupadas'),
+                        ],
+                      );
+                    },
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _datoInventario(BuildContext context, String cifra, String texto) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(cifra,
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700)),
+        Text(texto,
+            style: Theme.of(context)
+                .textTheme
+                .labelSmall
+                ?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      ],
+    );
+  }
+
+  /// Últimas prendas añadidas, en una fila horizontal.
+  Widget _anadidasRecientemente(BuildContext context, WidgetRef ref) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text('Añadidas recientemente',
+                style: Theme.of(context).textTheme.titleMedium),
+            const Spacer(),
+            TextButton(
+              onPressed: () => alCambiarPestana?.call(1),
+              child: const Text('Ver todas', style: TextStyle(fontSize: 12)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ref.watch(prendasRecientesProvider).when(
+              loading: () => const SizedBox(height: 130),
+              error: (_, _) => const SizedBox.shrink(),
+              data: (todas) {
+                final recientes = todas.take(10).toList();
+                if (recientes.isEmpty) return const SizedBox.shrink();
+            return SizedBox(
+              height: 132,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: recientes.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, i) {
+                  final p = recientes[i];
+                  final ruta = p.thumbPath ?? p.fotoPath;
+                  return GestureDetector(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => ItemFormScreen(prendaId: p.id)),
+                    ),
+                    child: Container(
+                      width: 104,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .outline
+                              .withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(14)),
+                              child: ruta != null
+                                  ? Image.file(
+                                      File(ruta),
+                                      fit: BoxFit.cover,
+                                      cacheWidth: 260,
+                                      errorBuilder: (_, _, _) => Icon(
+                                          Icons.checkroom,
+                                          color: colorDeHex(
+                                              p.colorPrincipal)),
+                                    )
+                                  : Icon(Icons.checkroom,
+                                      color:
+                                          colorDeHex(p.colorPrincipal)),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Text(
+                              p.nombre,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style:
+                                  const TextStyle(fontSize: 11),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ],
     );
   }

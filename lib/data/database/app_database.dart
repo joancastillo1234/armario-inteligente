@@ -13,6 +13,13 @@ part 'app_database.g.dart';
 /// Base de datos local SQLite (Drift) del armario.
 ///
 /// Funciona igual en Android y en Windows; no requiere conexión.
+///
+/// Historial de versiones del esquema:
+/// - v1: esquema inicial (items, outfits, outfit_items, ajustes, meteo_cache).
+/// - v2: columnas nuevas opcionales en `items` para los atributos del
+///   reconocimiento IA (manga, cuello, corte, ajuste, longitud, cierre,
+///   estampado, textura, detalles, usos, confianza_ia). Migración puramente
+///   aditiva: no se modifica ni borra ninguna fila existente.
 @DriftDatabase(tables: [Items, Outfits, OutfitItems, Ajustes, MeteoCache])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_abrir());
@@ -21,11 +28,43 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.paraPruebas(super.ejecutor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
+        onUpgrade: (m, desde, hasta) async {
+          // v1 → v2: solo columnas nuevas opcionales en items. Con eso la
+          // migración nunca toca datos: prendas, fotos, historial y ajustes
+          // se conservan tal cual.
+          if (desde < 2) {
+            await m.addColumn(items, items.manga);
+            await m.addColumn(items, items.cuello);
+            await m.addColumn(items, items.corte);
+            await m.addColumn(items, items.ajuste);
+            await m.addColumn(items, items.longitud);
+            await m.addColumn(items, items.cierre);
+            await m.addColumn(items, items.estampado);
+            await m.addColumn(items, items.textura);
+            await m.addColumn(items, items.detalles);
+            await m.addColumn(items, items.usos);
+            await m.addColumn(items, items.confianzaIA);
+          }
+        },
+        beforeOpen: (detalles) async {
+          // Limpieza de referencias huérfanas históricas: outfit_items que
+          // apuntan a prendas ya borradas cuando la app no las limpiaba.
+          if (detalles.hadUpgrade) {
+            await customStatement(
+              'DELETE FROM outfit_items '
+              'WHERE prenda_id NOT IN (SELECT id FROM items)',
+            );
+            await customStatement(
+              'DELETE FROM outfit_items '
+              'WHERE conjunto_id NOT IN (SELECT id FROM outfits)',
+            );
+          }
+        },
       );
 
   static LazyDatabase _abrir() {

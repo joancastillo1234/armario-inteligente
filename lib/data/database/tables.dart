@@ -57,6 +57,23 @@ class Items extends Table {
   DateTimeColumn get fechaAlta => dateTime().withDefault(currentDateAndTime)();
   IntColumn get vecesUsado => integer().withDefault(const Constant(0))();
   DateTimeColumn get ultimoUso => dateTime().nullable()();
+
+  // ---- Atributos físicos observables (v2). -------------------------------
+  // Todos opcionales: solo se rellenan con lo que se ve o declara el
+  // usuario; la IA los propone como estimación, nunca como dato comprobado.
+  TextColumn get manga => text().nullable()(); // p. ej. «manga corta»
+  TextColumn get cuello => text().nullable()(); // p. ej. «cuello redondo»
+  TextColumn get corte => text().nullable()(); // p. ej. «recto»
+  TextColumn get ajuste => text().nullable()(); // p. ej. «holgado»
+  TextColumn get longitud => text().nullable()(); // p. ej. «a la cadera»
+  TextColumn get cierre => text().nullable()(); // p. ej. «botones»
+  TextColumn get estampado => text().nullable()(); // p. ej. «cuadros»
+  TextColumn get textura => text().nullable()(); // p. ej. «punto grueso»
+  TextColumn get detalles => text().nullable()(); // notas libres
+  TextColumn get usos => text().nullable()(); // CSV de ocasiones adecuadas
+
+  /// Confianza global del reconocimiento IA (0-1) que rellenó la ficha.
+  RealColumn get confianzaIA => real().nullable()();
 }
 
 /// Un outfit: conjunto de prendas usado o planificado para una fecha.

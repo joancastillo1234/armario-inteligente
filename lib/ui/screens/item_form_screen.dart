@@ -8,11 +8,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
+import '../../data/services/reconocimiento_service.dart';
 import '../../domain/models/enums.dart';
 import '../../providers/app_providers.dart';
 import '../widgets/dialogo_paleta.dart';
 
-/// Ficha de una prenda: alta, edición, fotografía y clasificación manual.
+/// Ficha de una prenda: alta, edición, fotografía y clasificación.
+///
+/// La fotografía es protagonista y el análisis con IA (si está
+/// configurada) se lanza SOLO al elegir la imagen; los resultados llegan
+/// como sugerencias marcadas que el usuario puede modificar todos los
+/// campos antes de guardar.
+///
+/// Ciclo de vida de las fotografías: sustituir o quitar la foto prepara
+/// los cambios como PENDIENTES y no toca los archivos anteriores; estos
+/// solo se eliminan cuando la base de datos confirma el guardado. Si el
+/// usuario cancela, la ficha y sus archivos originales quedan intactos.
 class ItemFormScreen extends ConsumerStatefulWidget {
   const ItemFormScreen({super.key, this.prendaId});
 
@@ -24,27 +35,55 @@ class ItemFormScreen extends ConsumerStatefulWidget {
 
 class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   final _claveForm = GlobalKey<FormState>();
+
   final _nombre = TextEditingController();
   final _subcategoria = TextEditingController();
   final _material = TextEditingController();
   final _tempMin = TextEditingController();
   final _tempMax = TextEditingController();
+  final _manga = TextEditingController();
+  final _cuello = TextEditingController();
+  final _corte = TextEditingController();
+  final _ajuste = TextEditingController();
+  final _longitud = TextEditingController();
+  final _cierre = TextEditingController();
+  final _estampado = TextEditingController();
+  final _textura = TextEditingController();
+  final _detalles = TextEditingController();
+  final _uso = TextEditingController();
 
   Categoria _categoria = Categoria.camisetas;
   Set<Estacion> _estaciones = Estacion.values.toSet();
   Estilo _estilo = Estilo.casual;
   double _formalidad = 2;
   Disponibilidad _disponibilidad = Disponibilidad.disponible;
-  Color _colorPrincipal = colorDePaleta(paletaBase[7].$2);
+  Color _colorPrincipal = colorDeHex('#9E9E9E');
   final List<Color> _secundarios = [];
+  final List<String> _usos = [];
 
-  String? _fotoPath;
-  String? _thumbPath;
+  // ---- Ciclo de vida de la fotografía -----------------------------------
+  // _fotoOriginal/_thumbOriginal: archivos que referenciaba la ficha.
+  // _fotoNueva/_thumbNueva: archivos nuevos PENDIENTES de guardar.
+  // _fotoQuitada: el usuario quiere quitar la foto (pendiente también).
+  String? _fotoOriginal;
+  String? _thumbOriginal;
+  String? _fotoNueva;
+  String? _thumbNueva;
+  bool _fotoQuitada = false;
+  bool _guardado = false;
+
+  // ---- Estado de la pantalla --------------------------------------------
   bool _tempsEditadas = false;
+  bool _colorEditadoManual = false;
   bool _cargando = true;
   bool _guardando = false;
-  bool _analizando = false;
+  bool _analizandoColores = false;
+
+  // ---- IA ---------------------------------------------------------------
   bool _iaCargando = false;
+  String? _errorIA;
+  SugerenciaReconocimiento? _sugerencia;
+  final Set<String> _camposIA = {};
 
   Prenda? _existente;
 
@@ -58,11 +97,13 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
   @override
   void dispose() {
-    _nombre.dispose();
-    _subcategoria.dispose();
-    _material.dispose();
-    _tempMin.dispose();
-    _tempMax.dispose();
+    for (final c in [
+      _nombre, _subcategoria, _material, _tempMin, _tempMax, _manga,
+      _cuello, _corte, _ajuste, _longitud, _cierre, _estampado, _textura,
+      _detalles, _uso,
+    ]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -81,6 +122,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       _nombre.text = prenda.nombre;
       _subcategoria.text = prenda.subcategoria;
       _material.text = prenda.material ?? '';
+      _manga.text = prenda.manga ?? '';
+      _cuello.text = prenda.cuello ?? '';
+      _corte.text = prenda.corte ?? '';
+      _ajuste.text = prenda.ajuste ?? '';
+      _longitud.text = prenda.longitud ?? '';
+      _cierre.text = prenda.cierre ?? '';
+      _estampado.text = prenda.estampado ?? '';
+      _textura.text = prenda.textura ?? '';
+      _detalles.text = prenda.detalles ?? '';
+      _usos.addAll(_listaDeCsv(prenda.usos));
       _categoria = prenda.categoria;
       _estaciones = prenda.estaciones;
       _estilo = prenda.estilo;
@@ -92,278 +143,584 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         ..addAll(coloresSecundariosDe(prenda.coloresSecundarios));
       _tempMin.text = prenda.tempMin?.toStringAsFixed(0) ?? '';
       _tempMax.text = prenda.tempMax?.toStringAsFixed(0) ?? '';
-      _fotoPath = prenda.fotoPath;
-      _thumbPath = prenda.thumbPath;
+      _fotoOriginal = prenda.fotoPath;
+      _thumbOriginal = prenda.thumbPath;
       _cargando = false;
     });
   }
 
+  // ---------------------------- Construcción ------------------------------
+
   @override
   Widget build(BuildContext context) {
     final enEdicion = _existente != null;
-    final iaDisponible = ref.watch(configIAProvider).value?.valida ?? false;
+    final esquema = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(enEdicion ? 'Editar prenda' : 'Nueva prenda'),
-      ),
-      body: _cargando
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _claveForm,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  _seccionFoto(iaDisponible),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _nombre,
-                    decoration: const InputDecoration(
-                      labelText: 'Nombre o descripción',
-                      hintText: 'Ej.: Camisa azul de cuadros',
-                    ),
-                    textCapitalization: TextCapitalization.sentences,
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Escribe un nombre' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<Categoria>(
-                    initialValue: _categoria,
-                    decoration: const InputDecoration(labelText: 'Categoría'),
-                    items: [
-                      for (final c in Categoria.values)
-                        DropdownMenuItem(value: c, child: Text(c.etiqueta)),
-                    ],
-                    onChanged: (c) => _cambiarCategoria(c),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _subcategoria,
-                    decoration: const InputDecoration(
-                      labelText: 'Subcategoría (opcional)',
-                      hintText: 'Ej.: manga larga, vaquero, zapatilla…',
-                    ),
-                    textCapitalization: TextCapitalization.sentences,
-                  ),
-                  const SizedBox(height: 16),
-                  _tituloSeccion('Color principal'),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      CirculoColor(color: _colorPrincipal, tamano: 40),
-                      const SizedBox(width: 12),
-                      OutlinedButton(
-                        onPressed: _elegirColorPrincipal,
-                        child: const Text('Elegir color'),
-                      ),
-                      const SizedBox(width: 8),
-                      if (_fotoPath != null)
-                        TextButton(
-                          onPressed: _analizando ? null : _analizarColoresFoto,
-                          child: _analizando
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2),
-                                )
-                              : const Text('Detectar de la foto'),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _tituloSeccion('Colores secundarios'),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      for (final c in _secundarios)
-                        InputChip(
-                          avatar: CirculoColor(color: c, tamano: 22),
-                          label: const Text('Quitar'),
-                          onDeleted: () => setState(() => _secundarios.remove(c)),
-                          onPressed: () =>
-                              setState(() => _secundarios.remove(c)),
-                        ),
-                      OutlinedButton.icon(
-                        onPressed: _anadirColorSecundario,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Añadir'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _tituloSeccion('Estaciones recomendadas'),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final e in Estacion.values)
-                        FilterChip(
-                          label: Text(e.etiqueta),
-                          selected: _estaciones.contains(e),
-                          onSelected: (sel) => setState(() {
-                            sel
-                                ? _estaciones.add(e)
-                                : _estaciones.remove(e);
-                          }),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _tituloSeccion('Temperatura de uso (°C)'),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _tempMin,
-                          decoration: const InputDecoration(
-                            labelText: 'Mínima',
-                            suffixText: '°C',
-                          ),
-                          keyboardType: TextInputType.number,
-                          onChanged: (_) => _tempsEditadas = true,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _tempMax,
-                          decoration: const InputDecoration(
-                            labelText: 'Máxima',
-                            suffixText: '°C',
-                          ),
-                          keyboardType: TextInputType.number,
-                          onChanged: (_) => _tempsEditadas = true,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<Estilo>(
-                    initialValue: _estilo,
-                    decoration: const InputDecoration(labelText: 'Estilo'),
-                    items: [
-                      for (final e in Estilo.values)
-                        DropdownMenuItem(value: e, child: Text(e.etiqueta)),
-                    ],
-                    onChanged: (e) => setState(() => _estilo = e!),
-                  ),
-                  const SizedBox(height: 16),
-                  _tituloSeccion('Formalidad: ${_formalidad.round()} de 5'),
-                  Slider(
-                    value: _formalidad,
-                    min: 1,
-                    max: 5,
-                    divisions: 4,
-                    label: switch (_formalidad.round()) {
-                      1 => 'Muy informal',
-                      2 => 'Informal',
-                      3 => 'Versátil',
-                      4 => 'Formal',
-                      _ => 'Muy formal',
-                    },
-                    onChanged: (v) => setState(() => _formalidad = v),
-                  ),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _material,
-                    decoration: const InputDecoration(
-                      labelText: 'Material (si se conoce)',
-                      hintText: 'Ej.: algodón, lana, ante…',
-                    ),
-                    textCapitalization: TextCapitalization.sentences,
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<Disponibilidad>(
-                    initialValue: _disponibilidad,
-                    decoration:
-                        const InputDecoration(labelText: 'Disponibilidad'),
-                    items: [
-                      for (final d in Disponibilidad.values)
-                        DropdownMenuItem(value: d, child: Text(d.etiqueta)),
-                    ],
-                    onChanged: (d) => setState(() => _disponibilidad = d!),
-                  ),
-                  if (enEdicion) ...[
+    return PopScope(
+      onPopInvokedWithResult: (pop, _) {
+        if (pop) _alSalir();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(enEdicion ? 'Editar prenda' : 'Nueva prenda'),
+        ),
+        body: _cargando
+            ? const Center(child: CircularProgressIndicator())
+            : Form(
+                key: _claveForm,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    _seccionFoto(),
                     const SizedBox(height: 16),
-                    Text(
-                      'Dada de alta el ${_fechaCorta(_existente!.fechaAlta)} · '
-                      'usada ${_existente!.vecesUsado} ${_existente!.vecesUsado == 1 ? 'vez' : 'veces'}'
-                      '${_existente!.ultimoUso != null ? ' · último uso: ${_fechaCorta(_existente!.ultimoUso!)}' : ''}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: _guardando ? null : _guardar,
-                    icon: _guardando
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.check),
-                    label: const Text('Guardar prenda'),
-                  ),
-                  if (enEdicion) ...[
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: _eliminar,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor:
-                            Theme.of(context).colorScheme.error,
+                    _tarjeta('Identificación', Icons.label_outline, [
+                      TextFormField(
+                        controller: _nombre,
+                        decoration: InputDecoration(
+                          labelText: 'Nombre o descripción',
+                          hintText: 'Ej.: Camisa azul de cuadros',
+                          suffixIcon: _marcadorIA('nombre'),
+                        ),
+                        textCapitalization: TextCapitalization.sentences,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Escribe un nombre'
+                            : null,
                       ),
-                      icon: const Icon(Icons.delete_outline),
-                      label: const Text('Eliminar prenda'),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<Categoria>(
+                        initialValue: _categoria,
+                        decoration: InputDecoration(
+                            labelText: 'Categoría',
+                            suffixIcon: _marcadorIA('categoria')),
+                        items: [
+                          for (final c in Categoria.values)
+                            DropdownMenuItem(value: c, child: Text(c.etiqueta)),
+                        ],
+                        onChanged: (c) => _cambiarCategoria(c),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _subcategoria,
+                        decoration: InputDecoration(
+                          labelText: 'Subcategoría (opcional)',
+                          hintText: 'Ej.: manga larga, vaquero, zapatilla…',
+                          suffixIcon: _marcadorIA('subcategoria'),
+                        ),
+                        textCapitalization: TextCapitalization.sentences,
+                      ),
+                    ]),
+                    const SizedBox(height: 14),
+                    _tarjeta('Colores', Icons.palette_outlined, [
+                      Row(
+                        children: [
+                          CirculoColor(color: _colorPrincipal, tamano: 42),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                    'Principal · ${hexDeColor(_colorPrincipal)}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium),
+                                const SizedBox(height: 4),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 4,
+                                  children: [
+                                    OutlinedButton(
+                                      onPressed: _elegirColorPrincipal,
+                                      child: const Text('Elegir color'),
+                                    ),
+                                    if (_rutaEfectivaFoto != null)
+                                      _analizandoColores
+                                          ? const SizedBox(
+                                              width: 24,
+                                              height: 24,
+                                              child:
+                                                  CircularProgressIndicator(
+                                                      strokeWidth: 2))
+                                          : TextButton(
+                                              onPressed: () =>
+                                                  _detectarColoresDeFoto(
+                                                      forzar: true),
+                                              child: const Text(
+                                                  'Detectar de la foto'),
+                                            ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text('Colores secundarios',
+                          style: Theme.of(context).textTheme.labelMedium),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          for (final c in _secundarios)
+                            GestureDetector(
+                              onTap: () => _editarSecundario(c),
+                              child: InputChip(
+                                avatar: CirculoColor(color: c, tamano: 22),
+                                label: Text(hexDeColor(c),
+                                    style:
+                                        const TextStyle(fontSize: 11)),
+                                onDeleted: () =>
+                                    setState(() => _secundarios.remove(c)),
+                              ),
+                            ),
+                          OutlinedButton.icon(
+                            onPressed: _anadirColorSecundario,
+                            icon: const Icon(Icons.add, size: 18),
+                            label: const Text('Añadir'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Toca un color para ajustarlo; añade todos los que '
+                        'tenga la prenda.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ]),
+                    const SizedBox(height: 14),
+                    _tarjeta('Características', Icons.texture, [
+                      _campoTexto(_manga, 'Tipo de manga',
+                          'Ej.: manga corta, manga larga, sin mangas',
+                          ia: 'manga'),
+                      const SizedBox(height: 10),
+                      _campoTexto(_cuello, 'Tipo de cuello',
+                          'Ej.: redondo, cuello camisa, capucha', ia: 'cuello'),
+                      const SizedBox(height: 10),
+                      _campoTexto(_corte, 'Corte',
+                          'Ej.: recto, slim, oversized', ia: 'corte'),
+                      const SizedBox(height: 10),
+                      _campoTexto(_ajuste, 'Ajuste',
+                          'Ej.: ajustado, regular, holgado', ia: 'ajuste'),
+                      const SizedBox(height: 10),
+                      _campoTexto(_longitud, 'Longitud',
+                          'Ej.: a la cadera, al tobillo', ia: 'longitud'),
+                      const SizedBox(height: 10),
+                      _campoTexto(_cierre, 'Tipo de cierre',
+                          'Ej.: botones, cremallera, sin cierre', ia: 'cierre'),
+                      const SizedBox(height: 10),
+                      _campoTexto(_estampado, 'Estampado o patrón',
+                          'Ej.: liso, cuadros, rayas, flores', ia: 'estampado'),
+                      const SizedBox(height: 10),
+                      _campoTexto(_textura, 'Textura aparente',
+                          'Ej.: punto grueso, liso, ante', ia: 'textura'),
+                      const SizedBox(height: 10),
+                      _campoTexto(_material, 'Material (si se conoce)',
+                          'Ej.: algodón, lana, ante…',
+                          ia: 'material',
+                          ayuda: 'La IA solo propone lo que parece a la '
+                              'vista: confirma la composición si la conoces.'),
+                    ]),
+                    const SizedBox(height: 14),
+                    _tarjeta('Clasificación', Icons.category_outlined, [
+                      DropdownButtonFormField<Estilo>(
+                        initialValue: _estilo,
+                        decoration: InputDecoration(
+                            labelText: 'Estilo',
+                            suffixIcon: _marcadorIA('estilo')),
+                        items: [
+                          for (final e in Estilo.values)
+                            DropdownMenuItem(value: e, child: Text(e.etiqueta)),
+                        ],
+                        onChanged: (e) => setState(() => _estilo = e!),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                          'Formalidad: ${_formalidad.round()} de 5'
+                          '${_camposIA.contains('formalidad') ? '  · sugerido por IA' : ''}',
+                          style: Theme.of(context).textTheme.labelMedium),
+                      Slider(
+                        value: _formalidad,
+                        min: 1,
+                        max: 5,
+                        divisions: 4,
+                        label: switch (_formalidad.round()) {
+                          1 => 'Muy informal',
+                          2 => 'Informal',
+                          3 => 'Versátil',
+                          4 => 'Formal',
+                          _ => 'Muy formal',
+                        },
+                        onChanged: (v) => setState(() => _formalidad = v),
+                      ),
+                      const SizedBox(height: 8),
+                      Text('Estaciones recomendadas',
+                          style: Theme.of(context).textTheme.labelMedium),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final e in Estacion.values)
+                            FilterChip(
+                              label: Text(e.etiqueta),
+                              selected: _estaciones.contains(e),
+                              onSelected: (sel) => setState(() {
+                                sel
+                                    ? _estaciones.add(e)
+                                    : _estaciones.remove(e);
+                              }),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text('Uso en ocasiones',
+                          style: Theme.of(context).textTheme.labelMedium),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          for (final u in _usos)
+                            InputChip(
+                              label: Text(u),
+                              onDeleted: () => setState(() => _usos.remove(u)),
+                            ),
+                          SizedBox(
+                            width: 190,
+                            child: TextField(
+                              controller: _uso,
+                              decoration: const InputDecoration(
+                                hintText: 'Ej.: oficina, paseo…',
+                                isDense: true,
+                              ),
+                              onSubmitted: _anadirUso,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Añadir uso',
+                            onPressed: () => _anadirUso(_uso.text),
+                            icon: const Icon(Icons.add_circle_outline),
+                          ),
+                        ],
+                      ),
+                    ]),
+                    const SizedBox(height: 14),
+                    _tarjeta('Temperatura de uso (°C)', Icons.thermostat, [
+                      Text(
+                        'Rango cómodo para ponérsela. La IA propone una '
+                        'estimación: ajústalo a tu gusto.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: _tempMin,
+                              decoration: const InputDecoration(
+                                labelText: 'Mínima',
+                                suffixText: '°C',
+                              ),
+                              keyboardType: TextInputType.number,
+                              onChanged: (_) => _tempsEditadas = true,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _tempMax,
+                              decoration: const InputDecoration(
+                                labelText: 'Máxima',
+                                suffixText: '°C',
+                              ),
+                              keyboardType: TextInputType.number,
+                              onChanged: (_) => _tempsEditadas = true,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ]),
+                    const SizedBox(height: 14),
+                    _tarjeta('Estado', Icons.inventory_2_outlined, [
+                      DropdownButtonFormField<Disponibilidad>(
+                        initialValue: _disponibilidad,
+                        decoration:
+                            const InputDecoration(labelText: 'Disponibilidad'),
+                        items: [
+                          for (final d in Disponibilidad.values)
+                            DropdownMenuItem(
+                                value: d, child: Text(d.etiqueta)),
+                        ],
+                        onChanged: (d) => setState(() => _disponibilidad = d!),
+                      ),
+                      if (enEdicion) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          'Dada de alta el ${_fechaCorta(_existente!.fechaAlta)} · '
+                          'usada ${_existente!.vecesUsado} ${_existente!.vecesUsado == 1 ? 'vez' : 'veces'}'
+                          '${_existente!.ultimoUso != null ? ' · último uso: ${_fechaCorta(_existente!.ultimoUso!)}' : ''}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ]),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(
+                      onPressed: _guardando ? null : _guardar,
+                      icon: _guardando
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.check),
+                      label: const Text('Guardar prenda'),
                     ),
+                    if (enEdicion) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _guardando ? null : _eliminar,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: esquema.error,
+                        ),
+                        icon: const Icon(Icons.delete_outline),
+                        label: const Text('Eliminar prenda'),
+                      ),
+                    ],
+                    const SizedBox(height: 32),
                   ],
-                  const SizedBox(height: 32),
-                ],
+                ),
               ),
-            ),
+      ),
     );
   }
 
-  Widget _tituloSeccion(String texto) => Text(
-        texto,
-        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-      );
+  // ------------------------------ Secciones -------------------------------
 
-  Widget _seccionFoto(bool iaDisponible) {
-    final ruta = _thumbPath ?? _fotoPath;
+  Widget _tarjeta(
+      String titulo, IconData icono, List<Widget> contenido) {
+    final conIA = _seccionConIA(titulo);
     return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icono, size: 19,
+                    color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(titulo,
+                      style: Theme.of(context).textTheme.titleSmall),
+                ),
+                if (conIA)
+                  Tooltip(
+                    message: 'Campos sugeridos por la IA; puedes modificarlos',
+                    child: Chip(
+                      avatar: const Icon(Icons.auto_awesome,
+                          size: 14),
+                      label: const Text('IA',
+                          style: TextStyle(fontSize: 11)),
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      labelPadding:
+                          const EdgeInsets.symmetric(horizontal: 2),
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .secondaryContainer,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            ...contenido,
+          ],
+        ),
+      ),
+    );
+  }
+
+  bool _seccionConIA(String titulo) => switch (titulo) {
+        'Identificación' => _camposIA
+            .intersection({'nombre', 'categoria', 'subcategoria'}).isNotEmpty,
+        'Colores' => _camposIA.contains('colores'),
+        'Características' => _camposIA.intersection({
+            'manga', 'cuello', 'corte', 'ajuste', 'longitud', 'cierre',
+            'estampado', 'textura', 'material',
+          }).isNotEmpty,
+        'Clasificación' => _camposIA.intersection({
+            'estilo', 'formalidad', 'estaciones', 'usos',
+          }).isNotEmpty,
+        'Temperatura de uso (°C)' =>
+          _camposIA.intersection({'temp_min', 'temp_max'}).isNotEmpty,
+        _ => false,
+      };
+
+  Widget _marcadorIA(String campo) {
+    if (!_camposIA.contains(campo)) return const SizedBox.shrink();
+    return Tooltip(
+      message: 'Sugerido por la IA',
+      child: const Icon(Icons.auto_awesome, size: 16),
+    );
+  }
+
+  Widget _campoTexto(
+    TextEditingController controlador,
+    String etiqueta,
+    String pista, {
+    String? ia,
+    String? ayuda,
+  }) {
+    return TextFormField(
+      controller: controlador,
+      decoration: InputDecoration(
+        labelText: etiqueta,
+        hintText: pista,
+        helperText: ayuda,
+        isDense: true,
+        suffixIcon: ia == null ? null : _marcadorIA(ia),
+      ),
+      textCapitalization: TextCapitalization.sentences,
+    );
+  }
+
+  Widget _seccionFoto() {
+    final ruta = _rutaEfectivaFoto;
+    final iaDisponible = ref.watch(configIAProvider).value?.valida ?? false;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          GestureDetector(
-            onTap: () => _elegirFoto(false),
-            child: Container(
-              height: 200,
-              width: double.infinity,
-              color: _colorPrincipal.withValues(alpha: 0.15),
-              child: ruta != null
-                  ? Image.file(
-                      File(ruta),
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const Center(
-                        child: Icon(Icons.add_a_photo, size: 48),
-                      ),
-                    )
-                  : const Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.add_a_photo, size: 44),
-                          SizedBox(height: 8),
-                          Text('Toca para añadir una fotografía'),
-                        ],
-                      ),
+          Stack(
+            children: [
+              GestureDetector(
+                onTap: () => _elegirFoto(false),
+                child: Container(
+                  height: 250,
+                  width: double.infinity,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .surfaceContainerHighest
+                      .withValues(alpha: 0.4),
+                  child: ruta != null
+                      ? Image.file(
+                          File(ruta),
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const Center(
+                            child: Icon(Icons.add_a_photo, size: 48),
+                          ),
+                        )
+                      : const Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.add_a_photo, size: 44),
+                              SizedBox(height: 8),
+                              Text('Toca para añadir una fotografía'),
+                            ],
+                          ),
+                        ),
+                ),
+              ),
+              if (_iaCargando || _analizandoColores)
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surface
+                          .withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(20),
                     ),
-            ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child:
+                              CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _iaCargando
+                              ? 'Identificando con IA…'
+                              : 'Detectando colores…',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
           ),
+          // Aviso de resultado de IA.
+          if (_sugerencia != null)
+            Container(
+              width: double.infinity,
+              color: Theme.of(context)
+                  .colorScheme
+                  .primaryContainer
+                  .withValues(alpha: 0.55),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.auto_awesome, size: 17),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Identificada con IA (confianza '
+                      '${(_sugerencia!.confianza * 100).round()}%). '
+                      'Los campos marcados son sugerencias: revísalos y '
+                      'corrige lo que quieras antes de guardar.',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _iaCargando ? null : () => _analizarConIA(),
+                    child: const Text('Repetir'),
+                  ),
+                ],
+              ),
+            ),
+          if (_errorIA != null)
+            Container(
+              width: double.infinity,
+              color: Theme.of(context)
+                  .colorScheme
+                  .errorContainer
+                  .withValues(alpha: 0.55),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline,
+                      size: 17,
+                      color: Theme.of(context).colorScheme.onErrorContainer),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(_errorIA!,
+                        style: const TextStyle(fontSize: 12)),
+                  ),
+                  TextButton(
+                    onPressed:
+                        _iaCargando ? null : () => _analizarConIA(),
+                    child: const Text('Reintentar'),
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.all(8),
             child: Wrap(
@@ -372,26 +729,20 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
               children: [
                 OutlinedButton.icon(
                   onPressed: () => _elegirFoto(false),
-                  icon: const Icon(Icons.photo_library),
-                  label: const Text('Galería o carpeta'),
+                  icon: const Icon(Icons.photo_library, size: 18),
+                  label: const Text('Galería'),
                 ),
                 if (Platform.isAndroid)
                   OutlinedButton.icon(
                     onPressed: () => _elegirFoto(true),
-                    icon: const Icon(Icons.photo_camera),
+                    icon: const Icon(Icons.photo_camera, size: 18),
                     label: const Text('Cámara'),
                   ),
-                if (ruta != null && iaDisponible)
-                  FilledButton.tonalIcon(
-                    onPressed: _iaCargando ? null : _identificarConIA,
-                    icon: _iaCargando
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.auto_awesome),
-                    label: const Text('Identificar con IA'),
+                if (ruta != null && iaDisponible && !_iaCargando)
+                  OutlinedButton.icon(
+                    onPressed: () => _analizarConIA(),
+                    icon: const Icon(Icons.auto_awesome, size: 18),
+                    label: const Text('Volver a analizar'),
                   ),
                 if (ruta != null)
                   IconButton(
@@ -407,16 +758,18 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     );
   }
 
-  void _cambiarCategoria(Categoria? c) {
-    if (c == null) return;
-    setState(() => _categoria = c);
-    if (!_tempsEditadas) {
-      setState(() {
-        _tempMin.text = c.tempMinDefecto.toStringAsFixed(0);
-        _tempMax.text = c.tempMaxDefecto.toStringAsFixed(0);
-      });
-    }
-  }
+  // --------------------------- Rutas efectivas ----------------------------
+
+  String? get _rutaEfectivaFoto =>
+      _fotoQuitada ? null : (_fotoNueva ?? _fotoOriginal);
+  String? get _thumbEfectiva =>
+      _fotoQuitada ? null : (_thumbNueva ?? _thumbOriginal);
+
+  /// ¿Hay cambios de foto pendientes de guardar?
+  bool get _pendienteFoto =>
+      _fotoNueva != null || _thumbNueva != null || _fotoQuitada;
+
+  // ------------------------------ Foto ------------------------------------
 
   Future<void> _elegirFoto(bool desdeCamara) async {
     String? origen;
@@ -445,17 +798,17 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       final nombreBase =
           _nombre.text.trim().isEmpty ? 'prenda' : _nombre.text.trim();
       final r = await servicio.preparar(origen, nombre: nombreBase);
-      // Borra las fotos anteriores de esta prenda (si no es la misma ruta).
-      final servicioBorrado = ref.read(imageServiceProvider);
-      await servicioBorrado.borrar(
-        (_fotoPath != null && _fotoPath != r.foto) ? _fotoPath : null,
-        (_thumbPath != null && _thumbPath != r.miniatura) ? _thumbPath : null,
-      );
-      setState(() {
-        _fotoPath = r.foto;
-        _thumbPath = r.miniatura;
-      });
-      await _analizarColoresFoto();
+      // Los archivos anteriores NO se borran: quedan como respaldo hasta
+      // que el guardado confirme los nuevos.
+      if (mounted) {
+        setState(() {
+          _fotoNueva = r.foto;
+          _thumbNueva = r.miniatura;
+          _fotoQuitada = false;
+        });
+      }
+      await _detectarColoresDeFoto();
+      await _analizarConIA(auto: true);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -467,126 +820,302 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     }
   }
 
-  Future<void> _analizarColoresFoto() async {
-    if (_fotoPath == null) return;
-    setState(() => _analizando = true);
+  /// Quita la foto como cambio pendiente: los archivos originales no se
+  /// tocan hasta guardar.
+  Future<void> _quitarFoto() async {
+    // Si había una foto nueva pendiente, esos archivos ya no harán falta.
     final servicio = ref.read(imageServiceProvider);
-    final analisis = await servicio.analizarColoresArchivo(_fotoPath!);
-    if (mounted) {
-      setState(() {
-        _analizando = false;
-        if (analisis != null) {
-          _colorPrincipal = colorDeHex(analisis.principal);
-          _secundarios
-            ..clear()
-            ..addAll(
-              analisis.secundarios.map(colorDeHex).where(
-                    (c) => c != _colorPrincipal,
-                  ),
-            );
-        }
-      });
-    }
+    await servicio.borrar(_fotoNueva, _thumbNueva);
+    setState(() {
+      _fotoNueva = null;
+      _thumbNueva = null;
+      _fotoQuitada = _fotoOriginal != null;
+      _sugerencia = null;
+      _errorIA = null;
+    });
   }
 
-  /// Pide a la IA que identifique la prenda y rellena la ficha.
-  ///
-  /// Los campos que la IA no identificó con confianza no se tocan.
-  Future<void> _identificarConIA() async {
-    if (_fotoPath == null) return;
-    final config = ref.read(configIAProvider).value;
-    if (config == null || !config.valida) return;
+  /// Salida de la pantalla: si no se guardó, descartar los archivos nuevos
+  /// pendientes para no dejar huérfanos. Los originales nunca se tocan.
+  Future<void> _alSalir() async {
+    if (_guardado || !_pendienteFoto) return;
+    final servicio = ref.read(imageServiceProvider);
+    await servicio.borrar(_fotoNueva, _thumbNueva);
+  }
 
-    setState(() => _iaCargando = true);
+  // --------------------------- Colores locales ----------------------------
+
+  /// Detección local de colores. No sobreescribe un color corregido a
+  /// mano por el usuario, salvo que lo pida explícitamente desde el botón.
+  Future<void> _detectarColoresDeFoto({bool forzar = false}) async {
+    final ruta = _rutaEfectivaFoto;
+    if (ruta == null) return;
+    setState(() => _analizandoColores = true);
+    final servicio = ref.read(imageServiceProvider);
+    final analisis = await servicio.analizarColoresArchivo(ruta);
+    if (!mounted) return;
+    setState(() {
+      _analizandoColores = false;
+      if (analisis != null && (forzar || !_colorEditadoManual)) {
+        _colorPrincipal = colorDeHex(analisis.$1);
+        _secundarios
+          ..clear()
+          ..addAll(analisis.$2.map(colorDeHex).where(
+                (c) => c != _colorPrincipal,
+              ));
+        if (!analisis.fondoSeparado) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'No pude separar la prenda del fondo: revisa el color '
+                'detectado.'),
+          ));
+        }
+      }
+    });
+  }
+
+  // -------------------------------- IA ------------------------------------
+
+  /// Analiza la prenda con la IA y aplica los resultados como sugerencias.
+  ///
+  /// Se lanza automáticamente al añadir o cambiar la foto y puede
+  /// repetirse manualmente. Los errores se muestran con su causa concreta.
+  Future<void> _analizarConIA({bool auto = false}) async {
+    final ruta = _rutaEfectivaFoto;
+    if (ruta == null) return;
+    final config = ref.read(configIAProvider).value;
+    if (config == null || !config.valida) {
+      if (!auto) {
+        setState(() => _errorIA =
+            'La IA no está configurada. Actívala en Ajustes → '
+            'Identificación con IA.');
+      }
+      return;
+    }
+
+    setState(() {
+      _iaCargando = true;
+      _errorIA = null;
+    });
     try {
       final sugerencia = await ref.read(reconocimientoProvider).analizar(
-            rutaFoto: _fotoPath!,
+            rutaFoto: ruta,
             config: config,
             nombrePista: _nombre.text,
           );
       if (!mounted) return;
-      if (sugerencia == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-                'La IA no identificó la prenda con suficiente confianza '
-                '(o no hay conexión). Revisa los datos manualmente.'),
-          ),
-        );
-        return;
-      }
       setState(() {
-        if (sugerencia.categoria != null) {
-          _categoria = sugerencia.categoria!;
-          if (!_tempsEditadas) {
-            _tempMin.text =
-                sugerencia.tempMin?.toStringAsFixed(0) ??
-                    _categoria.tempMinDefecto.toStringAsFixed(0);
-            _tempMax.text =
-                sugerencia.tempMax?.toStringAsFixed(0) ??
-                    _categoria.tempMaxDefecto.toStringAsFixed(0);
-          }
-        }
-        if (sugerencia.subcategoria != null && _subcategoria.text.isEmpty) {
-          _subcategoria.text = sugerencia.subcategoria!;
-        }
-        if (sugerencia.estilo != null) _estilo = sugerencia.estilo!;
-        if (sugerencia.formalidad != null) {
-          _formalidad = sugerencia.formalidad!.toDouble();
-        }
-        if (sugerencia.estaciones.isNotEmpty) {
-          _estaciones = sugerencia.estaciones;
-        }
-        if (sugerencia.tempMin != null) {
-          _tempMin.text = sugerencia.tempMin!.toStringAsFixed(0);
-          _tempsEditadas = true;
-        }
-        if (sugerencia.tempMax != null) {
-          _tempMax.text = sugerencia.tempMax!.toStringAsFixed(0);
-          _tempsEditadas = true;
-        }
-        if (sugerencia.material != null && _material.text.isEmpty) {
-          _material.text = sugerencia.material!;
-        }
+        _iaCargando = false;
+        _sugerencia = sugerencia;
+        _aplicarSugerencia(sugerencia);
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-              'Identificada con IA (confianza ${(sugerencia.confianza * 100).round()}%). '
-              'Revisa los datos antes de guardar.'),
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _iaCargando = false);
+    } on ErrorIA catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _iaCargando = false;
+        _errorIA = '${e.titulo}: ${e.mensaje}';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _iaCargando = false;
+        _errorIA = 'Error inesperado: $e';
+      });
     }
   }
 
-  Future<void> _quitarFoto() async {
-    final servicio = ref.read(imageServiceProvider);
-    await servicio.borrar(_fotoPath, _thumbPath);
-    setState(() {
-      _fotoPath = null;
-      _thumbPath = null;
-    });
+  void _aplicarSugerencia(SugerenciaReconocimiento s) {
+    if (s.nombre != null && _nombre.text.trim().isEmpty) {
+      _nombre.text = s.nombre!;
+      _camposIA.add('nombre');
+    }
+    if (s.categoria != null) {
+      _categoria = s.categoria!;
+      _camposIA.add('categoria');
+    }
+    if (s.subcategoria != null) {
+      _subcategoria.text = s.subcategoria!;
+      _camposIA.add('subcategoria');
+    }
+    if (s.colorPrincipal?.hex != null && !_colorEditadoManual) {
+      _colorPrincipal = colorDeHex(s.colorPrincipal!.hex!);
+      _camposIA.add('colores');
+    }
+    if (s.coloresSecundarios.isNotEmpty && !_colorEditadoManual) {
+      final nuevos = <Color>[];
+      for (final c in s.coloresSecundarios) {
+        if (c.hex == null) continue;
+        final color = colorDeHex(c.hex!);
+        if (color != _colorPrincipal && !nuevos.contains(color)) {
+          nuevos.add(color);
+        }
+      }
+      if (nuevos.isNotEmpty) {
+        _secundarios
+          ..clear()
+          ..addAll(nuevos.take(4));
+        _camposIA.add('colores');
+      }
+    }
+    if (s.manga != null) {
+      _manga.text = s.manga!;
+      _camposIA.add('manga');
+    }
+    if (s.cuello != null) {
+      _cuello.text = s.cuello!;
+      _camposIA.add('cuello');
+    }
+    if (s.corte != null) {
+      _corte.text = s.corte!;
+      _camposIA.add('corte');
+    }
+    if (s.ajuste != null) {
+      _ajuste.text = s.ajuste!;
+      _camposIA.add('ajuste');
+    }
+    if (s.longitud != null) {
+      _longitud.text = s.longitud!;
+      _camposIA.add('longitud');
+    }
+    if (s.cierre != null) {
+      _cierre.text = s.cierre!;
+      _camposIA.add('cierre');
+    }
+    if (s.estampado != null) {
+      _estampado.text = s.estampado!;
+      _camposIA.add('estampado');
+    }
+    if (s.textura != null) {
+      _textura.text = s.textura!;
+      _camposIA.add('textura');
+    }
+    if (s.detalles != null) {
+      _detalles.text = s.detalles!;
+      _camposIA.add('detalles');
+    }
+    if (s.material != null) {
+      _material.text = s.material!;
+      _camposIA.add('material');
+    }
+    if (s.estilo != null) {
+      _estilo = s.estilo!;
+      _camposIA.add('estilo');
+    }
+    if (s.formalidad != null) {
+      _formalidad = s.formalidad!.toDouble();
+      _camposIA.add('formalidad');
+    }
+    if (s.estaciones.isNotEmpty) {
+      _estaciones = s.estaciones;
+      _camposIA.add('estaciones');
+    }
+    if (s.usos.isNotEmpty) {
+      _usos
+        ..clear()
+        ..addAll(s.usos.take(5));
+      _camposIA.add('usos');
+    }
+    // Temperaturas solo si el usuario no las editó ya.
+    if (!_tempsEditadas) {
+      var aplicadas = false;
+      if (s.tempMin != null) {
+        _tempMin.text = s.tempMin!.toStringAsFixed(0);
+        aplicadas = true;
+      } else if (s.categoria != null) {
+        _tempMin.text =
+            s.categoria!.tempMinDefecto.toStringAsFixed(0);
+        aplicadas = true;
+      }
+      if (s.tempMax != null) {
+        _tempMax.text = s.tempMax!.toStringAsFixed(0);
+        aplicadas = true;
+      } else if (s.categoria != null) {
+        _tempMax.text =
+            s.categoria!.tempMaxDefecto.toStringAsFixed(0);
+        aplicadas = true;
+      }
+      if (aplicadas) {
+        _camposIA.addAll({'temp_min', 'temp_max'});
+      }
+    }
   }
+
+  // --------------------------- Colores / usos -----------------------------
 
   Future<void> _elegirColorPrincipal() async {
     final elegido = await showDialog<Color>(
       context: context,
-      builder: (_) => DialogoPaleta(colorInicial: _colorPrincipal),
+      builder: (_) => DialogoPaleta(
+        colorInicial: _colorPrincipal,
+        titulo: 'Color principal',
+      ),
     );
-    if (elegido != null) setState(() => _colorPrincipal = elegido);
+    if (elegido != null && mounted) {
+      setState(() {
+        _colorPrincipal = elegido;
+        _colorEditadoManual = true;
+      });
+    }
   }
 
   Future<void> _anadirColorSecundario() async {
     final elegido = await showDialog<Color>(
       context: context,
-      builder: (_) => DialogoPaleta(colorInicial: _colorPrincipal),
+      builder: (_) => DialogoPaleta(
+        colorInicial: _colorPrincipal,
+        titulo: 'Color secundario',
+      ),
     );
-    if (elegido != null && !_secundarios.contains(elegido)) {
-      setState(() => _secundarios.add(elegido));
+    if (elegido != null && mounted) {
+      setState(() {
+        _secundarios.add(elegido);
+        _colorEditadoManual = true;
+      });
     }
   }
+
+  Future<void> _editarSecundario(Color actual) async {
+    final elegido = await showDialog<Color>(
+      context: context,
+      builder: (_) => DialogoPaleta(
+        colorInicial: actual,
+        titulo: 'Ajustar color secundario',
+      ),
+    );
+    if (elegido != null && mounted) {
+      setState(() {
+        final i = _secundarios.indexOf(actual);
+        if (i >= 0) {
+          _secundarios[i] = elegido;
+        } else {
+          _secundarios.add(elegido);
+        }
+        _colorEditadoManual = true;
+      });
+    }
+  }
+
+  void _anadirUso(String texto) {
+    final t = texto.trim();
+    if (t.isEmpty || _usos.contains(t)) return;
+    setState(() {
+      _usos.add(t);
+      _uso.clear();
+    });
+  }
+
+  void _cambiarCategoria(Categoria? c) {
+    if (c == null) return;
+    setState(() => _categoria = c);
+    if (!_tempsEditadas && !_camposIA.contains('temp_min')) {
+      setState(() {
+        _tempMin.text = c.tempMinDefecto.toStringAsFixed(0);
+        _tempMax.text = c.tempMaxDefecto.toStringAsFixed(0);
+      });
+    }
+  }
+
+  // ------------------------------ Guardado --------------------------------
 
   Future<void> _guardar() async {
     if (!_claveForm.currentState!.validate()) return;
@@ -616,8 +1145,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           material: Value(
               _material.text.trim().isEmpty ? null : _material.text.trim()),
           disponibilidad: _disponibilidad,
-          fotoPath: Value(_fotoPath),
-          thumbPath: Value(_thumbPath),
+          fotoPath: Value(_rutaEfectivaFoto),
+          thumbPath: Value(_thumbEfectiva),
+          manga: Value(_vacioANull(_manga.text)),
+          cuello: Value(_vacioANull(_cuello.text)),
+          corte: Value(_vacioANull(_corte.text)),
+          ajuste: Value(_vacioANull(_ajuste.text)),
+          longitud: Value(_vacioANull(_longitud.text)),
+          cierre: Value(_vacioANull(_cierre.text)),
+          estampado: Value(_vacioANull(_estampado.text)),
+          textura: Value(_vacioANull(_textura.text)),
+          detalles: Value(_vacioANull(_detalles.text)),
+          usos: Value(_usos.isEmpty ? null : _usos.join(',')),
+          confianzaIA: Value(_sugerencia?.confianza),
         ));
       } else {
         await repo.insertar(ItemsCompanion.insert(
@@ -637,9 +1177,32 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           material: Value(
               _material.text.trim().isEmpty ? null : _material.text.trim()),
           disponibilidad: Value(_disponibilidad),
-          fotoPath: Value(_fotoPath),
-          thumbPath: Value(_thumbPath),
+          fotoPath: Value(_rutaEfectivaFoto),
+          thumbPath: Value(_thumbEfectiva),
+          manga: Value(_vacioANull(_manga.text)),
+          cuello: Value(_vacioANull(_cuello.text)),
+          corte: Value(_vacioANull(_corte.text)),
+          ajuste: Value(_vacioANull(_ajuste.text)),
+          longitud: Value(_vacioANull(_longitud.text)),
+          cierre: Value(_vacioANull(_cierre.text)),
+          estampado: Value(_vacioANull(_estampado.text)),
+          textura: Value(_vacioANull(_textura.text)),
+          detalles: Value(_vacioANull(_detalles.text)),
+          usos: Value(_usos.isEmpty ? null : _usos.join(',')),
+          confianzaIA: Value(_sugerencia?.confianza),
         ));
+      }
+
+      // Guardado confirmado: ahora sí se pueden eliminar los archivos que
+      // la ficha ya no usa (los sustituidos o los de la foto quitada).
+      _guardado = true;
+      if (_pendienteFoto || _fotoOriginal != null) {
+        final sustituidos = _fotoNueva != null || _fotoQuitada;
+        if (sustituidos) {
+          await ref
+              .read(imageServiceProvider)
+              .borrar(_fotoOriginal, _thumbOriginal);
+        }
       }
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
@@ -659,27 +1222,51 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       builder: (context) => AlertDialog(
         title: const Text('¿Eliminar prenda?'),
         content: Text(
-            'Se eliminará «${_existente?.nombre}» y su fotografía. Esta acción no se puede deshacer.'),
+            'Se eliminará «${_existente?.nombre}» de tu armario y su '
+            'fotografía. Esta acción no se puede deshacer.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text('Cancelar'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Eliminar'),
           ),
         ],
       ),
     );
-    if (confirmado != true) return;
+    if (confirmado != true || _existente == null) return;
 
-    final servicio = ref.read(imageServiceProvider);
-    await servicio.borrar(_fotoPath, _thumbPath);
-    await ref.read(itemRepoProvider).eliminar(_existente!.id);
-    if (mounted) Navigator.of(context).pop();
+    try {
+      // Primero la base de datos (transaccional, con sus referencias);
+      // los archivos solo se borran si la base de datos confirmó.
+      final rutas = await ref
+          .read(itemRepoProvider)
+          .eliminarConReferencias(_existente!.id);
+      if (rutas != null) {
+        await ref.read(imageServiceProvider).borrar(rutas.foto, rutas.miniatura);
+      }
+      _guardado = true;
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo eliminar: $e')),
+        );
+      }
+    }
   }
 
-  String _fechaCorta(DateTime f) =>
-      '${f.day}/${f.month}/${f.year}';
+  // ------------------------------ Utiles ----------------------------------
+
+  String? _vacioANull(String t) => t.trim().isEmpty ? null : t.trim();
+
+  List<String> _listaDeCsv(String? csv) =>
+      (csv ?? '').split(',').where((s) => s.trim().isNotEmpty).toList();
+
+  String _fechaCorta(DateTime f) => '${f.day}/${f.month}/${f.year}';
 }
