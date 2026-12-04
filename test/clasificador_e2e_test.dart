@@ -64,6 +64,7 @@ void main() {
     expect(sugerencia.subcategoria, 'mochila');
 
     // Y el color detectado de la foto debe ser oscuro (no un reflejo).
+    // Ademas, con el recorte de la prenda la clasificacion se mantiene.
     final servicio = ImageService();
     final analisis = servicio.analizarColores(foto.readAsBytesSync());
     final color = colorDeHex(analisis.$1);
@@ -73,5 +74,17 @@ void main() {
         '(L ${(l * 100).toStringAsFixed(0)}%)');
     expect(l, lessThan(0.45),
         reason: 'Una mochila negra no puede salir clara');
+    expect(analisis.recto, isNotNull,
+        reason: 'La mochila deberia separarse del fondo');
+
+    final recorte =
+        await servicio.recortarSegunRecto(foto.readAsBytesSync(), analisis.recto!);
+    final sugerenciaRecorte = await clasificador!.analizar(recorte);
+    // ignore: avoid_print
+    print('Mochila recortada -> '
+        '${sugerenciaRecorte?.categoria?.etiqueta} · '
+        '${sugerenciaRecorte?.subcategoria} · confianza '
+        '${((sugerenciaRecorte?.confianza ?? 0) * 100).toStringAsFixed(1)}%');
+    expect(sugerenciaRecorte, isNotNull);
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

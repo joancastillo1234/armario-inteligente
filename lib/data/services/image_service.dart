@@ -16,11 +16,14 @@ import '../../core/utils/colores.dart';
 /// - [fondoSeparado] indica si se pudo aislar la prenda del fondo; si es
 ///   falso el análisis usó la imagen entera (conviene revisar a mano).
 /// - [cubrimiento] es la proporción de píxeles que se consideraron prenda.
+/// - [recto] es el recuadro normalizado (0-1) que enmarca la prenda, o
+///   null si no se pudo separar; sirve para clasificar solo la prenda.
 typedef AnalisisColores = (
   String principal,
   List<String> secundarios, {
   bool fondoSeparado,
   double cubrimiento,
+  (double, double, double, double)? recto,
 });
 
 /// Optimiza, guarda y analiza las fotografías del armario.
@@ -123,7 +126,7 @@ class ImageService {
       return (
         '#9E9E9E',
         const <String>[],
-        fondoSeparado: false,
+        fondoSeparado: false, recto: null,
         cubrimiento: 0,
       );
     }
@@ -225,6 +228,30 @@ class ImageService {
     final separable = cubrimiento >= 0.06 && cubrimiento <= 0.95;
     final muestraFinal = separable ? prenda : bordeParaTodo(rgb, w, h);
 
+    // Recuadro de la prenda (normalizado) para el clasificador.
+    (double, double, double, double)? recto;
+    if (separable) {
+      var minX = w, minY = h, maxX = -1, maxY = -1;
+      for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+          if (!esFondo[y][x]) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX > minX && maxY > minY) {
+        recto = (
+          minX / w,
+          minY / h,
+          (maxX + 1) / w,
+          (maxY + 1) / h,
+        );
+      }
+    }
+
     // 5. Agrupación k-means sobre la prenda. Se descartan SOLO los brillos
     //    especulares extremos: los píxeles oscuros se quedan (una prenda
     //    negra no es una sombra).
@@ -241,7 +268,7 @@ class ImageService {
       return (
         '#9E9E9E',
         const <String>[],
-        fondoSeparado: false,
+        fondoSeparado: false, recto: null,
         cubrimiento: cubrimiento,
       );
     }
@@ -261,6 +288,7 @@ class ImageService {
       secundarios,
       fondoSeparado: separable,
       cubrimiento: cubrimiento,
+      recto: recto,
     );
   }
 
@@ -281,6 +309,26 @@ class ImageService {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Recorta la imagen según un recuadro normalizado (0-1) con un margen
+  /// del 6 % por lado. Sirve para clasificar SOLO la prenda que detectó
+  /// el análisis de colores, sin el fondo que confunde al modelo.
+  Future<Uint8List> recortarSegunRecto(
+    Uint8List bytes,
+    (double, double, double, double) recto,
+  ) async {
+    final imagen = img.decodeImage(bytes);
+    if (imagen == null) return bytes;
+    const margen = 0.06;
+    final x0 = ((recto.$1 - margen).clamp(0.0, 1.0) * imagen.width).round();
+    final y0 = ((recto.$2 - margen).clamp(0.0, 1.0) * imagen.height).round();
+    final x1 = ((recto.$3 + margen).clamp(0.0, 1.0) * imagen.width).round();
+    final y1 = ((recto.$4 + margen).clamp(0.0, 1.0) * imagen.height).round();
+    final ancho = (x1 - x0).clamp(1, imagen.width - x0);
+    final alto = (y1 - y0).clamp(1, imagen.height - y0);
+    final recortada = img.copyCrop(imagen, x: x0, y: y0, width: ancho, height: alto);
+    return Uint8List.fromList(img.encodePng(recortada));
   }
 
   /// Borra la fotografía y la miniatura si existen.

@@ -690,7 +690,14 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
       if (!identificada) {
         final clasificador = await ClasificadorLocal.cargar();
         if (clasificador != null) {
-          final bytes = await File(r.foto).readAsBytes();
+          // Clasificar el recorte de la prenda si hay recuadro disponible.
+          var bytes = await File(r.foto).readAsBytes();
+          try {
+            final analisis = await servicio.analizarColoresArchivo(r.foto);
+            if (analisis != null && analisis.recto != null) {
+              bytes = await servicio.recortarSegunRecto(bytes, analisis.recto!);
+            }
+          } catch (_) {}
           final sugerencia = await clasificador.analizar(bytes);
           if (sugerencia != null) {
             _aplicarSugerencia(item, sugerencia);

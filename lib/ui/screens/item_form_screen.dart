@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:file_picker/file_picker.dart';
@@ -943,7 +944,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   ///
   /// Reconoce el tipo de prenda; los colores vienen del detector local y
   /// el nombre se compone con el color detectado. Nunca sobreescribe lo
-  /// que el usuario haya editado a mano.
+  /// que el usuario haya editado a mano. Si el detector separó la prenda
+  /// del fondo, el modelo clasifica SOLO el recorte de la prenda.
   Future<void> _analizarLocal() async {
     final ruta = _rutaEfectivaFoto;
     if (ruta == null) return;
@@ -952,7 +954,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       final clasificador = await ClasificadorLocal.cargar();
       if (clasificador == null) return;
       final bytes = await File(ruta).readAsBytes();
-      final sugerencia = await clasificador.analizar(bytes);
+
+      // Clasificar el recorte de la prenda si hay recuadro disponible.
+      Uint8List bytesParaClasificar = bytes;
+      final servicio = ref.read(imageServiceProvider);
+      final analisis = await servicio.analizarColoresArchivo(ruta);
+      if (analisis != null && analisis.recto != null) {
+        try {
+          bytesParaClasificar =
+              await servicio.recortarSegunRecto(bytes, analisis.recto!);
+        } catch (_) {}
+      }
+
+      final sugerencia = await clasificador.analizar(bytesParaClasificar);
       if (!mounted) return;
       if (sugerencia == null) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
