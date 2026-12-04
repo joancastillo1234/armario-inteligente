@@ -168,9 +168,12 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             ? const Center(child: CircularProgressIndicator())
             : Form(
                 key: _claveForm,
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
                     _seccionFoto(),
                     const SizedBox(height: 16),
                     _tarjeta('Identificación', Icons.label_outline, [
@@ -493,7 +496,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                   ],
                 ),
               ),
-      ),
+            ),
+          ),
+        ),
     );
   }
 

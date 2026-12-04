@@ -81,20 +81,25 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
   Widget build(BuildContext context) {
     final ubicacion = ref.watch(ubicacionProvider);
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        _seccionUbicacion(ubicacion),
-        const SizedBox(height: 16),
-        _seccionPreferencias(),
-        const SizedBox(height: 16),
-        _seccionIA(),
-        const SizedBox(height: 16),
-        _seccionCopiaSeguridad(),
-        const SizedBox(height: 16),
-        _seccionPrivacidad(),
-        const SizedBox(height: 24),
-      ],
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            _seccionUbicacion(ubicacion),
+            const SizedBox(height: 16),
+            _seccionPreferencias(),
+            const SizedBox(height: 16),
+            _seccionIA(),
+            const SizedBox(height: 16),
+            _seccionCopiaSeguridad(),
+            const SizedBox(height: 16),
+            _seccionPrivacidad(),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
     );
   }
 
