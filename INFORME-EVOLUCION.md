@@ -1,6 +1,6 @@
 # TEVISTO — Informe de evolución a producto profesional
 
-Fecha: 3 de diciembre de 2026 · Versión resultante: **0.2.0+2**
+Fecha: 4 de diciembre de 2026 · Versión resultante: **0.2.1+3**
 
 ---
 
@@ -88,7 +88,8 @@ Todos los de la tabla anterior, con estas soluciones:
 
 ## 4. Nuevas funcionalidades
 
-- **Reconocimiento automático completo**: foto → análisis IA → formulario relleno → revisión → guardar. 25+ atributos (nombre, subcategoría, colores con HEX, estampado, textura, material aparente, manga, cuello, corte, ajuste, longitud, cierre, detalles, estilo, formalidad, estaciones, usos, temperaturas) con confianza por atributo.
+- **Reconocimiento automático SIN API para todo el mundo**: la app incluye un **clasificador abierto integrado** (MobileNet v2 ONNX, 14 MB, ejecución 100 % en el dispositivo, sin conexión, sin clave y sin coste) que reconoce el tipo de prenda y rellena la ficha con la categoría, la subcategoría y un nombre compuesto con el color detectado («Camiseta azul marino»). Los colores los detecta el motor local de separación de fondo y las temperaturas/estaciones salen de los valores por defecto de la categoría. Si el usuario configura además su IA, esta añade el análisis rico; si no, la ficha sale completa igualmente.
+- **Reconocimiento IA opcional de alto detalle**: foto → análisis → formulario relleno → revisión → guardar. 25+ atributos con confianza por atributo (para quien quiera más precisión con su propio proveedor).
 - **Búsqueda en lenguaje natural**: «camisetas azul marino», «ropa para días fríos», «prendas deportivas», «pantalones para verano»…
 - **Filtros combinables** (categoría + estación + estilo + disponibilidad + color) y **ordenación** (recientes, nombre, categoría, más/menos usadas).
 - **Filtro cromático** con la paleta o cualquier color exacto del nuevo selector.
@@ -96,6 +97,13 @@ Todos los de la tabla anterior, con estas soluciones:
 - **Colores recientes** persistidos y **color anterior** recuperable.
 - **Colores secundarios ilimitados**.
 - **Presets de proveedores IA** (OpenAI, Azure, Ollama local, LM Studio local).
+
+## 4b. Interfaz renovada (identidad visual)
+
+- **Tipografía propia**: Outfit (geométrica, de moda) en títulos y cifras; Inter en el cuerpo. Ambas de licencia abierta, incluidas en la app (sin descargas).
+- **Tarjetas de armario tipo revista**: fotografía a sangre, degradado con el nombre sobre la imagen, pastilla de estado (En uso/Lavándose/No disponible) y punto del color principal.
+- **Inicio con cabecera personal**: saludo según la hora, fecha en español, y resumen del armario (prendas / disponibles / ocupadas).
+- Botones, chips, tarjetas y deslizadores con radios y densidades coherentes; NavigationRail y barra inferior con indicadores pulidos; transiciones predictivas en Android y zoom en Windows.
 
 ## 5. Detección visual de colores (local, sin coste)
 
@@ -109,25 +117,28 @@ Algoritmo 100% local en `image_service.dart`:
 
 Evaluado: no se añadió ningún servicio de pago ni dependencia nueva para esto (ML Kit exigiría Google Play Services y no funciona igual en Windows).
 
-## 6. Arquitectura del reconocimiento IA
+## 6. Arquitectura del reconocimiento (local + IA opcional)
 
 ```
 UI (ItemForm / Importar)
    │  foto optimizada (1024 px, isolate aparte)
    ▼
-ReconocimientoIA.analizar()
-   ├─ valida ConfigIA (endpoint https o local, modelo, clave si el proveedor la exige)
-   ├─ envía SOLO al endpoint configurado; Authorization SOLO si hay clave
-   ├─ prompt sistema con esquema JSON de 25+ campos y reglas anti-inventa
-   ├─ normaliza respuestas de OpenAI / Azure (api-key) / Ollama / LM Studio
-   └─ interpretarRespuesta(): valida tipos, enums, HEX, rangos (temperaturas
-      −30…55 °C y orden), formalidad 1-5, confianza 0-1; lo desconocido → null
+1) DETECCIÓN DE COLOR LOCAL (siempre)
+   fondo estimado por bordes + relleno + k-means → principal y secundarios
+   ▼
+2) CLASIFICADOR LOCAL INTEGRADO (siempre, sin conexión ni clave)
+   MobileNet v2 ONNX en el dispositivo → tipo de prenda (top-10 sobre las
+   1000 clases de ImageNet filtrado por palabras clave de ropa) →
+   categoría + subcategoría + nombre compuesto con el color
+   ▼
+3) IA DEL USUARIO (opcional, si está configurada)
+   ReconocimientoIA.analizar() → 25+ atributos ricos; si falla o no hay
+   IA, el paso 2 ya dejó la ficha completa
       ▼
-SugerenciaReconocimiento (parcial aceptable; nunca se rechaza entera por
-un campo flojo) → el usuario revisa y corrige cada campo antes de guardar.
+El usuario revisa y corrige cada campo antes de guardar.
 ```
 
-Privacidad: sin IA activada ninguna foto sale del dispositivo; con IA activada, solo al proveedor configurado y solo la foto que se está añadiendo.
+Privacidad: **sin IA configurada, ninguna foto sale del dispositivo en ningún caso** (el clasificador va dentro de la app). Con IA activada, la foto solo va al proveedor configurado.
 
 ## 7. Proveedores compatibles
 
@@ -157,10 +168,10 @@ Errores diferenciados: autenticación (401/403), cuota (402/429), modelo incompa
 | Comando | Resultado |
 |---|---|
 | `flutter analyze` | **No issues found!** |
-| `flutter test` | **84 pruebas — todas pasan** (antes 35) |
+| `flutter test` | **94 pruebas — todas pasan** (antes 35) |
 | `dart run build_runner build --delete-conflicting-outputs` | OK (81 salidas, esquema v2 generado) |
-| `flutter build apk --release` | **OK** (67,5 MB, firma estable verificada) |
-| `flutter build windows --release` | **OK** (`Release\tevisto.exe`) |
+| `flutter build apk --release` | **OK** (103,6 MB: incluye el modelo local ONNX de 14 MB y sus librerías nativas; firma estable verificada `93194C9B…`) |
+| `flutter build windows --release` | **OK** (`Release\tevisto.exe`, incluye el modelo local) |
 
 Cobertura nueva: migraciones v1→v2 con datos reales simulados, copias de seguridad (secretos, versión futura, path traversal, duplicados, referencias rotas, fotos y temporales), reconocimiento (JSON parcial, HEX, rangos, sinónimos, errores 400/401, Ollama sin clave, aJson sin clave), búsqueda natural, utilidades de color (HSL ida y vuelta, RGB, contraste, armonía), detección de color con separación de fondo y limpieza de huérfanos.
 
@@ -173,8 +184,10 @@ Cobertura nueva: migraciones v1→v2 con datos reales simulados, copias de segur
 
 ## 11. Versiones generadas
 
-- **Android**: `dist\ArmarioInteligente.apk` (0.2.0+2, arm64-v8a + armeabi-v7a + x86_64, 67,5 MB, firmada con la keystore estable `tevisto-release.jks`, huella `93194C9B…`; verificada con apksigner).
-- **Windows**: `build\windows\x64\runner\Release\` — `tevisto.exe` + `flutter_windows.dll` + plugins (sqlite3, almacenamiento seguro, selector de archivos). Copiar la carpeta COMPLETA para ejecutar.
+- **Android**: `dist\ArmarioInteligente.apk` (**0.2.1+3**, arm64-v8a + armeabi-v7a + x86_64, 103,6 MB, firmada con la keystore estable `tevisto-release.jks`, huella `93194C9B…`; verificada con apksigner).
+- **Windows**: `build\windows\x64\runner\Release\` — `tevisto.exe` + `flutter_windows.dll` + plugins (sqlite3, almacenamiento seguro, ONNX Runtime, selector de archivos) + modelo local. Copiar la carpeta COMPLETA para ejecutar.
+
+Nota técnica: el plugin Android de `onnxruntime` declara `compileSdkVersion 33` en su copia de la caché de pub; el proyecto lo eleva a 36 (ver `android/build.gradle.kts`) y, si se repara la caché de pub, hay que reaplicar ese parche (`compileSdkVersion 33` → `36` en `onnxruntime-1.4.1/android/build.gradle`).
 
 ## 12. Firma de la APK y actualización sin perder datos
 

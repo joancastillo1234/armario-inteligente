@@ -15,21 +15,34 @@ abstract final class AppTheme {
     final esquema = ColorScheme.fromSeed(seedColor: semilla, brightness: brillo);
     final texto = ThemeData(brightness: brillo).textTheme;
 
+    // Identidad tipográfica: Outfit (geométrica, de moda) para títulos y
+    // cifras; Inter para el cuerpo, cómoda de leer en pantalla.
+    TextStyle? titulo(TextStyle? estilo) => estilo?.copyWith(
+          fontFamily: 'Outfit',
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
+        );
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: esquema,
-      // Tipografía: títulos con más presencia, cuerpo cómodo de leer.
+      fontFamily: 'Inter',
       textTheme: texto.copyWith(
-        titleLarge: texto.titleLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.3,
-        ),
+        displayLarge: titulo(texto.displayLarge),
+        displayMedium: titulo(texto.displayMedium),
+        displaySmall: titulo(texto.displaySmall),
+        headlineLarge: titulo(texto.headlineLarge),
+        headlineMedium: titulo(texto.headlineMedium),
+        headlineSmall: titulo(texto.headlineSmall),
+        titleLarge: titulo(texto.titleLarge),
         titleMedium: texto.titleMedium?.copyWith(
-          fontWeight: FontWeight.w700,
+          fontFamily: 'Outfit',
+          fontWeight: FontWeight.w600,
           letterSpacing: -0.2,
         ),
         titleSmall: texto.titleSmall?.copyWith(
-          fontWeight: FontWeight.w700,
+          fontFamily: 'Outfit',
+          fontWeight: FontWeight.w600,
           color: esquema.onSurface,
         ),
         labelLarge: texto.labelLarge?.copyWith(fontWeight: FontWeight.w600),
@@ -41,6 +54,7 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 1,
         titleTextStyle: texto.titleLarge?.copyWith(
+          fontFamily: 'Outfit',
           fontWeight: FontWeight.w700,
           color: esquema.onSurface,
         ),

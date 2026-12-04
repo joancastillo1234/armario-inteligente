@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
+import '../../data/services/clasificador_local.dart';
 import '../../data/services/reconocimiento_service.dart';
 import '../../domain/models/enums.dart';
 import '../../providers/app_providers.dart';
@@ -156,8 +157,16 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                 ),
                 if (_iaActiva)
                   Text(
-                    'IA activada: cada foto se identificará automáticamente. '
-                    'Revisa cada ficha antes de guardar.',
+                    'Cada foto se identificará automáticamente en tu '
+                    'dispositivo y, si tienes la IA configurada, con tu '
+                    'proveedor para más detalle.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  )
+                else
+                  Text(
+                    'Cada foto se identificará automáticamente en tu '
+                    'dispositivo, sin conexión ni clave API. Revisa cada '
+                    'ficha antes de guardar.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 if (_procesando && _pendientes.isNotEmpty)
@@ -634,14 +643,32 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
       item.estado = EstadoPendiente.analizandoIA;
       refrescar();
 
-      // 3. IA si está configurada.
+      // 3. IA del usuario si está configurada; si no (o si falla),
+      //    clasificador local integrado.
+      var identificada = false;
       if (configIA != null) {
-        final sugerencia = await ref.read(reconocimientoProvider).analizar(
-              rutaFoto: r.foto,
-              config: configIA,
-              nombrePista: item.nombre,
-            );
-        _aplicarSugerencia(item, sugerencia);
+        try {
+          final sugerencia = await ref.read(reconocimientoProvider).analizar(
+                rutaFoto: r.foto,
+                config: configIA,
+                nombrePista: item.nombre,
+              );
+          _aplicarSugerencia(item, sugerencia);
+          identificada = true;
+        } on ErrorIA {
+          identificada = false;
+        }
+      }
+      if (!identificada) {
+        final clasificador = await ClasificadorLocal.cargar();
+        if (clasificador != null) {
+          final bytes = await File(r.foto).readAsBytes();
+          final sugerencia = await clasificador.analizar(bytes);
+          if (sugerencia != null) {
+            _aplicarSugerencia(item, sugerencia);
+            item.confianzaIA = sugerencia.confianza;
+          }
+        }
       }
       item.estado = EstadoPendiente.listo;
       item.error = null;

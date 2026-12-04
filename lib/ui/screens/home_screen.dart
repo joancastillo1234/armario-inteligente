@@ -31,6 +31,8 @@ class HomeScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        _cabecera(context),
+        const SizedBox(height: 14),
         prevision.when(
           loading: () => const Card(
             child: Padding(
@@ -120,6 +122,39 @@ class HomeScreen extends ConsumerWidget {
   }
 
   // ---------------------------- Inventario --------------------------------
+
+  /// Saludo según la hora y fecha de hoy, con la tipografía de identidad.
+  Widget _cabecera(BuildContext context) {
+    final ahora = DateTime.now();
+    final saludo = ahora.hour < 7
+        ? 'Buenas noches'
+        : ahora.hour < 14
+            ? 'Buenos días'
+            : ahora.hour < 21
+                ? 'Buenas tardes'
+                : 'Buenas noches';
+    final fecha = DateFormat('EEEE d \'de\' MMMM', 'es').format(ahora);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '$saludo 👋',
+          style: Theme.of(context)
+              .textTheme
+              .headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          fecha[0].toUpperCase() + fecha.substring(1),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+      ],
+    );
+  }
 
   /// Resumen compacto y útil del armario: total, disponibles y reparto
   /// por categorías principales.

@@ -202,3 +202,26 @@ Color? colorDeNombre(String nombre) {
   }
   return null;
 }
+
+/// Nombre en español del color de la paleta más cercano al dado; null si
+/// todos quedan demasiado lejos (tono muy peculiar).
+String? nombreDeColor(Color c) {
+  String? mejor;
+  var mejorDistancia = double.infinity;
+  for (final (nombre, valor) in paletaBase) {
+    final candidato = colorDePaleta(valor);
+    if (coloresParecidos(c, candidato)) {
+      final (r1, g1, b1) = rgbDeColor(c);
+      final (r2, g2, b2) = rgbDeColor(candidato);
+      final d = ((r1 - r2) * (r1 - r2) +
+              (g1 - g2) * (g1 - g2) +
+              (b1 - b2) * (b1 - b2))
+          .toDouble();
+      if (d < mejorDistancia) {
+        mejorDistancia = d;
+        mejor = nombre;
+      }
+    }
+  }
+  return mejor;
+}

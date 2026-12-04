@@ -194,6 +194,10 @@ class ColorDetectado {
 /// acepta igual; lo que el modelo no identificó queda a null y el usuario
 /// lo revisa o rellena a mano.
 class SugerenciaReconocimiento {
+  /// Verdadero cuando la sugerencia viene del clasificador LOCAL (modelo
+  /// integrado, sin conexión); falso cuando viene de la IA del usuario.
+  bool esLocal = false;
+
   String? nombre;
   Categoria? categoria;
   String? subcategoria;

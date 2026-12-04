@@ -17,7 +17,9 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "es.tevisto.tevisto"
-    compileSdk = flutter.compileSdkVersion
+    // 36 explícito: el clasificador local arrastra librerías androidx que
+    // exigen compilar contra un SDK reciente.
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

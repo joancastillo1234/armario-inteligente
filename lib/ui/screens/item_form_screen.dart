@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
+import '../../data/services/clasificador_local.dart';
 import '../../data/services/reconocimiento_service.dart';
 import '../../domain/models/enums.dart';
 import '../../providers/app_providers.dart';
@@ -596,7 +597,6 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
   Widget _seccionFoto() {
     final ruta = _rutaEfectivaFoto;
-    final iaDisponible = ref.watch(configIAProvider).value?.valida ?? false;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -669,7 +669,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 ),
             ],
           ),
-          // Aviso de resultado de IA.
+          // Aviso de resultado de IA o análisis local.
           if (_sugerencia != null)
             Container(
               width: double.infinity,
@@ -681,19 +681,29 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: [
-                  const Icon(Icons.auto_awesome, size: 17),
+                  Icon(_sugerencia!.esLocal
+                      ? Icons.phone_android
+                      : Icons.auto_awesome, size: 17),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Identificada con IA (confianza '
-                      '${(_sugerencia!.confianza * 100).round()}%). '
-                      'Los campos marcados son sugerencias: revísalos y '
-                      'corrige lo que quieras antes de guardar.',
+                      _sugerencia!.esLocal
+                          ? 'Identificada en el dispositivo, sin conexión '
+                              '(confianza ${(_sugerencia!.confianza * 100).round()}%). '
+                              'Revisa y corrige lo que quieras.'
+                          : 'Identificada con IA (confianza '
+                              '${(_sugerencia!.confianza * 100).round()}%). '
+                              'Los campos marcados son sugerencias: revísalos y '
+                              'corrige lo que quieras antes de guardar.',
                       style: const TextStyle(fontSize: 12),
                     ),
                   ),
                   TextButton(
-                    onPressed: _iaCargando ? null : () => _analizarConIA(),
+                    onPressed: _iaCargando
+                        ? null
+                        : () => _sugerencia!.esLocal
+                            ? _analizarLocal()
+                            : _analizarConIA(),
                     child: const Text('Repetir'),
                   ),
                 ],
@@ -743,9 +753,17 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                     icon: const Icon(Icons.photo_camera, size: 18),
                     label: const Text('Cámara'),
                   ),
-                if (ruta != null && iaDisponible && !_iaCargando)
+                if (ruta != null && !_iaCargando)
                   OutlinedButton.icon(
-                    onPressed: () => _analizarConIA(),
+                    onPressed: () async {
+                      final config = ref.read(configIAProvider).value;
+                      if (config != null && config.valida) {
+                        await _analizarConIA();
+                        if (_sugerencia == null) await _analizarLocal();
+                      } else {
+                        await _analizarLocal();
+                      }
+                    },
                     icon: const Icon(Icons.auto_awesome, size: 18),
                     label: const Text('Volver a analizar'),
                   ),
@@ -813,7 +831,15 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         });
       }
       await _detectarColoresDeFoto();
-      await _analizarConIA(auto: true);
+      // IA del usuario si está configurada; si no, clasificador local
+      // integrado (sin conexión ni clave).
+      final config = ref.read(configIAProvider).value;
+      if (config != null && config.valida) {
+        await _analizarConIA(auto: true);
+        if (_sugerencia == null) await _analizarLocal();
+      } else {
+        await _analizarLocal();
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -880,6 +906,59 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   }
 
   // -------------------------------- IA ------------------------------------
+
+  /// Análisis LOCAL con el modelo integrado (sin conexión, sin clave).
+  ///
+  /// Reconoce el tipo de prenda; los colores vienen del detector local y
+  /// el nombre se compone con el color detectado. Nunca sobreescribe lo
+  /// que el usuario haya editado a mano.
+  Future<void> _analizarLocal() async {
+    final ruta = _rutaEfectivaFoto;
+    if (ruta == null) return;
+    setState(() => _iaCargando = true);
+    try {
+      final clasificador = await ClasificadorLocal.cargar();
+      if (clasificador == null) return;
+      final bytes = await File(ruta).readAsBytes();
+      final sugerencia = await clasificador.analizar(bytes);
+      if (!mounted || sugerencia == null) return;
+      setState(() {
+        _sugerencia = sugerencia;
+        // Nombre compuesto: tipo + color detectado, solo si el usuario no
+        // escribió uno.
+        if (_nombre.text.trim().isEmpty) {
+          final colorNombre = nombreDeColor(_colorPrincipal);
+          _nombre.text = colorNombre == null
+              ? sugerencia.nombre ?? ''
+              : '${sugerencia.nombre ?? ''} ${colorNombre.toLowerCase()}'
+                  .trim();
+          if (_nombre.text.isNotEmpty) _camposIA.add('nombre');
+        }
+        _aplicarSugerenciaLocal(sugerencia);
+      });
+    } catch (_) {
+      // El análisis local nunca bloquea: si falla, se continúa a mano.
+    } finally {
+      if (mounted) setState(() => _iaCargando = false);
+    }
+  }
+
+  /// Aplica la sugerencia local: solo rellena campos vacíos y respeta las
+  /// correcciones manuales.
+  void _aplicarSugerenciaLocal(SugerenciaReconocimiento s) {
+    if (s.categoria != null) {
+      _categoria = s.categoria!;
+      _camposIA.add('categoria');
+    }
+    if (s.subcategoria != null && _subcategoria.text.trim().isEmpty) {
+      _subcategoria.text = s.subcategoria!;
+      _camposIA.add('subcategoria');
+    }
+    if (!_tempsEditadas) {
+      _tempMin.text = _categoria.tempMinDefecto.toStringAsFixed(0);
+      _tempMax.text = _categoria.tempMaxDefecto.toStringAsFixed(0);
+    }
+  }
 
   /// Analiza la prenda con la IA y aplica los resultados como sugerencias.
   ///
