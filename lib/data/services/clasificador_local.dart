@@ -95,57 +95,64 @@ class ClasificadorLocal {
     }
   }
 
-  /// Preprocesa y ejecuta el modelo. Devuelve las probabilidades softmax
-  /// de las 1000 clases, o null si algo falla.
+  /// Preprocesa y ejecuta el modelo (EfficientNet-Lite4). Devuelve las
+  /// probabilidades de las 1000 clases, o null si algo falla.
   ///
-  /// Recorta un cuadrado centrado (las fotos de prendas suelen ser
-  /// verticales) antes de reescalar a 224 px para no deformar la prenda.
+  /// Preprocesamiento oficial del modelo: reescalado con aspecto a 256 px
+  /// (escala 87,5), recorte central a 224 px y normalización
+  /// (x − 127) / 128 en formato NHWC float32.
   List<double>? _puntuar(Uint8List bytes) {
     final imagen = img.decodeImage(bytes);
     if (imagen == null) return null;
 
-    final lado = math.min(imagen.width, imagen.height);
-    final x0 = (imagen.width - lado) ~/ 2;
-    final y0 = (imagen.height - lado) ~/ 2;
-    final cuadrada = img.copyCrop(
+    // 1. Reescalado conservando el aspecto: el lado menor pasa a 256.
+    const previo = 256;
+    final alto = imagen.height;
+    final ancho = imagen.width;
+    int nuevoAlto;
+    int nuevoAncho;
+    if (alto > ancho) {
+      nuevoAncho = previo;
+      nuevoAlto = (previo * alto / ancho).round();
+    } else {
+      nuevoAlto = previo;
+      nuevoAncho = (previo * ancho / alto).round();
+    }
+    final reescalada = img.copyResize(
       imagen,
-      x: x0,
-      y: y0,
-      width: lado,
-      height: lado,
-    );
-    final recortada = img.copyResize(
-      cuadrada,
-      width: _lado,
-      height: _lado,
-      interpolation: img.Interpolation.average,
+      width: nuevoAncho,
+      height: nuevoAlto,
+      interpolation: img.Interpolation.linear,
     );
 
-    // NCHW float32 con normalización ImageNet.
-    final datos = Float32List(1 * 3 * _lado * _lado);
-    const medias = [0.485, 0.456, 0.406];
-    const desviaciones = [0.229, 0.224, 0.225];
+    // 2. Recorte central a 224.
+    final x0 = (nuevoAncho - _lado) ~/ 2;
+    final y0 = (nuevoAlto - _lado) ~/ 2;
+    final recortada = img.copyCrop(
+      reescalada,
+      x: x0,
+      y: y0,
+      width: _lado,
+      height: _lado,
+    );
+
+    // 3. NHWC float32 con normalización (x − 127) / 128.
+    final datos = Float32List(_lado * _lado * 3);
     var plano = 0;
-    for (int c = 0; c < 3; c++) {
-      for (int y = 0; y < _lado; y++) {
-        for (int x = 0; x < _lado; x++) {
-          final px = recortada.getPixel(x, y);
-          final valor = switch (c) {
-            0 => px.r.toInt(),
-            1 => px.g.toInt(),
-            _ => px.b.toInt(),
-          } / 255;
-          datos[plano++] =
-              ((valor - medias[c]) / desviaciones[c]).toDouble();
-        }
+    for (int y = 0; y < _lado; y++) {
+      for (int x = 0; x < _lado; x++) {
+        final px = recortada.getPixel(x, y);
+        datos[plano++] = (px.r - 127.0) / 128.0;
+        datos[plano++] = (px.g - 127.0) / 128.0;
+        datos[plano++] = (px.b - 127.0) / 128.0;
       }
     }
 
     final entrada = OrtValueTensor.createTensorWithDataList(
-        datos, [1, 3, _lado, _lado]);
+        datos, [1, _lado, _lado, 3]);
     final nombreEntrada = _sesion.inputNames.isNotEmpty
         ? _sesion.inputNames.first
-        : 'input';
+        : 'images:0';
     final resultados = _sesion.run(OrtRunOptions(), {nombreEntrada: entrada});
     if (resultados.isEmpty || resultados.first == null) return null;
     final salida = resultados.first!;
@@ -153,9 +160,14 @@ class ClasificadorLocal {
     salida.release();
     entrada.release();
 
-    final logits = _aplanar(bruto);
-    if (logits == null || logits.isEmpty) return null;
-    return _softmax(logits);
+    final valores = _aplanar(bruto);
+    if (valores == null || valores.isEmpty) return null;
+
+    // Algunas variantes entregan logits y otras probabilidades ya
+    // normalizadas (suma ≈ 1). Se distingue de forma fiable.
+    final suma = valores.fold(0.0, (a, b) => a + b);
+    if ((suma - 1.0).abs() < 0.05) return valores;
+    return _softmax(valores);
   }
 
   /// Extrae la lista de logits del tensor de salida (formas 1x1000 o
@@ -180,29 +192,39 @@ class ClasificadorLocal {
     return exp.map((e) => e / suma).toList();
   }
 
-  /// Convierte las probabilidades en sugerencia: busca en el top-20 la
-  /// clase de prenda mejor posicionada (umbral bajo: en fotos reales la
-  /// clase de ropa suele quedar entre el 2 % y el 40 %).
+  /// Convierte las probabilidades en sugerencia: reúne las clases de
+  /// prenda del top-25 y devuelve la mejor como principal, con hasta 3
+  /// hipótesis alternativas (por si la principal no acierta).
   SugerenciaLocal? _interpretar(List<double> probs) {
     final orden = List<int>.generate(probs.length, (i) => i)
       ..sort((a, b) => probs[b].compareTo(probs[a]));
 
-    for (final i in orden.take(20)) {
+    final hipotesis = <HipotesisPrenda>[];
+    final categoriasUsadas = <Categoria>{};
+    for (final i in orden.take(25)) {
       final p = probs[i];
-      if (p < 0.015) break;
+      if (p < 0.01) break;
       final ropa = _mapaRopa[i];
       if (ropa == null) continue;
       final (categoria, subcategoria) = ropa;
-      return SugerenciaReconocimiento()
-        ..esLocal = true
-        ..categoria = categoria
-        ..subcategoria = subcategoria
-        ..nombre = subcategoria.isNotEmpty
-            ? _capitalizar(subcategoria)
-            : _capitalizar(categoria.etiqueta.toLowerCase())
-        ..confianza = p;
+      // Una hipótesis por categoría: la clase más probable de cada una.
+      if (categoriasUsadas.contains(categoria)) continue;
+      categoriasUsadas.add(categoria);
+      hipotesis.add(HipotesisPrenda(categoria, subcategoria, p));
+      if (hipotesis.length >= 3) break;
     }
-    return null;
+
+    if (hipotesis.isEmpty) return null;
+    final mejor = hipotesis.first;
+    return SugerenciaReconocimiento()
+      ..esLocal = true
+      ..categoria = mejor.categoria
+      ..subcategoria = mejor.subcategoria
+      ..nombre = mejor.subcategoria.isNotEmpty
+          ? _capitalizar(mejor.subcategoria)
+          : _capitalizar(mejor.categoria.etiqueta.toLowerCase())
+      ..confianza = mejor.probabilidad
+      ..alternativas = hipotesis;
   }
 
   String _capitalizar(String s) =>

@@ -21,7 +21,8 @@ void main() {
     clasificador = await ClasificadorLocal.cargar();
   });
 
-  test('El modelo real clasifica una camiseta sin conexion', () async {
+  test('El modelo real clasifica una camisa doblada y da alternativas',
+      () async {
     expect(clasificador, isNotNull,
         reason: 'El runtime ONNX no se pudo cargar');
     final foto = File('test/datos/camiseta_prueba.jpg');
@@ -30,14 +31,18 @@ void main() {
 
     final sugerencia = await clasificador!.analizar(foto.readAsBytesSync());
 
-    // Con una camiseta clara en el encuadre debe reconocer el tipo.
+    // Una camisa doblada de militar puede confundirse con otra prenda de
+    // tela: lo importante es que RECONOCE que es ropa y aporta
+    // alternativas para elegir con un toque.
     expect(sugerencia, isNotNull,
         reason: 'El modelo no reconocio la prenda de la foto');
     expect(sugerencia!.categoria, isNotNull);
+    expect(sugerencia.alternativas, isNotEmpty);
     // ignore: avoid_print
-    print('Camiseta -> ${sugerencia.categoria?.etiqueta} · '
+    print('Camisa doblada -> ${sugerencia.categoria?.etiqueta} · '
         '${sugerencia.subcategoria} · confianza '
-        '${(sugerencia.confianza * 100).toStringAsFixed(1)}%');
+        '${(sugerencia.confianza * 100).toStringAsFixed(1)}% · '
+        'alternativas: ${sugerencia.alternativas.length}');
   }, timeout: const Timeout(Duration(minutes: 3)));
 
   test('Reconoce una mochila negra como mochila y de color oscuro', () async {

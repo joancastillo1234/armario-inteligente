@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -15,7 +15,7 @@ import '../../domain/models/enums.dart';
 import '../../providers/app_providers.dart';
 import '../widgets/dialogo_paleta.dart';
 
-/// Estado de procesado de cada fotografÃ­a del lote.
+/// Estado de procesado de cada fotografía del lote.
 enum EstadoPendiente {
   esperando,
   preparando,
@@ -26,16 +26,16 @@ enum EstadoPendiente {
   bool get ocupado => this == esperando || this == preparando || this == analizandoIA;
 }
 
-/// Una fotografÃ­a del lote de importaciÃ³n con TODA su ficha editable.
+/// Una fotografía del lote de importación con TODA su ficha editable.
 ///
-/// Conserva todas las caracterÃ­sticas que la IA obtuvo, no solo la
-/// categorÃ­a: colores, estilo, formalidad, material, estaciones,
-/// temperaturas y atributos fÃ­sicos.
+/// Conserva todas las características que la IA obtuvo, no solo la
+/// categoría: colores, estilo, formalidad, material, estaciones,
+/// temperaturas y atributos físicos.
 class _Pendiente {
   _Pendiente({required this.rutaOrigen, required this.nombre});
 
   /// Archivo original elegido por el usuario (solo lectura, nunca se borra
-  /// desde aquÃ­).
+  /// desde aquí).
   final String rutaOrigen;
 
   /// Rutas de la foto optimizada y la miniatura, creadas al preparar la
@@ -64,6 +64,7 @@ class _Pendiente {
   double? tempMin;
   double? tempMax;
   double? confianzaIA;
+  List<HipotesisPrenda> alternativas = const [];
   bool colorEditadoManual = false;
 
   EstadoPendiente estado = EstadoPendiente.esperando;
@@ -73,12 +74,12 @@ class _Pendiente {
       nombre.trim().isEmpty ? 'Prenda' : nombre.trim();
 }
 
-/// ImportaciÃ³n por lotes de fotografÃ­as.
+/// Importación por lotes de fotografías.
 ///
-/// Cada imagen se prepara localmente (optimizaciÃ³n + detecciÃ³n de color
-/// con separaciÃ³n del fondo) y, si la IA estÃ¡ configurada, se analiza
-/// automÃ¡ticamente. Los resultados van a una ficha PENDIENTE completa que
-/// el usuario revisa y edita; nada se guarda hasta que Ã©l lo decide, y
+/// Cada imagen se prepara localmente (optimización + detección de color
+/// con separación del fondo) y, si la IA está configurada, se analiza
+/// automáticamente. Los resultados van a una ficha PENDIENTE completa que
+/// el usuario revisa y edita; nada se guarda hasta que él lo decide, y
 /// entonces el guardado es transaccional: o se guardan todas las prendas
 /// del lote o ninguna.
 class ImportarScreen extends ConsumerStatefulWidget {
@@ -123,7 +124,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
     final listas = _pendientes.where((x) => x.estado == EstadoPendiente.listo).length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Importar fotografÃ­as')),
+      appBar: AppBar(title: const Text('Importar fotografías')),
       body: Column(
         children: [
           Padding(
@@ -136,7 +137,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                       child: FilledButton.icon(
                         onPressed: enProceso ? null : _elegirFotos,
                         icon: const Icon(Icons.photo_library),
-                        label: const Text('Elegir fotografÃ­as'),
+                        label: const Text('Elegir fotografías'),
                       ),
                     ),
                     if (Platform.isAndroid) ...[
@@ -144,7 +145,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                       FilledButton.tonalIcon(
                         onPressed: enProceso ? null : _hacerFoto,
                         icon: const Icon(Icons.photo_camera),
-                        label: const Text('CÃ¡mara'),
+                        label: const Text('Cámara'),
                       ),
                     ],
                   ],
@@ -156,15 +157,15 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                 ),
                 if (_iaActiva)
                   Text(
-                    'Cada foto se identificarÃ¡ automÃ¡ticamente en tu '
+                    'Cada foto se identificará automáticamente en tu '
                     'dispositivo y, si tienes la IA configurada, con tu '
-                    'proveedor para mÃ¡s detalle.',
+                    'proveedor para más detalle.',
                     style: Theme.of(context).textTheme.bodySmall,
                   )
                 else
                   Text(
-                    'Cada foto se identificarÃ¡ automÃ¡ticamente en tu '
-                    'dispositivo, sin conexiÃ³n ni clave API. Revisa cada '
+                    'Cada foto se identificará automáticamente en tu '
+                    'dispositivo, sin conexión ni clave API. Revisa cada '
                     'ficha antes de guardar.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
@@ -173,7 +174,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       'Analizandoâ€¦ $listas de ${_pendientes.length} listas '
-                      '(puedes ir editando las que ya estÃ¡n).',
+                      '(puedes ir editando las que ya están).',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -193,15 +194,15 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                               size: 56, color: esquema.onSurfaceVariant),
                           const SizedBox(height: 16),
                           const Text(
-                            'Selecciona una o varias fotografÃ­as',
+                            'Selecciona una o varias fotografías',
                             style: TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 8),
                           const Text(
-                            'Se optimizarÃ¡n, se detectarÃ¡ su color y, si '
-                            'tienes la IA activada, se identificarÃ¡n '
-                            'automÃ¡ticamente. Revisa cada ficha y guarda '
+                            'Se optimizarán, se detectará su color y, si '
+                            'tienes la IA activada, se identificarán '
+                            'automáticamente. Revisa cada ficha y guarda '
                             'cuando quieras.',
                             textAlign: TextAlign.center,
                           ),
@@ -307,7 +308,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
             EstadoPendiente.analizandoIA => 'Identificando con IAâ€¦',
             EstadoPendiente.listo =>
               '${item.categoria.etiqueta}'
-              '${item.confianzaIA != null ? ' Â· IA ${(_confianza(item) * 100).round()}%' : ''}',
+              '${item.confianzaIA != null ? ' · IA ${(_confianza(item) * 100).round()}%' : ''}',
             EstadoPendiente.error => item.error ?? 'Error al procesar',
           },
           maxLines: 2,
@@ -356,17 +357,51 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                   initialValue: item.subcategoria,
                   enabled: !item.estado.ocupado,
                   decoration: const InputDecoration(
-                    labelText: 'SubcategorÃ­a (opcional)',
+                    labelText: 'Subcategoría (opcional)',
                     isDense: true,
                   ),
                   onChanged: (v) => item.subcategoria = v,
                 ),
+                if (item.alternativas.length > 1) ...[
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text('¿Otra cosa?',
+                          style: Theme.of(context).textTheme.labelSmall),
+                      for (final alternativa in item.alternativas.skip(1))
+                        ActionChip(
+                          label: Text(
+                              '${alternativa.subcategoria.isNotEmpty ? alternativa.subcategoria : alternativa.categoria.etiqueta.toLowerCase()} '
+                              '(${(alternativa.probabilidad * 100).round()}%)',
+                              style: const TextStyle(fontSize: 11)),
+                          onPressed: () => setState(() {
+                            item.categoria = alternativa.categoria;
+                            if (alternativa.subcategoria.isNotEmpty) {
+                              item.subcategoria = alternativa.subcategoria;
+                            }
+                            final colorNombre =
+                                nombreDeColor(item.principal);
+                            final base = alternativa.subcategoria.isNotEmpty
+                                ? alternativa.subcategoria
+                                : alternativa.categoria.etiqueta
+                                    .toLowerCase();
+                            item.nombre = colorNombre == null
+                                ? base
+                                : '$base ${colorNombre.toLowerCase()}';
+                          }),
+                        ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 8),
                 DropdownButtonFormField<Categoria>(
                   initialValue: item.categoria,
                   enabled: !item.estado.ocupado,
                   decoration: const InputDecoration(
-                      labelText: 'CategorÃ­a', isDense: true),
+                      labelText: 'Categoría', isDense: true),
                   isExpanded: true,
                   items: [
                     for (final c in Categoria.values)
@@ -444,7 +479,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                             item.tempMin?.toStringAsFixed(0) ?? '',
                         enabled: !item.estado.ocupado,
                         decoration: const InputDecoration(
-                          labelText: 'Temp. mÃ­n (Â°C)',
+                          labelText: 'Temp. mín (°C)',
                           isDense: true,
                         ),
                         keyboardType: TextInputType.number,
@@ -460,7 +495,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                             item.tempMax?.toStringAsFixed(0) ?? '',
                         enabled: !item.estado.ocupado,
                         decoration: const InputDecoration(
-                          labelText: 'Temp. mÃ¡x (Â°C)',
+                          labelText: 'Temp. máx (°C)',
                           isDense: true,
                         ),
                         keyboardType: TextInputType.number,
@@ -473,10 +508,10 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Temperatura por defecto de la categorÃ­a: '
+                  'Temperatura por defecto de la categoría: '
                   '${item.categoria.tempMinDefecto.toStringAsFixed(0)}â€¦'
-                  '${item.categoria.tempMaxDefecto.toStringAsFixed(0)} Â°C '
-                  '(se usarÃ¡ si dejas los campos vacÃ­os).',
+                  '${item.categoria.tempMaxDefecto.toStringAsFixed(0)} °C '
+                  '(se usará si dejas los campos vacíos).',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -505,7 +540,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
           onPressed: item.estado.ocupado ? null : () => _elegirPrincipal(item),
         ),
         IconButton(
-          tooltip: 'AÃ±adir color secundario',
+          tooltip: 'Añadir color secundario',
           icon: const Icon(Icons.add_circle_outline, size: 20),
           onPressed: item.estado.ocupado ? null : () => _elegirSecundario(item),
         ),
@@ -550,7 +585,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
           archivos.map((f) => f.path).whereType<String>().toList();
       await _procesar(rutas);
     } catch (e) {
-      _error('No se pudo elegir las imÃ¡genes: $e');
+      _error('No se pudo elegir las imágenes: $e');
     }
   }
 
@@ -570,12 +605,12 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
 
     final cupo = 1000 - _total - _pendientes.length;
     if (cupo <= 0) {
-      _error('El armario estÃ¡ lleno (mÃ¡ximo 1 000 prendas).');
+      _error('El armario está lleno (máximo 1 000 prendas).');
       return;
     }
     final aceptadas = rutas.take(cupo).toList();
 
-    // ConfiguraciÃ³n de IA (una sola vez por lote).
+    // Configuración de IA (una sola vez por lote).
     ConfigIA? configIA;
     if (_iaActiva) {
       try {
@@ -588,7 +623,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
 
     setState(() => _procesando = true);
 
-    // AÃ±adir todas las entradas en cola y procesarlas una a una para que
+    // Añadir todas las entradas en cola y procesarlas una a una para que
     // la interfaz siga viva y el usuario vea el progreso de cada foto.
     final nuevos = <_Pendiente>[];
     for (final ruta in aceptadas) {
@@ -610,7 +645,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
     if (mounted) setState(() => _procesando = false);
   }
 
-  /// Prepara y analiza UNA fotografÃ­a, actualizando su estado en pantalla.
+  /// Prepara y analiza UNA fotografía, actualizando su estado en pantalla.
   Future<void> _procesarItem(_Pendiente item, ConfigIA? configIA) async {
     void refrescar() {
       if (mounted) setState(() {});
@@ -636,7 +671,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
       item.estado = EstadoPendiente.analizandoIA;
       refrescar();
 
-      // 3. IA del usuario si estÃ¡ configurada; si no (o si falla),
+      // 3. IA del usuario si está configurada; si no (o si falla),
       //    clasificador local integrado.
       var identificada = false;
       if (configIA != null) {
@@ -660,6 +695,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
           if (sugerencia != null) {
             _aplicarSugerencia(item, sugerencia);
             item.confianzaIA = sugerencia.confianza;
+            item.alternativas = sugerencia.alternativas;
             // Nombre compuesto: tipo de prenda + color detectado.
             final colorNombre = nombreDeColor(item.principal);
             item.nombre = colorNombre == null
@@ -720,7 +756,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
     if (s.tempMax != null) item.tempMax = s.tempMax;
   }
 
-  /// Reintenta una fotografÃ­a que fallÃ³.
+  /// Reintenta una fotografía que falló.
   Future<void> _reintentar(_Pendiente item) async {
     if (item.estado.ocupado) return;
     ConfigIA? configIA;
@@ -740,8 +776,8 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
 
   // ------------------------------ Guardado --------------------------------
 
-  /// Guarda TODAS las fichas listas en una Ãºnica transacciÃ³n: o se guardan
-  /// todas o no se guarda ninguna. AsÃ­ no hay guardados parciales
+  /// Guarda TODAS las fichas listas en una única transacción: o se guardan
+  /// todas o no se guarda ninguna. Así no hay guardados parciales
   /// silenciosos ni duplicados al reintentar.
   Future<void> _guardarTodo() async {
     final guardables = _pendientes
@@ -803,8 +839,8 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
       }
     } catch (e) {
       _error(
-          'No se pudo guardar el lote. No se guardÃ³ ninguna prenda y no se '
-          'ha perdido nada: revisa e intÃ©ntalo de nuevo. Detalle: $e');
+          'No se pudo guardar el lote. No se guardó ninguna prenda y no se '
+          'ha perdido nada: revisa e inténtalo de nuevo. Detalle: $e');
     } finally {
       if (mounted) setState(() => _guardando = false);
     }

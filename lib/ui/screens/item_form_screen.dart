@@ -670,7 +670,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             ],
           ),
           // Aviso de resultado de IA o análisis local.
-          if (_sugerencia != null)
+          if (_sugerencia != null) ...[
             Container(
               width: double.infinity,
               color: Theme.of(context)
@@ -709,6 +709,38 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 ],
               ),
             ),
+            // Hipótesis alternativas del clasificador local: un toque para
+            // cambiar si la principal no acierta.
+            if (_sugerencia!.esLocal &&
+                _sugerencia!.alternativas.length > 1)
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                color: Theme.of(context)
+                    .colorScheme
+                    .surfaceContainerHighest
+                    .withValues(alpha: 0.5),
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text('¿No es ${_sugerencia!.subcategoria ?? 'eso'}?',
+                        style: Theme.of(context).textTheme.labelSmall),
+                    for (final alternativa in _sugerencia!.alternativas.skip(1))
+                      ActionChip(
+                        label: Text(
+                            '${_mayuscula(alternativa.subcategoria.isNotEmpty ? alternativa.subcategoria : alternativa.categoria.etiqueta.toLowerCase())} '
+                            '(${(alternativa.probabilidad * 100).round()}%)',
+                            style: const TextStyle(fontSize: 11)),
+                        onPressed: () =>
+                            _elegirAlternativa(alternativa),
+                      ),
+                  ],
+                ),
+              ),
+          ],
           if (_errorIA != null)
             Container(
               width: double.infinity,
@@ -950,6 +982,35 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       if (mounted) setState(() => _iaCargando = false);
     }
   }
+
+  /// El usuario elige una de las hipótesis alternativas del clasificador
+  /// local: cambia categoría, subcategoría y nombre base en un toque.
+  void _elegirAlternativa(HipotesisPrenda alternativa) {
+    setState(() {
+      _categoria = alternativa.categoria;
+      if (alternativa.subcategoria.isNotEmpty) {
+        _subcategoria.text = alternativa.subcategoria;
+      }
+      final colorNombre = nombreDeColor(_colorPrincipal);
+      final base = alternativa.subcategoria.isNotEmpty
+          ? alternativa.subcategoria
+          : alternativa.categoria.etiqueta.toLowerCase();
+      if (_nombre.text.trim().isEmpty || _camposIA.contains('nombre')) {
+        _nombre.text = colorNombre == null
+            ? _mayusculaPrimera(base)
+            : _mayusculaPrimera('$base ${colorNombre.toLowerCase()}');
+      }
+      if (!_tempsEditadas) {
+        _tempMin.text = _categoria.tempMinDefecto.toStringAsFixed(0);
+        _tempMax.text = _categoria.tempMaxDefecto.toStringAsFixed(0);
+      }
+    });
+  }
+
+  String _mayusculaPrimera(String s) =>
+      s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
+  String _mayuscula(String s) => _mayusculaPrimera(s);
 
   /// Aplica la sugerencia local: solo rellena campos vacíos y respeta las
   /// correcciones manuales.

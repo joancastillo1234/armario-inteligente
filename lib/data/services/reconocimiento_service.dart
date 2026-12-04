@@ -188,6 +188,16 @@ class ColorDetectado {
   final double? confianza;
 }
 
+/// Una hipótesis alternativa de tipo de prenda (para el clasificador
+/// local): categoría, subcategoría y probabilidad.
+class HipotesisPrenda {
+  const HipotesisPrenda(this.categoria, this.subcategoria, this.probabilidad);
+
+  final Categoria categoria;
+  final String subcategoria;
+  final double probabilidad;
+}
+
 /// Sugerencia de clasificación para una fotografía.
 ///
 /// Cada atributo es independiente: la respuesta puede ser parcial y se
@@ -197,6 +207,10 @@ class SugerenciaReconocimiento {
   /// Verdadero cuando la sugerencia viene del clasificador LOCAL (modelo
   /// integrado, sin conexión); falso cuando viene de la IA del usuario.
   bool esLocal = false;
+
+  /// Hipótesis alternativas del clasificador local (hasta 3), para que el
+  /// usuario elija la correcta con un toque si la principal falla.
+  List<HipotesisPrenda> alternativas = const [];
 
   String? nombre;
   Categoria? categoria;
