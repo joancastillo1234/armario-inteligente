@@ -177,32 +177,37 @@ Cobertura nueva: migraciones v1→v2 con datos reales simulados, copias de segur
 
 ## 10. Problemas pendientes
 
-1. **Migración única de firma en los móviles** (ver sección 12): las APK ya instaladas están firmadas con una clave debug que ya no existe; la primera instalación de la APK 0.2.0 pide desinstalar una vez (con copia de seguridad previa) — después, TODAS las actualizaciones futuras se instalan encima sin perder nada.
-2. El reconocimiento con IA depende de que el proveedor elegido admita modelos con visión; sin visión, la app lo comunica con un error claro (modelo incompatible).
+1. **Firma**: resuelta — la APK se firma con el certificado que ya llevan los móviles (`6215D824…`); las actualizaciones se instalan encima directamente. Pendiente SOLO de conservar `android/key/` con copia de seguridad.
+2. El reconocimiento con IA depende de que el proveedor elegido admita modelos con visión; sin visión, la app lo comunica con un error claro (modelo incompatible). El clasificador LOCAL funciona siempre.
 3. `flutter_secure_storage` en Windows requiere ejecutar la app con el mismo usuario de Windows que guardó la clave (comportamiento esperado de DPAPI).
 4. Búsqueda natural por palabras clave (no IA): entiende español, categorías, colores de la paleta, estaciones, estilos y temperatura; las palabras desconocidas se ignoran.
 
 ## 11. Versiones generadas
 
-- **Android**: `dist\ArmarioInteligente.apk` (**0.2.1+3000**, arm64-v8a + armeabi-v7a + x86_64, 103,6 MB, firmada con la keystore estable `tevisto-release.jks`, huella `93194C9B…`; verificada con apksigner). El versionCode 3000 queda por encima de las compilaciones por arquitectura antiguas (1001/2001) para permitir actualizar desde cualquiera.
+- **Android**: `dist\ArmarioInteligente.apk` (**0.2.1+3000**, arm64-v8a + armeabi-v7a + x86_64, 103,6 MB, firmada con `tevisto-instalada.keystore` — la MISMA firma que ya llevan los móviles (`6215D824…`), verificada con apksigner: **se instala directamente encima, sin desinstalar ni perder datos**; versionCode 3000 > 2001 de las instalaciones por arquitectura).
 - **Windows**: `build\windows\x64\runner\Release\` — `tevisto.exe` + `flutter_windows.dll` + plugins (sqlite3, almacenamiento seguro, ONNX Runtime, selector de archivos) + modelo local. Copiar la carpeta COMPLETA para ejecutar.
 
 Nota técnica: el plugin Android de `onnxruntime` declara `compileSdkVersion 33` en su copia de la caché de pub; el proyecto lo eleva a 36 (ver `android/build.gradle.kts`) y, si se repara la caché de pub, hay que reaplicar ese parche (`compileSdkVersion 33` → `36` en `onnxruntime-1.4.1/android/build.gradle`).
 
 ## 12. Firma de la APK y actualización sin perder datos
 
-Situación encontrada: la app instalada en los móviles fue compilada en OTRO ordenador y firmada con su keystore debug, que no existe en este PC. El otro PC ya había creado una **keystore de release propia** (`tevisto-release.jks`, alias `tevisto`), cuyas contraseñas estaban en el `android/key.properties` de ese equipo (NO en el repositorio, por seguridad).
+Situación resuelta: los móviles llevaban la firma **debug** del PC donde se
+compiló la 0.1.0 (huella `6215D824…`, confirmada extrayendo el certificado
+de las APK por arquitectura originales: versionCode 1001/2001). Ese keystore
+(`debug.keystore` de `C:\Users\<usuario>\.android\` del otro PC) se ha
+recuperado e incorporado al proyecto como `android/key/tevisto-instalada.keystore`.
 
-Configuración aplicada en este proyecto:
-- `android/key/tevisto-release.jks` — la keystore (copiada desde el otro PC).
-- `android/key.properties` — alias y contraseñas (copiado desde el otro PC).
-- `android/app/build.gradle.kts` firma release con esa keystore; si faltara, usa la debug local para que la compilación nunca se rompa.
+**La APK 0.2.1+3000 está firmada con ese mismo certificado (verificado con
+apksigner) y se instala directamente encima de la app de los móviles, sin
+desinstalar y sin perder nada.** versionCode 3000 supera el 2001 instalado.
 
-**Cómo actualizar los móviles (una sola vez):**
-1. En cada móvil, dentro de la app actual: **Ajustes → Copia de seguridad → Exportar copia** y guarda el ZIP en Descargas o pásalo al PC.
-2. Instala la APK nueva (`dist\ArmarioInteligente.apk`). Como la firma cambia respecto a la instalada, Android pedirá **desinstalar la antigua** primero.
-3. Abre la app nueva y **Restaurar copia** con el ZIP. Vuelven prendas, fotos, historial y ajustes.
-4. **A partir de aquí, todas las futuras actualizaciones (firmadas con esta misma keystore) se instalan directamente encima, sin desinstalar y sin perder nada.**
+Reglas a partir de ahora (ver `FIRMA-ACTUALIZACIONES.md`):
+- Firmar SIEMPRE con `tevisto-instalada.keystore` (configurada en
+  `android/key.properties`).
+- versionCode siempre ≥ 3000 (pubspec `X.Y.Z+3000`).
+- `android/key/` está excluida del repositorio: guarda copia de seguridad
+  de ella; sin ella no habrá actualizaciones compatibles.
+- `tevisto-release.jks` queda guardada como alternativa no activa.
 
 ## 13. Instrucciones de instalación
 

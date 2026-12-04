@@ -8,56 +8,46 @@ armario) al instalar una actualización **solo si**:
 1. El APK nuevo tiene el **mismo nombre de paquete** (`es.tevisto.tevisto`), y
 2. Está firmado con la **misma clave** que la versión instalada.
 
-Por eso el proyecto usa una **keystore propia** para firmar las versiones de
-publicación. Todos los APK que compiles (desde este u otro ordenador) se
-firmarán con la misma clave y se instalarán encima conservando todo.
+## FIRMA ACTIVA (la de los móviles): `tevisto-instalada.keystore`
 
-## Archivos de la clave (CONFIDENCIALES — no están en Git)
+Las apps instaladas en los móviles están firmadas con el certificado debug
+del PC donde se compiló la 0.1.0 (huella SHA-256 `6215D824…`). Ese keystore
+está ahora en el proyecto como:
 
-| Archivo | Contenido |
-|---|---|
-| `android/key/tevisto-release.jks` | La keystore (la clave de firma en sí) |
-| `android/key.properties` | Alias y contraseñas que usa Gradle |
+- `android/key/tevisto-instalada.keystore` (alias `androiddebugkey`,
+  contraseñas `android`, descritas en `android/key.properties`).
 
-Estos dos archivos están excluidos del repositorio por seguridad.
+**TODAS las APK de publicación deben firmarse con ella** mientras los
+móviles lleven esa firma: así cada versión se instala encima, conservando
+todo. Está excluida del repositorio: guarda copia de `android/key/` en
+USB o nube privada.
 
-**Haz una copia de seguridad de la carpeta `android\key\` completa**
-(USB, disco externo o nube privada). Si la pierdes, no podrás publicar
-actualizaciones de la app ya instalada: Android rechazaría cualquier APK
-firmado con otra clave.
+## Reglas de versionado
 
-## Compilar una actualización desde otro ordenador
+- Las compilaciones antiguas por arquitectura usaban versionCode
+  multiplicado por ABI (1001 arm32, 2001 arm64).
+- Las nuevas llevan versionCode 3000+ (pubspec `version: X.Y.Z+3000`);
+  **nunca bajar de 3000**.
 
-1. Instala Flutter y el SDK de Android en ese ordenador (`flutter doctor`).
-2. Clona el repositorio: `git clone https://github.com/RAMIROMATET/armario-inteligente.git`
-3. `flutter pub get`
-4. Copia la carpeta `android/key/` (la keystore y `key.properties`) desde tu
-   copia de seguridad a la carpeta `android/` del proyecto clonado.
-5. `flutter build apk --release`
-6. Copia el APK al teléfono y ábrelo: se instala **encima** de la app actual
-   conservando todos los datos.
+## Compilar una actualización desde cualquier ordenador
 
-> Nota: `key.properties` usa la ruta `../key/tevisto-release.jks`, así que la
-> carpeta `key` debe quedar dentro de `android/`, junto a `app`.
+1. Instala Flutter y el SDK de Android (`flutter doctor`).
+2. Clona el repositorio y haz `flutter pub get`.
+3. Copia la carpeta `android/key/` desde la copia de seguridad.
+4. Si se reparó la caché de pub, vuelve a aplicar el parche del plugin
+   `onnxruntime` (`compileSdkVersion 33` → `36` en
+   `onnxruntime-1.4.1/android/build.gradle`; el proyecto además lo fuerza
+   desde `android/build.gradle.kts`).
+5. `flutter build apk --release` → `dist\ArmarioInteligente.apk`.
+6. Copiar al teléfono y abrir: se instala encima conservando todos los
+   datos.
 
-## Importante (una sola vez)
+## Historial
 
-Los primeros APK que instalaste se firmaron con la clave *debug* de este
-ordenador, que es distinta en cada equipo. El **primer** APK firmado con la
-keystore nueva **no puede instalarse encima** de ese (Android lo rechaza por
-firma distinta): desinstala la app una vez e instala el nuevo. A partir de
-ese momento, **todas** las actualizaciones futuras se instalan encima sin
-perder nada.
-
-Si ya tienes datos en el móvil que quieras conservar en ese cambio: dentro de
-la app, **Ajustes → Copia de seguridad → Exportar copia**, guarda el ZIP
-fuera del teléfono (o en Descargas), desinstala, instala el APK nuevo y
-**Restaurar copia**.
-
-## Parámetros técnicos
-
-- Keystore: `android/key/tevisto-release.jks` (PKCS12, RSA 2048 bits)
-- Alias: `tevisto`
-- Validez: 10.950 días (30 años)
-- Contraseñas: en `android/key.properties` (guárdalas también fuera del
-  ordenador junto a la keystore)
+- v0.1.0 (mar 2026): APK por arquitectura firmadas con debug del otro PC
+  (`6215D824…`, versionCode 1001/2001) — las que están instaladas.
+- v0.2.1 (dic 2026): primera actualización firmada con
+  `tevisto-instalada.keystore` (misma huella), versionCode 3000.
+- `tevisto-release.jks` (alias `tevisto`, huella `93194C9B…`) queda como
+  alternativa NO activa: usarla exigiría desinstalar una vez en cada
+  móvil.
