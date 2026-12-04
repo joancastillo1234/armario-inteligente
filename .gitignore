@@ -55,3 +55,6 @@ android/key.properties
 android/key/
 *.jks
 *.keystore
+
+# Informes internos de Gradle
+/android/build/
