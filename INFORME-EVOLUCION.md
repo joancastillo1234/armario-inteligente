@@ -159,8 +159,8 @@ Errores diferenciados: autenticación (401/403), cuota (402/429), modelo incompa
 | `flutter analyze` | **No issues found!** |
 | `flutter test` | **84 pruebas — todas pasan** (antes 35) |
 | `dart run build_runner build --delete-conflicting-outputs` | OK (81 salidas, esquema v2 generado) |
-| `flutter build apk --release` | (ver sección 12) |
-| `flutter build windows --release` | (ver sección 12) |
+| `flutter build apk --release` | **OK** (67,5 MB, firma estable verificada) |
+| `flutter build windows --release` | **OK** (`Release\tevisto.exe`) |
 
 Cobertura nueva: migraciones v1→v2 con datos reales simulados, copias de seguridad (secretos, versión futura, path traversal, duplicados, referencias rotas, fotos y temporales), reconocimiento (JSON parcial, HEX, rangos, sinónimos, errores 400/401, Ollama sin clave, aJson sin clave), búsqueda natural, utilidades de color (HSL ida y vuelta, RGB, contraste, armonía), detección de color con separación de fondo y limpieza de huérfanos.
 
@@ -173,8 +173,8 @@ Cobertura nueva: migraciones v1→v2 con datos reales simulados, copias de segur
 
 ## 11. Versiones generadas
 
-- **Android**: `dist\ArmarioInteligente.apk` (0.2.0+2, arm64-v8a + armeabi-v7a + x86_64, firmada con la keystore estable `tevisto-release.jks`).
-- **Windows**: carpeta `build\windows\x64\runner\Release\` (ver apartado 12 para la ejecución real).
+- **Android**: `dist\ArmarioInteligente.apk` (0.2.0+2, arm64-v8a + armeabi-v7a + x86_64, 67,5 MB, firmada con la keystore estable `tevisto-release.jks`, huella `93194C9B…`; verificada con apksigner).
+- **Windows**: `build\windows\x64\runner\Release\` — `tevisto.exe` + `flutter_windows.dll` + plugins (sqlite3, almacenamiento seguro, selector de archivos). Copiar la carpeta COMPLETA para ejecutar.
 
 ## 12. Firma de la APK y actualización sin perder datos
 
@@ -201,4 +201,4 @@ Configuración aplicada en este proyecto:
 
 ---
 
-*Todo lo descrito como «pruebas ejecutadas» se ha ejecutado realmente en este equipo (Flutter 3.50.1 estable). Las funciones que necesitan configuración externa (clave API de un proveedor de visión) quedan claramente marcadas.*
+*Todo lo descrito como «pruebas ejecutadas» se ha ejecutado realmente en este equipo (Flutter 3.50.1 estable; Visual Studio 2022 con MSVC v143, ATL y CMake instalados durante el trabajo). Las funciones que necesitan configuración externa (clave API de un proveedor de visión) quedan claramente marcadas.*
