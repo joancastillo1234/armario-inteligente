@@ -97,11 +97,25 @@ class ClasificadorLocal {
 
   /// Preprocesa y ejecuta el modelo. Devuelve las probabilidades softmax
   /// de las 1000 clases, o null si algo falla.
+  ///
+  /// Recorta un cuadrado centrado (las fotos de prendas suelen ser
+  /// verticales) antes de reescalar a 224 px para no deformar la prenda.
   List<double>? _puntuar(Uint8List bytes) {
     final imagen = img.decodeImage(bytes);
     if (imagen == null) return null;
-    final recortada = img.copyResize(
+
+    final lado = math.min(imagen.width, imagen.height);
+    final x0 = (imagen.width - lado) ~/ 2;
+    final y0 = (imagen.height - lado) ~/ 2;
+    final cuadrada = img.copyCrop(
       imagen,
+      x: x0,
+      y: y0,
+      width: lado,
+      height: lado,
+    );
+    final recortada = img.copyResize(
+      cuadrada,
       width: _lado,
       height: _lado,
       interpolation: img.Interpolation.average,
@@ -166,15 +180,16 @@ class ClasificadorLocal {
     return exp.map((e) => e / suma).toList();
   }
 
-  /// Convierte las probabilidades en sugerencia: busca en el top-10 la
-  /// clase de prenda mejor posicionada.
+  /// Convierte las probabilidades en sugerencia: busca en el top-20 la
+  /// clase de prenda mejor posicionada (umbral bajo: en fotos reales la
+  /// clase de ropa suele quedar entre el 2 % y el 40 %).
   SugerenciaLocal? _interpretar(List<double> probs) {
     final orden = List<int>.generate(probs.length, (i) => i)
       ..sort((a, b) => probs[b].compareTo(probs[a]));
 
-    for (final i in orden.take(10)) {
+    for (final i in orden.take(20)) {
       final p = probs[i];
-      if (p < 0.03) break;
+      if (p < 0.015) break;
       final ropa = _mapaRopa[i];
       if (ropa == null) continue;
       final (categoria, subcategoria) = ropa;

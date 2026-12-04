@@ -26,8 +26,8 @@ USB o nube privada.
 
 - Las compilaciones antiguas por arquitectura usaban versionCode
   multiplicado por ABI (1001 arm32, 2001 arm64).
-- Las nuevas llevan versionCode 3000+ (pubspec `version: X.Y.Z+3000`);
-  **nunca bajar de 3000**.
+- La instalada ahora es la 0.2.2 con versionCode 3001. Las nuevas llevan
+  pubspec `version: X.Y.Z+3002` o superior; **nunca bajar de 3002**.
 
 ## Compilar una actualización desde cualquier ordenador
 
@@ -45,9 +45,13 @@ USB o nube privada.
 ## Historial
 
 - v0.1.0 (mar 2026): APK por arquitectura firmadas con debug del otro PC
-  (`6215D824…`, versionCode 1001/2001) — las que están instaladas.
-- v0.2.1 (dic 2026): primera actualización firmada con
-  `tevisto-instalada.keystore` (misma huella), versionCode 3000.
+  (`6215D824…`, versionCode 1001/2001) — las que estaban instaladas.
+- v0.2.1+3000 (dic 2026): primera actualización firmada con
+  `tevisto-instalada.keystore` (misma huella) — se instaló correctamente
+  encima en los móviles.
+- v0.2.2+3001 (dic 2026): clasificador local afinado (recorte central,
+  top-20 con umbral 1,5 %, nombres limpios compuestos tipo «Jersey azul
+  marino», sin códigos del nombre de archivo).
 - `tevisto-release.jks` (alias `tevisto`, huella `93194C9B…`) queda como
   alternativa NO activa: usarla exigiría desinstalar una vez en cada
   móvil.

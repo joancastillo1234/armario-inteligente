@@ -184,7 +184,7 @@ Cobertura nueva: migraciones v1→v2 con datos reales simulados, copias de segur
 
 ## 11. Versiones generadas
 
-- **Android**: `dist\ArmarioInteligente.apk` (**0.2.1+3000**, arm64-v8a + armeabi-v7a + x86_64, 103,6 MB, firmada con `tevisto-instalada.keystore` — la MISMA firma que ya llevan los móviles (`6215D824…`), verificada con apksigner: **se instala directamente encima, sin desinstalar ni perder datos**; versionCode 3000 > 2001 de las instalaciones por arquitectura).
+- **Android**: `dist\ArmarioInteligente.apk` (**0.2.2+3001**, arm64-v8a + armeabi-v7a + x86_64, 103,6 MB, firmada con `tevisto-instalada.keystore` — la MISMA firma que ya llevan los móviles (`6215D824…`), verificada con apksigner: **se instala directamente encima, sin desinstalar ni perder datos**; versionCode 3001 > 3000 instalada).
 - **Windows**: `build\windows\x64\runner\Release\` — `tevisto.exe` + `flutter_windows.dll` + plugins (sqlite3, almacenamiento seguro, ONNX Runtime, selector de archivos) + modelo local. Copiar la carpeta COMPLETA para ejecutar.
 
 Nota técnica: el plugin Android de `onnxruntime` declara `compileSdkVersion 33` en su copia de la caché de pub; el proyecto lo eleva a 36 (ver `android/build.gradle.kts`) y, si se repara la caché de pub, hay que reaplicar ese parche (`compileSdkVersion 33` → `36` en `onnxruntime-1.4.1/android/build.gradle`).

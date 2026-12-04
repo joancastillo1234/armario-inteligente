@@ -921,7 +921,15 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       if (clasificador == null) return;
       final bytes = await File(ruta).readAsBytes();
       final sugerencia = await clasificador.analizar(bytes);
-      if (!mounted || sugerencia == null) return;
+      if (!mounted) return;
+      if (sugerencia == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'No pude identificar la prenda con seguridad. Revisa los '
+              'campos y rellena los que falten.'),
+        ));
+        return;
+      }
       setState(() {
         _sugerencia = sugerencia;
         // Nombre compuesto: tipo + color detectado, solo si el usuario no
