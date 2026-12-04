@@ -26,8 +26,8 @@ USB o nube privada.
 
 - Las compilaciones antiguas por arquitectura usaban versionCode
   multiplicado por ABI (1001 arm32, 2001 arm64).
-- La instalada ahora es la 0.2.2 con versionCode 3001. Las nuevas llevan
-  pubspec `version: X.Y.Z+3002` o superior; **nunca bajar de 3002**.
+- La instalada ahora es la 0.2.3 con versionCode 3002. Las nuevas llevan
+  pubspec `version: X.Y.Z+3003` o superior; **nunca bajar de 3003**.
 
 ## Compilar una actualización desde cualquier ordenador
 
@@ -52,6 +52,11 @@ USB o nube privada.
 - v0.2.2+3001 (dic 2026): clasificador local afinado (recorte central,
   top-20 con umbral 1,5 %, nombres limpios compuestos tipo «Jersey azul
   marino», sin códigos del nombre de archivo).
+- v0.2.3+3002 (dic 2026): añadidas al mapa las clases de bolsos y
+  accesorios (mochila, bolso, maletín, cartera, paraguas…) — antes una
+  mochila se clasificaba como «delantal» — y corregido el detector de
+  color para prendas negras (los píxeles oscuros ya no se descartan como
+  sombras).
 - `tevisto-release.jks` (alias `tevisto`, huella `93194C9B…`) queda como
   alternativa NO activa: usarla exigiría desinstalar una vez en cada
   móvil.

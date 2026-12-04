@@ -225,12 +225,13 @@ class ImageService {
     final separable = cubrimiento >= 0.06 && cubrimiento <= 0.95;
     final muestraFinal = separable ? prenda : bordeParaTodo(rgb, w, h);
 
-    // 5. Agrupación k-means sobre la prenda. Se descartan píxeles
-    //    extremos (sombras duras y brillos especulares) para no contaminar.
+    // 5. Agrupación k-means sobre la prenda. Se descartan SOLO los brillos
+    //    especulares extremos: los píxeles oscuros se quedan (una prenda
+    //    negra no es una sombra).
     final utiles = muestraFinal
         .where((c) {
           final v = math.max(c.$1, math.max(c.$2, c.$3)) / 255;
-          return v > 0.05 && v < 0.98;
+          return v > 0.015 && v < 0.985;
         })
         .toList();
     final base = utiles.isEmpty ? muestraFinal : utiles;
