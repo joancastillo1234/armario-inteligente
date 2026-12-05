@@ -4,11 +4,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/services/meteo_service.dart';
 import '../../data/services/reconocimiento_service.dart';
+import '../../domain/models/enums.dart';
+import '../../domain/outfit/perfil_estilo.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/meteo_providers.dart';
 import '../../providers/outfit_diario_providers.dart';
+import '../widgets/dialogo_paleta.dart';
 
-/// Ajustes: ubicación meteorológica, IA, preferencias y privacidad.
+/// Ajustes: ubicación meteorológica, IA, perfil de estilo, preferencias y
+/// privacidad.
 class AjustesScreen extends ConsumerStatefulWidget {
   const AjustesScreen({super.key});
 
@@ -27,6 +31,8 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
   bool _exportando = false;
   int _diasSinRepetir = 60;
   bool _cargandoAjustes = true;
+
+  PerfilEstilo _perfil = const PerfilEstilo();
 
   List<Ubicacion> _resultadosBusqueda = [];
 
@@ -50,6 +56,7 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
     try {
       final config = await ref.read(configIAProvider.future);
       final dias = await ajustes.diasSinRepetir();
+      final perfil = await ajustes.leerPerfil();
       if (!mounted) return;
       setState(() {
         _endpoint.text = config.endpoint;
@@ -59,6 +66,7 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
         _claveGuardada = config.clave;
         _iaActivada = config.activado;
         _diasSinRepetir = dias;
+        _perfil = perfil;
         _cargandoAjustes = false;
       });
     } catch (_) {
@@ -88,6 +96,8 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             _seccionUbicacion(ubicacion),
+            const SizedBox(height: 16),
+            _seccionPerfilEstilo(),
             const SizedBox(height: 16),
             _seccionPreferencias(),
             const SizedBox(height: 16),
@@ -189,6 +199,166 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
         SnackBar(content: Text('Ubicación guardada: ${u.etiqueta}')),
       );
     }
+  }
+
+  Widget _seccionPerfilEstilo() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _tituloSeccion('Perfil de estilo', Icons.style_outlined),
+            const SizedBox(height: 4),
+            const Text(
+              'Opcional. El motor de recomendaciones lo tendrá en cuenta '
+              'como preferencias, nunca como reglas absolutas.',
+              style: TextStyle(fontSize: 12),
+            ),
+            const SizedBox(height: 12),
+            Text('Estilos preferidos',
+                style: Theme.of(context).textTheme.labelMedium),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final e in Estilo.values)
+                  FilterChip(
+                    label: Text(e.etiqueta),
+                    selected: _perfil.estilosPreferidos.contains(e),
+                    onSelected: (sel) => setState(() {
+                      final nuevos = {..._perfil.estilosPreferidos};
+                      sel ? nuevos.add(e) : nuevos.remove(e);
+                      _perfil = _perfil.copyWith(estilosPreferidos: nuevos);
+                      _guardarPerfil();
+                    }),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text('Colores favoritos',
+                style: Theme.of(context).textTheme.labelMedium),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final c in _perfil.coloresFavoritos)
+                  GestureDetector(
+                    onTap: () => setState(() {
+                      _perfil = _perfil.copyWith(
+                          coloresFavoritos: [..._perfil.coloresFavoritos]..remove(c));
+                      _guardarPerfil();
+                    }),
+                    child: CirculoColor(color: c, tamano: 28),
+                  ),
+                OutlinedButton.icon(
+                  onPressed: _elegirColorFavorito,
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Añadir'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text('Colores que prefiero evitar',
+                style: Theme.of(context).textTheme.labelMedium),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final c in _perfil.coloresEvitar)
+                  GestureDetector(
+                    onTap: () => setState(() {
+                      _perfil = _perfil.copyWith(
+                          coloresEvitar: [..._perfil.coloresEvitar]..remove(c));
+                      _guardarPerfil();
+                    }),
+                    child: CirculoColor(
+                        color: c, tamano: 28, seleccionado: true),
+                  ),
+                OutlinedButton.icon(
+                  onPressed: _elegirColorEvitar,
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Añadir'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              _perfil.formalidadHabitual == null
+                  ? 'Formalidad habitual: sin definir'
+                  : 'Formalidad habitual: ${_perfil.formalidadHabitual} de 5',
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
+            Slider(
+              value: (_perfil.formalidadHabitual ?? 2).toDouble(),
+              min: 1,
+              max: 5,
+              divisions: 4,
+              label: switch (_perfil.formalidadHabitual ?? 2) {
+                1 => 'Muy informal',
+                2 => 'Informal',
+                3 => 'Versátil',
+                4 => 'Formal',
+                _ => 'Muy formal',
+              },
+              onChanged: (v) => setState(() {
+                _perfil = _perfil.copyWith(formalidadHabitual: v.round());
+                _guardarPerfil();
+              }),
+            ),
+            TextButton(
+              onPressed: _perfil.formalidadHabitual == null
+                  ? null
+                  : () => setState(() {
+                        _perfil = PerfilEstilo(
+                          estilosPreferidos: _perfil.estilosPreferidos,
+                          coloresFavoritos: _perfil.coloresFavoritos,
+                          coloresEvitar: _perfil.coloresEvitar,
+                        );
+                        _guardarPerfil();
+                      }),
+              child: const Text('Quitar formalidad habitual'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _elegirColorFavorito() async {
+    final elegido = await showDialog<Color>(
+      context: context,
+      builder: (_) => const DialogoPaleta(
+          colorInicial: Color(0xFF1976D2), titulo: 'Color favorito'),
+    );
+    if (elegido == null) return;
+    setState(() {
+      _perfil = _perfil.copyWith(
+          coloresFavoritos: [..._perfil.coloresFavoritos, elegido]);
+      _guardarPerfil();
+    });
+  }
+
+  Future<void> _elegirColorEvitar() async {
+    final elegido = await showDialog<Color>(
+      context: context,
+      builder: (_) => const DialogoPaleta(
+          colorInicial: Color(0xFF8C1D18), titulo: 'Color a evitar'),
+    );
+    if (elegido == null) return;
+    setState(() {
+      _perfil = _perfil.copyWith(
+          coloresEvitar: [..._perfil.coloresEvitar, elegido]);
+      _guardarPerfil();
+    });
+  }
+
+  Future<void> _guardarPerfil() async {
+    await ref.read(ajustesRepoProvider).guardarPerfil(_perfil);
   }
 
   Widget _seccionPreferencias() {

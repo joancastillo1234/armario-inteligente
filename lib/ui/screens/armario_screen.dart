@@ -512,6 +512,38 @@ Future<void> _hojaDisponibilidad(
             ),
           const Divider(height: 24),
           ListTile(
+            leading: Icon(
+              prenda.favorita ? Icons.favorite : Icons.favorite_outline,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: Text(prenda.favorita
+                ? 'Quitar de favoritas'
+                : 'Marcar como favorita'),
+            subtitle: const Text(
+                'El motor la priorizará en las recomendaciones'),
+            onTap: () {
+              repo.cambiarFavorita(prenda.id, !prenda.favorita);
+              Navigator.of(context).pop();
+            },
+          ),
+          ListTile(
+            leading: Icon(
+              prenda.enDescarte ? Icons.style : Icons.style_outlined,
+              color: prenda.enDescarte
+                  ? Theme.of(context).colorScheme.error
+                  : null,
+            ),
+            title: Text(prenda.enDescarte
+                ? 'Volver a usar en recomendaciones'
+                : 'No encaja con mi estilo'),
+            subtitle: const Text(
+                'Excluida del motor; sigue en el armario'),
+            onTap: () {
+              repo.cambiarEnDescarte(prenda.id, !prenda.enDescarte);
+              Navigator.of(context).pop();
+            },
+          ),
+          ListTile(
             leading: Icon(Icons.edit_outlined,
                 color: Theme.of(context).colorScheme.primary),
             title: const Text('Editar ficha'),

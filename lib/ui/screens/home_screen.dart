@@ -6,8 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
-import '../../domain/models/enums.dart';
-import '../../providers/app_providers.dart';
+import '../../domain/models/enums.dart';import '../../providers/app_providers.dart';
 import '../../providers/meteo_providers.dart';
 import '../../providers/outfit_diario_providers.dart';
 import '../widgets/tarjeta_meteo.dart';
@@ -15,6 +14,7 @@ import '../widgets/tarjeta_outfit.dart';
 import 'historial_screen.dart';
 import 'importar_screen.dart';
 import 'item_form_screen.dart';
+import 'maleta_screen.dart';
 
 /// Pantalla principal: meteorología del día y outfit recomendado.
 class HomeScreen extends ConsumerWidget {
@@ -100,6 +100,12 @@ class HomeScreen extends ConsumerWidget {
                 () => Navigator.of(context).push(
                       MaterialPageRoute(
                           builder: (_) => const ItemFormScreen()),
+                    )),
+            const SizedBox(width: 8),
+            _acceso(context, Icons.luggage_outlined, 'Maleta',
+                () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const MaletaScreen()),
                     )),
             const SizedBox(width: 8),
             _acceso(context, Icons.history, 'Historial',
@@ -444,6 +450,48 @@ class HomeScreen extends ConsumerWidget {
                 icon: const Icon(Icons.shuffle),
                 label: const Text('Otra combinación'),
               ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        // Valoraciones: alimentan el aprendizaje local del motor.
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            TextButton.icon(
+              onPressed: () async {
+                await notificador.valorar(ValoracionOutfit.gusto);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text(
+                          'Guardado: recomendaré combinaciones parecidas.')));
+                }
+              },
+              icon: const Icon(Icons.favorite_outline, size: 18),
+              label: const Text('Me gusta', style: TextStyle(fontSize: 12)),
+            ),
+            TextButton.icon(
+              onPressed: () async {
+                await notificador.valorar(ValoracionOutfit.disgusto);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text(
+                          'Guardado: evitaré combinaciones parecidas.')));
+                }
+              },
+              icon: const Icon(Icons.thumb_down_outlined, size: 18),
+              label: const Text('No me gusta', style: TextStyle(fontSize: 12)),
+            ),
+            TextButton.icon(
+              onPressed: () async {
+                await notificador.valorar(ValoracionOutfit.cambiado);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Guardado: lo tendré en cuenta.')));
+                }
+              },
+              icon: const Icon(Icons.swap_horiz, size: 18),
+              label: const Text('Cambié algo', style: TextStyle(fontSize: 12)),
             ),
           ],
         ),

@@ -35,6 +35,8 @@ Prenda prendaDe({
     formalidad: formalidad,
     material: material,
     disponibilidad: Disponibilidad.disponible,
+    favorita: false,
+    enDescarte: false,
     fotoPath: null,
     thumbPath: null,
     fechaAlta: DateTime(2026, 1, 1),

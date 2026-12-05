@@ -56,6 +56,21 @@ class OutfitDiarioNotificador extends AsyncNotifier<EstadoOutfitDiario> {
 
   Ocasion get ocasion => _ocasion;
 
+  /// Registra una valoración del outfit sugerido. Alimenta el aprendizaje
+  /// local del motor (afecta a las recomendaciones futuras) y, si es un
+  /// rechazo, evita repetir la combinación en esta sesión.
+  Future<void> valorar(ValoracionOutfit valoracion) async {
+    final sugerido = state.value?.sugerido;
+    if (sugerido == null) return;
+    await ref
+        .read(outfitRepoProvider)
+        .guardarValoracion(sugerido.idsPrendas, valoracion);
+    if (valoracion == ValoracionOutfit.disgusto) {
+      _evitadosEnSesion.add(sugerido.idsPrendas);
+    }
+    state = AsyncData(await _generar());
+  }
+
   /// Registra el outfit como usado hoy.
   Future<void> aceptar() async {
     final sugerido = state.value?.sugerido;
@@ -120,6 +135,14 @@ class OutfitDiarioNotificador extends AsyncNotifier<EstadoOutfitDiario> {
             sinDatosMeteo: false,
           );
 
+    // Aprendizaje local: perfil de estilo y valoraciones recientes.
+    final perfil = await ajustes.leerPerfil();
+    final ventanaValoraciones = ahora.subtract(Duration(days: dias * 2));
+    final gustadas = await outfitRepo
+        .valoracionesDe(ValoracionOutfit.gusto, ventanaValoraciones);
+    final rechazadas = await outfitRepo
+        .valoracionesDe(ValoracionOutfit.disgusto, ventanaValoraciones);
+
     final motor = MotorOutfits();
     final sugerido = motor.generar(
       disponibles: disponibles,
@@ -127,6 +150,9 @@ class OutfitDiarioNotificador extends AsyncNotifier<EstadoOutfitDiario> {
       diasSinRepetir: dias,
       combinacionesRecientes: recientes.toList(),
       evitar: _evitadosEnSesion.toSet(),
+      perfil: perfil,
+      combinacionesGustadas: gustadas,
+      combinacionesRechazadas: rechazadas,
     );
 
     return EstadoOutfitDiario(

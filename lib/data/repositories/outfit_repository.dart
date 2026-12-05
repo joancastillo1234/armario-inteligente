@@ -22,6 +22,41 @@ class OutfitRepository {
 
   final AppDatabase _db;
 
+  /// Guarda la valoración de un conjunto sugerido (aprendizaje local del
+  /// motor).
+  Future<void> guardarValoracion(
+      Set<int> idsPrendas, ValoracionOutfit valoracion) async {
+    await _db.into(_db.valoraciones).insert(ValoracionesCompanion.insert(
+          fecha: DateTime.now(),
+          idsPrendas: idsPrendas.join(','),
+          valoracion: valoracion,
+        ));
+  }
+
+  /// Conjuntos valorados con la valoración dada dentro de la ventana
+  /// temporal, como conjuntos de ids (para el motor).
+  Future<Set<Set<int>>> valoracionesDe(
+      ValoracionOutfit valoracion, DateTime desde) async {
+    final filas = await (_db.select(_db.valoraciones)
+          ..where((t) =>
+              t.valoracion.equalsValue(valoracion) & t.fecha.isBiggerThanValue(desde)))
+        .get();
+    return {
+      for (final fila in filas)
+        fila.idsPrendas
+            .split(',')
+            .map((s) => int.tryParse(s.trim()))
+            .whereType<int>()
+            .toSet(),
+    };
+  }
+
+  /// Últimas valoraciones registradas (más recientes primero).
+  Stream<List<Valoracion>> verValoraciones() =>
+      (_db.select(_db.valoraciones)
+            ..orderBy([(t) => OrderingTerm.desc(t.fecha)]))
+          .watch();
+
   /// Crea un conjunto con sus prendas en una transacción.
   Future<int> crear({
     required DateTime fecha,

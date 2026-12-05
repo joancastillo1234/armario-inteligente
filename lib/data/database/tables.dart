@@ -74,6 +74,28 @@ class Items extends Table {
 
   /// Confianza global del reconocimiento IA (0-1) que rellenó la ficha.
   RealColumn get confianzaIA => real().nullable()();
+
+  // ---- Preferencias del usuario (v3). -----------------------------------
+  /// Marcada como favorita: el motor la bonifica en las recomendaciones.
+  BoolColumn get favorita =>
+      boolean().withDefault(const Constant(false))();
+
+  /// «No encaja con mi estilo»: excluida del motor, sigue en el armario.
+  BoolColumn get enDescarte =>
+      boolean().withDefault(const Constant(false))();
+}
+
+/// Valoración de un outfit sugerido (v3).
+///
+/// Alimenta el aprendizaje local del motor: los conjuntos valorados con
+/// disgusto se penalizan en futuras combinaciones; los que gustan, se
+/// bonifican. Todo explicable y con decaimiento temporal.
+@DataClassName('Valoracion')
+class Valoraciones extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get fecha => dateTime()();
+  TextColumn get idsPrendas => text()(); // CSV de ids del conjunto
+  IntColumn get valoracion => intEnum<ValoracionOutfit>()();
 }
 
 /// Un outfit: conjunto de prendas usado o planificado para una fecha.

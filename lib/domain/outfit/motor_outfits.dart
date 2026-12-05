@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' show Color;
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
 import '../models/enums.dart';
+import 'perfil_estilo.dart';
 
 /// Condiciones del día para generar el outfit.
 class ContextoDia {
@@ -94,6 +95,10 @@ class ConjuntoSugerido {
 /// Motor local de reglas y puntuación para crear outfits completos con las
 /// prendas disponibles, priorizando siempre la compatibilidad meteorológica
 /// y la coherencia del conjunto.
+///
+/// Aprendizaje local y explicable: el perfil de estilo y las valoraciones
+/// de outfits anteriores ajustan la puntuación con bonificaciones y
+/// penalizaciones moderadas, y las decisiones se explican.
 class MotorOutfits {
   MotorOutfits({math.Random? aleatorio}) : _aleatorio = aleatorio ?? math.Random();
 
@@ -108,13 +113,22 @@ class MotorOutfits {
   /// - [combinacionesRecientes]: conjuntos exactos usados en el periodo de
   ///   no-repetición configurado.
   /// - [evitar]: conjuntos ya mostrados al usuario en esta sesión.
+  /// - [perfil]: preferencias de estilo del usuario (opcional).
+  /// - [combinacionesRechazadas]: conjuntos valorados con «No me gusta».
+  /// - [combinacionesGustadas]: conjuntos valorados con «Me gusta».
   ConjuntoSugerido? generar({
     required List<Prenda> disponibles,
     required ContextoDia contexto,
     required int diasSinRepetir,
     required List<Set<int>> combinacionesRecientes,
     Set<Set<int>> evitar = const {},
+    PerfilEstilo? perfil,
+    Set<Set<int>> combinacionesRechazadas = const {},
+    Set<Set<int>> combinacionesGustadas = const {},
   }) {
+    // 0. Las prendas marcadas como «no encaja con mi estilo» no entran.
+    disponibles = disponibles.where((p) => !p.enDescarte).toList();
+
     // 1. Repartir prendas por rol (la ropa deportiva se decide por
     //    subcategoría).
     final porRol = <Rol, List<Prenda>>{};
@@ -221,19 +235,26 @@ class MotorOutfits {
       candidatos.add(_Comb(topC.first, botC.first, zapC.first, null));
     }
 
-    // 7. Puntuar y elegir.
-    final objetivo = contexto.ocasion.formalidadObjetivo;
-    final conPuntuacion = <(_Comb, double, bool)>[];
+    // 7. Puntuar y elegir. La formalidad objetivo combina la ocasión con
+    //    el nivel habitual del usuario, si lo definió.
+    var objetivo = contexto.ocasion.formalidadObjetivo;
+    if (perfil?.formalidadHabitual != null) {
+      objetivo = ((objetivo + perfil!.formalidadHabitual!) / 2).round();
+    }
+    final conPuntuacion = <(_Comb, double, bool, List<String>)>[];
     for (final c in candidatos) {
-      final (puntos, parcial) = _puntuar(
+      final (puntos, parcial, razones) = _puntuar(
         combinacion: c,
         contexto: contexto,
         objetivo: objetivo,
         diasSinRepetir: diasSinRepetir,
         combinacionesRecientes: combinacionesRecientes,
         evitar: evitar,
+        perfil: perfil,
+        combinacionesRechazadas: combinacionesRechazadas,
+        combinacionesGustadas: combinacionesGustadas,
       );
-      conPuntuacion.add((c, puntos, parcial));
+      conPuntuacion.add((c, puntos, parcial, razones));
     }
     conPuntuacion.sort((a, b) => b.$2.compareTo(a.$2));
     if (conPuntuacion.isEmpty) return null;
@@ -245,7 +266,7 @@ class MotorOutfits {
     final elegida = empatadas.length > 1
         ? empatadas[_aleatorio.nextInt(empatadas.length)]
         : conPuntuacion.first;
-    final (comb, puntos, parcial) = elegida;
+    final (comb, puntos, parcial, razones) = elegida;
 
     if (parcial) {
       explicaciones.add(
@@ -255,6 +276,8 @@ class MotorOutfits {
       explicaciones.add('Combinación elegida priorizando las prendas que '
           'hace más tiempo que no usas.');
     }
+    // Explicaciones derivadas de la puntuación real de la elegida.
+    explicaciones.addAll(razones.take(4));
 
     // 8. Reloj, cinturón y complementos opcionales.
     final extra = <Rol, List<Prenda>>{};
@@ -419,13 +442,16 @@ class MotorOutfits {
     (Estilo.casual, Estilo.casual): 6,
   };
 
-  (double, bool) _puntuar({
+  (double, bool, List<String>) _puntuar({
     required _Comb combinacion,
     required ContextoDia contexto,
     required int objetivo,
     required int diasSinRepetir,
     required List<Set<int>> combinacionesRecientes,
     required Set<Set<int>> evitar,
+    PerfilEstilo? perfil,
+    Set<Set<int>> combinacionesRechazadas = const {},
+    Set<Set<int>> combinacionesGustadas = const {},
   }) {
     final prendas = [
       combinacion.top,
@@ -435,6 +461,7 @@ class MotorOutfits {
     ];
 
     double puntos = 0;
+    final razones = <String>[];
     for (final p in prendas) {
       puntos += _puntosRotacion(p);
       puntos += _puntosFormalidad(p, objetivo);
@@ -444,6 +471,71 @@ class MotorOutfits {
       if (estaciones.isNotEmpty && !estaciones.contains(contexto.estacion)) {
         puntos -= 10;
       }
+
+      // Prenda favorita del usuario: bonificación directa, con o sin
+      // perfil configurado.
+      if (p.favorita) {
+        puntos += 12;
+      }
+
+      // Preferencias del perfil (explicables y moderadas).
+      if (perfil != null) {
+        final colorP = colorDeHex(p.colorPrincipal);
+        if (perfil.coloresEvitar
+            .any((c) => coloresParecidos(c, colorP))) {
+          puntos -= 15;
+        }
+        if (perfil.coloresFavoritos
+            .any((c) => coloresParecidos(c, colorP))) {
+          puntos += 5;
+        }
+        if (perfil.estilosPreferidos.contains(p.estilo)) {
+          puntos += 6;
+        }
+      }
+    }
+    if (prendas.any((p) => p.favorita)) {
+      razones.add('Incluye prendas que has marcado como favoritas.');
+    }
+    if (perfil != null && perfil.estilosPreferidos.isNotEmpty) {
+      final preferidos = prendas
+          .where((p) => perfil.estilosPreferidos.contains(p.estilo))
+          .length;
+      if (preferidos >= 2) {
+        razones.add(
+            'Encaja con tus estilos preferidos ($preferidos prendas).');
+      }
+    }
+    if (perfil != null && perfil.coloresFavoritos.isNotEmpty) {
+      final conColorFavorito = prendas.where((p) => perfil.coloresFavoritos
+          .any((c) =>
+              coloresParecidos(c, colorDeHex(p.colorPrincipal)))).length;
+      if (conColorFavorito > 0) {
+        razones.add(
+            'Lleva $conColorFavorito prenda(s) de tus colores favoritos.');
+      }
+    }
+    if (perfil?.formalidadHabitual != null) {
+      final objetivoPerfil =
+          ((objetivo + perfil!.formalidadHabitual!) / 2).round();
+      if (objetivoPerfil != objetivo) {
+        razones.add(
+            'Formalidad ajustada a tu nivel habitual ($objetivoPerfil de 5).');
+      }
+    }
+
+    // Valoraciones anteriores del usuario: aprendizaje local explicable.
+    if (combinacionesRechazadas.any((r) =>
+        r.length == combinacion.ids.length &&
+        r.containsAll(combinacion.ids))) {
+      puntos -= 35;
+      razones.add('Evito una combinación parecida a otra que rechazaste.');
+    }
+    if (combinacionesGustadas.any((g) =>
+        g.length == combinacion.ids.length &&
+        g.containsAll(combinacion.ids))) {
+      puntos += 18;
+      razones.add('Parecida a una combinación que te gustó.');
     }
 
     // Compatibilidad de estilos entre la parte superior y el calzado y el
@@ -513,7 +605,7 @@ class MotorOutfits {
       if (nueva) puntos += 8;
     }
 
-    return (puntos, parcial);
+    return (puntos, parcial, razones);
   }
 }
 

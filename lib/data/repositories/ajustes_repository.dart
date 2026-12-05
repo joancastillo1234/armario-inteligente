@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../domain/outfit/perfil_estilo.dart';
 import '../database/app_database.dart';
 
 /// Ajustes de la aplicación guardados en la base de datos local.
@@ -7,6 +8,17 @@ class AjustesRepository {
   AjustesRepository(this._db);
 
   final AppDatabase _db;
+
+  /// Perfil de estilo del usuario (preferencias del motor). Vacío si el
+  /// usuario no lo ha configurado nunca.
+  Future<PerfilEstilo> leerPerfil() async {
+    final texto = await leer('perfil_estilo');
+    if (texto == null || texto.isEmpty) return const PerfilEstilo();
+    return PerfilEstilo.deserializar(texto);
+  }
+
+  Future<void> guardarPerfil(PerfilEstilo perfil) =>
+      guardar('perfil_estilo', perfil.serializar());
 
   Future<String?> leer(String clave) async {
     final fila = await (_db.select(_db.ajustes)

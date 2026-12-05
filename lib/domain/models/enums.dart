@@ -195,3 +195,17 @@ enum Ocasion {
         Ocasion.deporte => 2,
       };
 }
+
+/// Valoración que el usuario da a un outfit sugerido. Alimenta el
+/// aprendizaje local, explicable, del motor de recomendaciones.
+enum ValoracionOutfit {
+  gusto,
+  disgusto,
+  cambiado;
+
+  String get etiqueta => switch (this) {
+        ValoracionOutfit.gusto => 'Me gusta',
+        ValoracionOutfit.disgusto => 'No me gusta',
+        ValoracionOutfit.cambiado => 'He cambiado una prenda',
+      };
+}

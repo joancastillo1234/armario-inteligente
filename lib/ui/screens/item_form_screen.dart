@@ -59,6 +59,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   Estilo _estilo = Estilo.casual;
   double _formalidad = 2;
   Disponibilidad _disponibilidad = Disponibilidad.disponible;
+  bool _favorita = false;
+  bool _enDescarte = false;
   Color _colorPrincipal = colorDeHex('#9E9E9E');
   final List<Color> _secundarios = [];
   final List<String> _usos = [];
@@ -139,6 +141,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       _estilo = prenda.estilo;
       _formalidad = prenda.formalidad.toDouble();
       _disponibilidad = prenda.disponibilidad;
+      _favorita = prenda.favorita;
+      _enDescarte = prenda.enDescarte;
       _colorPrincipal = colorDeHex(prenda.colorPrincipal);
       _secundarios
         ..clear()
@@ -460,6 +464,23 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                                 value: d, child: Text(d.etiqueta)),
                         ],
                         onChanged: (d) => setState(() => _disponibilidad = d!),
+                      ),
+                      const SizedBox(height: 4),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Prenda favorita'),
+                        subtitle: const Text(
+                            'El motor la priorizará en las recomendaciones.'),
+                        value: _favorita,
+                        onChanged: (v) => setState(() => _favorita = v),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('No encaja con mi estilo'),
+                        subtitle: const Text(
+                            'Sigue en el armario, pero el motor no la usará.'),
+                        value: _enDescarte,
+                        onChanged: (v) => setState(() => _enDescarte = v),
                       ),
                       if (enEdicion) ...[
                         const SizedBox(height: 12),
@@ -1312,6 +1333,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           material: Value(
               _material.text.trim().isEmpty ? null : _material.text.trim()),
           disponibilidad: _disponibilidad,
+          favorita: _favorita,
+          enDescarte: _enDescarte,
           fotoPath: Value(_rutaEfectivaFoto),
           thumbPath: Value(_thumbEfectiva),
           manga: Value(_vacioANull(_manga.text)),
@@ -1344,6 +1367,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           material: Value(
               _material.text.trim().isEmpty ? null : _material.text.trim()),
           disponibilidad: Value(_disponibilidad),
+          favorita: Value(_favorita),
+          enDescarte: Value(_enDescarte),
           fotoPath: Value(_rutaEfectivaFoto),
           thumbPath: Value(_thumbEfectiva),
           manga: Value(_vacioANull(_manga.text)),

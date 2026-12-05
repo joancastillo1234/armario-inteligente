@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/utils/duplicados.dart';
 import '../../providers/app_providers.dart';
+import '../widgets/dialogo_paleta.dart';
 import '../widgets/prenda_card.dart';
 import 'item_form_screen.dart';
 
@@ -166,6 +168,60 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
                   const SizedBox(height: 12),
                 ],
 
+                // Lavandería: prendas marcadas como «Lavándose» con
+                // retorno rápido a disponible.
+                if (e.lavandose.isNotEmpty) ...[
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.local_laundry_service,
+                                  size: 18,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .secondary),
+                              const SizedBox(width: 8),
+                              Text('Lavandería',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleSmall),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          for (final p in e.lavandose)
+                            ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.check_circle_outline,
+                                  size: 20),
+                              title: Text(p.nombre,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 13)),
+                              subtitle: const Text('Lavándose',
+                                  style: TextStyle(fontSize: 11)),
+                              trailing: TextButton(
+                                onPressed: () async {
+                                  await ref
+                                      .read(itemRepoProvider)
+                                      .cambiarDisponibilidad(
+                                          p.id, Disponibilidad.disponible);
+                                  setState(() {});
+                                },
+                                child: const Text('Ya está limpia'),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+
                 // Filtros por categoría y temporada.
                 Wrap(
                   spacing: 8,
@@ -216,6 +272,65 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
                   _tituloLista(
                       'Hace mucho que no se usan', Icons.schedule),
                   _filaPrendas(e.sinUsarHaceMucho),
+                ],
+
+                // Las más usadas: útil para detectar concentración de uso.
+                if (e.masUsadas.isNotEmpty) ...[
+                  _tituloLista('Las que más usas', Icons.trending_up),
+                  _filaPrendas(e.masUsadas.take(8).toList()),
+                ],
+
+                // Colores predominantes del armario.
+                if (e.coloresPredominantes.isNotEmpty) ...[
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.palette_outlined,
+                                  size: 18,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .secondary),
+                              const SizedBox(width: 8),
+                              Text('Colores predominantes',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleSmall),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 6,
+                            children: [
+                              for (final entrada
+                                  in e.coloresPredominantes)
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    CirculoColor(
+                                      color: colorDeNombre(entrada.key) ??
+                                          Colors.grey,
+                                      tamano: 18,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                        '${entrada.key} (${entrada.value})',
+                                        style: const TextStyle(
+                                            fontSize: 12)),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                 ],
 
                 if (e.sinEstrenarLista.isEmpty &&
@@ -301,6 +416,21 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
     final usadas = todas.where((p) => p.vecesUsado > 0).length;
     final sinEstrenar =
         todas.where((p) => p.vecesUsado == 0).toList();
+    final lavandose = todas
+        .where((p) => p.disponibilidad == Disponibilidad.lavandose)
+        .toList();
+
+    // Colores predominantes del armario (agrupados por tono parecido).
+    final conteoColor = <String, int>{};
+    for (final p in todas) {
+      final nombre = nombreDeColor(colorDeHex(p.colorPrincipal));
+      if (nombre != null) {
+        conteoColor[nombre] = (conteoColor[nombre] ?? 0) + 1;
+      }
+    }
+    final coloresOrdenados = conteoColor.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+
     final menosUsadas = [...todas]
       ..sort((a, b) => a.vecesUsado.compareTo(b.vecesUsado));
     final sinUsarHaceMucho = [...todas]..sort((a, b) {
@@ -333,6 +463,11 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
           .take(10)
           .toList(),
       duplicados: posiblesDuplicados(todas),
+      masUsadas: [...todas]
+        ..sort((a, b) => b.vecesUsado.compareTo(a.vecesUsado))
+      ..removeWhere((p) => p.vecesUsado == 0),
+      lavandose: lavandose,
+      coloresPredominantes: coloresOrdenados.take(6).toList(),
     );
   }
 }
@@ -348,6 +483,9 @@ class _Estadisticas {
     required this.menosUsadas,
     required this.sinUsarHaceMucho,
     required this.duplicados,
+    required this.masUsadas,
+    required this.lavandose,
+    required this.coloresPredominantes,
   });
 
   final int total;
@@ -359,4 +497,7 @@ class _Estadisticas {
   final List<Prenda> menosUsadas;
   final List<Prenda> sinUsarHaceMucho;
   final List<ParDuplicado> duplicados;
+  final List<Prenda> masUsadas;
+  final List<Prenda> lavandose;
+  final List<MapEntry<String, int>> coloresPredominantes;
 }

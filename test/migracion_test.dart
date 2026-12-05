@@ -169,6 +169,12 @@ void main() {
       final config = ajustes.firstWhere((a) => a.clave == 'config_ia');
       expect(config.valor, contains('https://api.ejemplo.test'));
 
+      // v3: preferencias presentes con valores por defecto y tabla de
+      // valoraciones creada vacía.
+      expect(camisa.favorita, isFalse);
+      expect(camisa.enDescarte, isFalse);
+      expect(await db.select(db.valoraciones).get(), isEmpty);
+
       // Se puede escribir con el esquema nuevo.
       final id = await db.into(db.items).insert(ItemsCompanion.insert(
             nombre: 'Nueva prenda',

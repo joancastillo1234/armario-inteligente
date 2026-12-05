@@ -20,7 +20,11 @@ part 'app_database.g.dart';
 ///   reconocimiento IA (manga, cuello, corte, ajuste, longitud, cierre,
 ///   estampado, textura, detalles, usos, confianza_ia). Migración puramente
 ///   aditiva: no se modifica ni borra ninguna fila existente.
-@DriftDatabase(tables: [Items, Outfits, OutfitItems, Ajustes, MeteoCache])
+/// - v3: preferencias de usuario — columnas `favorita` y `en_descarte` en
+///   `items` y tabla nueva `valoraciones` para el aprendizaje del motor.
+///   Aditiva, sin tocar datos existentes.
+@DriftDatabase(
+    tables: [Items, Outfits, OutfitItems, Ajustes, MeteoCache, Valoraciones])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_abrir());
 
@@ -28,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.paraPruebas(super.ejecutor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +53,12 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(items, items.detalles);
             await m.addColumn(items, items.usos);
             await m.addColumn(items, items.confianzaIA);
+          }
+          // v2 → v3: preferencias y valoraciones del motor.
+          if (desde < 3) {
+            await m.addColumn(items, items.favorita);
+            await m.addColumn(items, items.enDescarte);
+            await m.createTable(valoraciones);
           }
         },
         beforeOpen: (detalles) async {

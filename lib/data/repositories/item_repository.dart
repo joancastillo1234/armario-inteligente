@@ -62,10 +62,12 @@ class ItemRepository {
   }
 
   /// Todas las prendas disponibles ahora mismo (para el motor de outfits).
+  /// Excluye las marcadas como «no encaja con mi estilo».
   Future<List<Prenda>> disponibles() {
     return (_db.select(_db.items)
-          ..where((t) =>
-              t.disponibilidad.equalsValue(Disponibilidad.disponible)))
+          ..where((t) => t.disponibilidad
+                  .equalsValue(Disponibilidad.disponible) &
+              t.enDescarte.equals(false)))
         .get();
   }
 
@@ -133,6 +135,20 @@ class ItemRepository {
   Future<void> cambiarDisponibilidad(int id, Disponibilidad d) async {
     await (_db.update(_db.items)..where((t) => t.id.equals(id))).write(
       ItemsCompanion(disponibilidad: Value(d)),
+    );
+  }
+
+  /// Marca o desmarca una prenda como favorita (el motor la bonifica).
+  Future<void> cambiarFavorita(int id, bool favorita) async {
+    await (_db.update(_db.items)..where((t) => t.id.equals(id))).write(
+      ItemsCompanion(favorita: Value(favorita)),
+    );
+  }
+
+  /// Marca o desmarca «no encaja con mi estilo» (el motor la excluye).
+  Future<void> cambiarEnDescarte(int id, bool enDescarte) async {
+    await (_db.update(_db.items)..where((t) => t.id.equals(id))).write(
+      ItemsCompanion(enDescarte: Value(enDescarte)),
     );
   }
 

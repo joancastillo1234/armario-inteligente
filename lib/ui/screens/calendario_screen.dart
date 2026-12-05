@@ -107,15 +107,25 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
                       ),
                     )
                   else if (delDia.isEmpty) ...[
-                    if (claveSeleccionada.isAfter(DateTime.now()))
+                    if (claveSeleccionada.isAfter(DateTime.now())) ...[
                       Center(
                         child: OutlinedButton.icon(
                           onPressed: () => _planificar(claveSeleccionada),
                           icon: const Icon(Icons.event_available),
                           label: const Text('Planificar outfit para este día'),
                         ),
-                      )
-                    else
+                      ),
+                      const SizedBox(height: 8),
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: _planificando
+                              ? null
+                              : () => _planificarSemana(),
+                          icon: const Icon(Icons.date_range, size: 18),
+                          label: const Text('Planificar los próximos 7 días'),
+                        ),
+                      ),
+                    ] else
                       const Center(
                         child: Text('Sin outfit registrado este día.'),
                       ),
@@ -186,6 +196,91 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
   }
 
   /// Planifica un outfit nuevo para una fecha futura.
+  /// Planifica los próximos 7 días de una vez. Cada día usa la previsión
+  /// meteorológica si está disponible (o la estación) y evita repetir
+  /// combinaciones con los días ya planificados.
+  Future<void> _planificarSemana() async {
+    setState(() => _planificando = true);
+    try {
+      final itemRepo = ref.read(itemRepoProvider);
+      final outfitRepo = ref.read(outfitRepoProvider);
+      final ajustes = ref.read(ajustesRepoProvider);
+
+      final disponibles = await itemRepo.disponibles();
+      final dias = await ajustes.diasSinRepetir();
+      final ahora = DateTime.now();
+      final recientes = (await outfitRepo
+              .usadosEntre(ahora.subtract(Duration(days: dias)), ahora))
+          .map((c) => c.idsPrendas)
+          .toList();
+
+      final meteo = ref.read(previsionProvider).value?.datos;
+      var planificados = 0;
+      var sinPrendas = false;
+
+      for (int offset = 0; offset < 7; offset++) {
+        final fecha = DateTime(ahora.year, ahora.month, ahora.day)
+            .add(Duration(days: offset));
+        // Saltar días que ya tienen outfit.
+        final usados = await outfitRepo.usadosEntre(fecha, fecha.add(const Duration(days: 1)));
+        if (usados.isNotEmpty) continue;
+
+        final previsionDia =
+            (meteo != null && offset < meteo.dias.length)
+                ? meteo.dias[offset]
+                : null;
+        final contexto = previsionDia != null
+            ? ContextoDia(
+                fecha: fecha,
+                tempActual: previsionDia.tempMax,
+                tempMin: previsionDia.tempMin,
+                tempMax: previsionDia.tempMax,
+                sensacion: previsionDia.tempMax,
+                probLluvia: previsionDia.probLluvia,
+                viento: meteo!.actual.viento,
+                ocasion: Ocasion.normal,
+              )
+            : ContextoDia.estacional(fecha, Ocasion.normal);
+
+        final sugerido = MotorOutfits().generar(
+          disponibles: disponibles,
+          contexto: contexto,
+          diasSinRepetir: dias,
+          combinacionesRecientes: recientes,
+        );
+        if (sugerido == null) {
+          sinPrendas = true;
+          break;
+        }
+        final conjuntoId = await outfitRepo.crear(
+          fecha: fecha,
+          planificado: true,
+          ocasion: Ocasion.normal,
+          prendasPorRol: sugerido.porRol
+              .map((rol, lista) => MapEntry(rol, lista.map((p) => p.id).toList())),
+        );
+        // Evitar repetir esta combinación en los días siguientes.
+        recientes.add(sugerido.idsPrendas);
+        // Registrar uso planificado no toca contadores: solo se marca el
+        // conjunto como planificado.
+        assert(conjuntoId > 0);
+        planificados++;
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(sinPrendas
+              ? 'Solo pude planificar $planificados días: faltan prendas '
+                  'disponibles (superior, inferior y calzado).'
+              : 'Semana planificada: $planificados outfits. Puedes editar '
+                  'cualquier día.'),
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => _planificando = false);
+    }
+  }
+
   Future<void> _planificar(DateTime fecha) async {
     setState(() => _planificando = true);
     try {

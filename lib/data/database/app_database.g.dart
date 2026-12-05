@@ -319,6 +319,36 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _favoritaMeta = const VerificationMeta(
+    'favorita',
+  );
+  @override
+  late final GeneratedColumn<bool> favorita = GeneratedColumn<bool>(
+    'favorita',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("favorita" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _enDescarteMeta = const VerificationMeta(
+    'enDescarte',
+  );
+  @override
+  late final GeneratedColumn<bool> enDescarte = GeneratedColumn<bool>(
+    'en_descarte',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("en_descarte" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -350,6 +380,8 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
     detalles,
     usos,
     confianzaIA,
+    favorita,
+    enDescarte,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -526,6 +558,18 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
         ),
       );
     }
+    if (data.containsKey('favorita')) {
+      context.handle(
+        _favoritaMeta,
+        favorita.isAcceptableOrUnknown(data['favorita']!, _favoritaMeta),
+      );
+    }
+    if (data.containsKey('en_descarte')) {
+      context.handle(
+        _enDescarteMeta,
+        enDescarte.isAcceptableOrUnknown(data['en_descarte']!, _enDescarteMeta),
+      );
+    }
     return context;
   }
 
@@ -659,6 +703,14 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
         DriftSqlType.double,
         data['${effectivePrefix}confianza_i_a'],
       ),
+      favorita: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}favorita'],
+      )!,
+      enDescarte: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}en_descarte'],
+      )!,
     );
   }
 
@@ -721,6 +773,12 @@ class Prenda extends DataClass implements Insertable<Prenda> {
 
   /// Confianza global del reconocimiento IA (0-1) que rellenó la ficha.
   final double? confianzaIA;
+
+  /// Marcada como favorita: el motor la bonifica en las recomendaciones.
+  final bool favorita;
+
+  /// «No encaja con mi estilo»: excluida del motor, sigue en el armario.
+  final bool enDescarte;
   const Prenda({
     required this.id,
     required this.nombre,
@@ -751,6 +809,8 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     this.detalles,
     this.usos,
     this.confianzaIA,
+    required this.favorita,
+    required this.enDescarte,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -832,6 +892,8 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     if (!nullToAbsent || confianzaIA != null) {
       map['confianza_i_a'] = Variable<double>(confianzaIA);
     }
+    map['favorita'] = Variable<bool>(favorita);
+    map['en_descarte'] = Variable<bool>(enDescarte);
     return map;
   }
 
@@ -898,6 +960,8 @@ class Prenda extends DataClass implements Insertable<Prenda> {
       confianzaIA: confianzaIA == null && nullToAbsent
           ? const Value.absent()
           : Value(confianzaIA),
+      favorita: Value(favorita),
+      enDescarte: Value(enDescarte),
     );
   }
 
@@ -944,6 +1008,8 @@ class Prenda extends DataClass implements Insertable<Prenda> {
       detalles: serializer.fromJson<String?>(json['detalles']),
       usos: serializer.fromJson<String?>(json['usos']),
       confianzaIA: serializer.fromJson<double?>(json['confianzaIA']),
+      favorita: serializer.fromJson<bool>(json['favorita']),
+      enDescarte: serializer.fromJson<bool>(json['enDescarte']),
     );
   }
   @override
@@ -985,6 +1051,8 @@ class Prenda extends DataClass implements Insertable<Prenda> {
       'detalles': serializer.toJson<String?>(detalles),
       'usos': serializer.toJson<String?>(usos),
       'confianzaIA': serializer.toJson<double?>(confianzaIA),
+      'favorita': serializer.toJson<bool>(favorita),
+      'enDescarte': serializer.toJson<bool>(enDescarte),
     };
   }
 
@@ -1018,6 +1086,8 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     Value<String?> detalles = const Value.absent(),
     Value<String?> usos = const Value.absent(),
     Value<double?> confianzaIA = const Value.absent(),
+    bool? favorita,
+    bool? enDescarte,
   }) => Prenda(
     id: id ?? this.id,
     nombre: nombre ?? this.nombre,
@@ -1048,6 +1118,8 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     detalles: detalles.present ? detalles.value : this.detalles,
     usos: usos.present ? usos.value : this.usos,
     confianzaIA: confianzaIA.present ? confianzaIA.value : this.confianzaIA,
+    favorita: favorita ?? this.favorita,
+    enDescarte: enDescarte ?? this.enDescarte,
   );
   Prenda copyWithCompanion(ItemsCompanion data) {
     return Prenda(
@@ -1096,6 +1168,10 @@ class Prenda extends DataClass implements Insertable<Prenda> {
       confianzaIA: data.confianzaIA.present
           ? data.confianzaIA.value
           : this.confianzaIA,
+      favorita: data.favorita.present ? data.favorita.value : this.favorita,
+      enDescarte: data.enDescarte.present
+          ? data.enDescarte.value
+          : this.enDescarte,
     );
   }
 
@@ -1130,7 +1206,9 @@ class Prenda extends DataClass implements Insertable<Prenda> {
           ..write('textura: $textura, ')
           ..write('detalles: $detalles, ')
           ..write('usos: $usos, ')
-          ..write('confianzaIA: $confianzaIA')
+          ..write('confianzaIA: $confianzaIA, ')
+          ..write('favorita: $favorita, ')
+          ..write('enDescarte: $enDescarte')
           ..write(')'))
         .toString();
   }
@@ -1166,6 +1244,8 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     detalles,
     usos,
     confianzaIA,
+    favorita,
+    enDescarte,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1199,7 +1279,9 @@ class Prenda extends DataClass implements Insertable<Prenda> {
           other.textura == this.textura &&
           other.detalles == this.detalles &&
           other.usos == this.usos &&
-          other.confianzaIA == this.confianzaIA);
+          other.confianzaIA == this.confianzaIA &&
+          other.favorita == this.favorita &&
+          other.enDescarte == this.enDescarte);
 }
 
 class ItemsCompanion extends UpdateCompanion<Prenda> {
@@ -1232,6 +1314,8 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
   final Value<String?> detalles;
   final Value<String?> usos;
   final Value<double?> confianzaIA;
+  final Value<bool> favorita;
+  final Value<bool> enDescarte;
   const ItemsCompanion({
     this.id = const Value.absent(),
     this.nombre = const Value.absent(),
@@ -1262,6 +1346,8 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     this.detalles = const Value.absent(),
     this.usos = const Value.absent(),
     this.confianzaIA = const Value.absent(),
+    this.favorita = const Value.absent(),
+    this.enDescarte = const Value.absent(),
   });
   ItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -1293,6 +1379,8 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     this.detalles = const Value.absent(),
     this.usos = const Value.absent(),
     this.confianzaIA = const Value.absent(),
+    this.favorita = const Value.absent(),
+    this.enDescarte = const Value.absent(),
   }) : nombre = Value(nombre),
        categoria = Value(categoria),
        colorPrincipal = Value(colorPrincipal);
@@ -1326,6 +1414,8 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     Expression<String>? detalles,
     Expression<String>? usos,
     Expression<double>? confianzaIA,
+    Expression<bool>? favorita,
+    Expression<bool>? enDescarte,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1357,6 +1447,8 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
       if (detalles != null) 'detalles': detalles,
       if (usos != null) 'usos': usos,
       if (confianzaIA != null) 'confianza_i_a': confianzaIA,
+      if (favorita != null) 'favorita': favorita,
+      if (enDescarte != null) 'en_descarte': enDescarte,
     });
   }
 
@@ -1390,6 +1482,8 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     Value<String?>? detalles,
     Value<String?>? usos,
     Value<double?>? confianzaIA,
+    Value<bool>? favorita,
+    Value<bool>? enDescarte,
   }) {
     return ItemsCompanion(
       id: id ?? this.id,
@@ -1421,6 +1515,8 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
       detalles: detalles ?? this.detalles,
       usos: usos ?? this.usos,
       confianzaIA: confianzaIA ?? this.confianzaIA,
+      favorita: favorita ?? this.favorita,
+      enDescarte: enDescarte ?? this.enDescarte,
     );
   }
 
@@ -1522,6 +1618,12 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     if (confianzaIA.present) {
       map['confianza_i_a'] = Variable<double>(confianzaIA.value);
     }
+    if (favorita.present) {
+      map['favorita'] = Variable<bool>(favorita.value);
+    }
+    if (enDescarte.present) {
+      map['en_descarte'] = Variable<bool>(enDescarte.value);
+    }
     return map;
   }
 
@@ -1556,7 +1658,9 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
           ..write('textura: $textura, ')
           ..write('detalles: $detalles, ')
           ..write('usos: $usos, ')
-          ..write('confianzaIA: $confianzaIA')
+          ..write('confianzaIA: $confianzaIA, ')
+          ..write('favorita: $favorita, ')
+          ..write('enDescarte: $enDescarte')
           ..write(')'))
         .toString();
   }
@@ -3053,6 +3157,313 @@ class MeteoCacheCompanion extends UpdateCompanion<RegistroMeteo> {
   }
 }
 
+class $ValoracionesTable extends Valoraciones
+    with TableInfo<$ValoracionesTable, Valoracion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ValoracionesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _fechaMeta = const VerificationMeta('fecha');
+  @override
+  late final GeneratedColumn<DateTime> fecha = GeneratedColumn<DateTime>(
+    'fecha',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idsPrendasMeta = const VerificationMeta(
+    'idsPrendas',
+  );
+  @override
+  late final GeneratedColumn<String> idsPrendas = GeneratedColumn<String>(
+    'ids_prendas',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ValoracionOutfit, int>
+  valoracion = GeneratedColumn<int>(
+    'valoracion',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  ).withConverter<ValoracionOutfit>($ValoracionesTable.$convertervaloracion);
+  @override
+  List<GeneratedColumn> get $columns => [id, fecha, idsPrendas, valoracion];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'valoraciones';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Valoracion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('fecha')) {
+      context.handle(
+        _fechaMeta,
+        fecha.isAcceptableOrUnknown(data['fecha']!, _fechaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fechaMeta);
+    }
+    if (data.containsKey('ids_prendas')) {
+      context.handle(
+        _idsPrendasMeta,
+        idsPrendas.isAcceptableOrUnknown(data['ids_prendas']!, _idsPrendasMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_idsPrendasMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Valoracion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Valoracion(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      fecha: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fecha'],
+      )!,
+      idsPrendas: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ids_prendas'],
+      )!,
+      valoracion: $ValoracionesTable.$convertervaloracion.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}valoracion'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $ValoracionesTable createAlias(String alias) {
+    return $ValoracionesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<ValoracionOutfit, int, int> $convertervaloracion =
+      const EnumIndexConverter<ValoracionOutfit>(ValoracionOutfit.values);
+}
+
+class Valoracion extends DataClass implements Insertable<Valoracion> {
+  final int id;
+  final DateTime fecha;
+  final String idsPrendas;
+  final ValoracionOutfit valoracion;
+  const Valoracion({
+    required this.id,
+    required this.fecha,
+    required this.idsPrendas,
+    required this.valoracion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['fecha'] = Variable<DateTime>(fecha);
+    map['ids_prendas'] = Variable<String>(idsPrendas);
+    {
+      map['valoracion'] = Variable<int>(
+        $ValoracionesTable.$convertervaloracion.toSql(valoracion),
+      );
+    }
+    return map;
+  }
+
+  ValoracionesCompanion toCompanion(bool nullToAbsent) {
+    return ValoracionesCompanion(
+      id: Value(id),
+      fecha: Value(fecha),
+      idsPrendas: Value(idsPrendas),
+      valoracion: Value(valoracion),
+    );
+  }
+
+  factory Valoracion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Valoracion(
+      id: serializer.fromJson<int>(json['id']),
+      fecha: serializer.fromJson<DateTime>(json['fecha']),
+      idsPrendas: serializer.fromJson<String>(json['idsPrendas']),
+      valoracion: $ValoracionesTable.$convertervaloracion.fromJson(
+        serializer.fromJson<int>(json['valoracion']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'fecha': serializer.toJson<DateTime>(fecha),
+      'idsPrendas': serializer.toJson<String>(idsPrendas),
+      'valoracion': serializer.toJson<int>(
+        $ValoracionesTable.$convertervaloracion.toJson(valoracion),
+      ),
+    };
+  }
+
+  Valoracion copyWith({
+    int? id,
+    DateTime? fecha,
+    String? idsPrendas,
+    ValoracionOutfit? valoracion,
+  }) => Valoracion(
+    id: id ?? this.id,
+    fecha: fecha ?? this.fecha,
+    idsPrendas: idsPrendas ?? this.idsPrendas,
+    valoracion: valoracion ?? this.valoracion,
+  );
+  Valoracion copyWithCompanion(ValoracionesCompanion data) {
+    return Valoracion(
+      id: data.id.present ? data.id.value : this.id,
+      fecha: data.fecha.present ? data.fecha.value : this.fecha,
+      idsPrendas: data.idsPrendas.present
+          ? data.idsPrendas.value
+          : this.idsPrendas,
+      valoracion: data.valoracion.present
+          ? data.valoracion.value
+          : this.valoracion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Valoracion(')
+          ..write('id: $id, ')
+          ..write('fecha: $fecha, ')
+          ..write('idsPrendas: $idsPrendas, ')
+          ..write('valoracion: $valoracion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, fecha, idsPrendas, valoracion);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Valoracion &&
+          other.id == this.id &&
+          other.fecha == this.fecha &&
+          other.idsPrendas == this.idsPrendas &&
+          other.valoracion == this.valoracion);
+}
+
+class ValoracionesCompanion extends UpdateCompanion<Valoracion> {
+  final Value<int> id;
+  final Value<DateTime> fecha;
+  final Value<String> idsPrendas;
+  final Value<ValoracionOutfit> valoracion;
+  const ValoracionesCompanion({
+    this.id = const Value.absent(),
+    this.fecha = const Value.absent(),
+    this.idsPrendas = const Value.absent(),
+    this.valoracion = const Value.absent(),
+  });
+  ValoracionesCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime fecha,
+    required String idsPrendas,
+    required ValoracionOutfit valoracion,
+  }) : fecha = Value(fecha),
+       idsPrendas = Value(idsPrendas),
+       valoracion = Value(valoracion);
+  static Insertable<Valoracion> custom({
+    Expression<int>? id,
+    Expression<DateTime>? fecha,
+    Expression<String>? idsPrendas,
+    Expression<int>? valoracion,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (fecha != null) 'fecha': fecha,
+      if (idsPrendas != null) 'ids_prendas': idsPrendas,
+      if (valoracion != null) 'valoracion': valoracion,
+    });
+  }
+
+  ValoracionesCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? fecha,
+    Value<String>? idsPrendas,
+    Value<ValoracionOutfit>? valoracion,
+  }) {
+    return ValoracionesCompanion(
+      id: id ?? this.id,
+      fecha: fecha ?? this.fecha,
+      idsPrendas: idsPrendas ?? this.idsPrendas,
+      valoracion: valoracion ?? this.valoracion,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (fecha.present) {
+      map['fecha'] = Variable<DateTime>(fecha.value);
+    }
+    if (idsPrendas.present) {
+      map['ids_prendas'] = Variable<String>(idsPrendas.value);
+    }
+    if (valoracion.present) {
+      map['valoracion'] = Variable<int>(
+        $ValoracionesTable.$convertervaloracion.toSql(valoracion.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ValoracionesCompanion(')
+          ..write('id: $id, ')
+          ..write('fecha: $fecha, ')
+          ..write('idsPrendas: $idsPrendas, ')
+          ..write('valoracion: $valoracion')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3061,6 +3472,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $OutfitItemsTable outfitItems = $OutfitItemsTable(this);
   late final $AjustesTable ajustes = $AjustesTable(this);
   late final $MeteoCacheTable meteoCache = $MeteoCacheTable(this);
+  late final $ValoracionesTable valoraciones = $ValoracionesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3071,6 +3483,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     outfitItems,
     ajustes,
     meteoCache,
+    valoraciones,
   ];
 }
 
@@ -3104,6 +3517,8 @@ typedef $$ItemsTableCreateCompanionBuilder = ItemsCompanion Function({
   Value<String?> detalles,
   Value<String?> usos,
   Value<double?> confianzaIA,
+  Value<bool> favorita,
+  Value<bool> enDescarte,
 });
 typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<int> id,
@@ -3135,6 +3550,8 @@ typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<String?> detalles,
   Value<String?> usos,
   Value<double?> confianzaIA,
+  Value<bool> favorita,
+  Value<bool> enDescarte,
 });
 
 final class $$ItemsTableReferences
@@ -3317,6 +3734,16 @@ class $$ItemsTableFilterComposer extends Composer<_$AppDatabase, $ItemsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get favorita => $composableBuilder(
+    column: $table.favorita,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enDescarte => $composableBuilder(
+    column: $table.enDescarte,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> outfitItemsRefs(
     Expression<bool> Function($$OutfitItemsTableFilterComposer f) f,
   ) {
@@ -3496,6 +3923,16 @@ class $$ItemsTableOrderingComposer
     column: $table.confianzaIA,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get favorita => $composableBuilder(
+    column: $table.favorita,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enDescarte => $composableBuilder(
+    column: $table.enDescarte,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ItemsTableAnnotationComposer
@@ -3612,6 +4049,14 @@ class $$ItemsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get favorita =>
+      $composableBuilder(column: $table.favorita, builder: (column) => column);
+
+  GeneratedColumn<bool> get enDescarte => $composableBuilder(
+    column: $table.enDescarte,
+    builder: (column) => column,
+  );
+
   Expression<T> outfitItemsRefs<T extends Object>(
     Expression<T> Function($$OutfitItemsTableAnnotationComposer a) f,
   ) {
@@ -3695,6 +4140,8 @@ class $$ItemsTableTableManager
                 Value<String?> detalles = const Value.absent(),
                 Value<String?> usos = const Value.absent(),
                 Value<double?> confianzaIA = const Value.absent(),
+                Value<bool> favorita = const Value.absent(),
+                Value<bool> enDescarte = const Value.absent(),
               }) => ItemsCompanion(
                 id: id,
                 nombre: nombre,
@@ -3725,6 +4172,8 @@ class $$ItemsTableTableManager
                 detalles: detalles,
                 usos: usos,
                 confianzaIA: confianzaIA,
+                favorita: favorita,
+                enDescarte: enDescarte,
               ),
           createCompanionCallback:
               ({
@@ -3757,6 +4206,8 @@ class $$ItemsTableTableManager
                 Value<String?> detalles = const Value.absent(),
                 Value<String?> usos = const Value.absent(),
                 Value<double?> confianzaIA = const Value.absent(),
+                Value<bool> favorita = const Value.absent(),
+                Value<bool> enDescarte = const Value.absent(),
               }) => ItemsCompanion.insert(
                 id: id,
                 nombre: nombre,
@@ -3787,6 +4238,8 @@ class $$ItemsTableTableManager
                 detalles: detalles,
                 usos: usos,
                 confianzaIA: confianzaIA,
+                favorita: favorita,
+                enDescarte: enDescarte,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -4954,6 +5407,196 @@ typedef $$MeteoCacheTableProcessedTableManager =
       RegistroMeteo,
       PrefetchHooks Function()
     >;
+typedef $$ValoracionesTableCreateCompanionBuilder =
+    ValoracionesCompanion Function({
+      Value<int> id,
+      required DateTime fecha,
+      required String idsPrendas,
+      required ValoracionOutfit valoracion,
+    });
+typedef $$ValoracionesTableUpdateCompanionBuilder =
+    ValoracionesCompanion Function({
+      Value<int> id,
+      Value<DateTime> fecha,
+      Value<String> idsPrendas,
+      Value<ValoracionOutfit> valoracion,
+    });
+
+class $$ValoracionesTableFilterComposer
+    extends Composer<_$AppDatabase, $ValoracionesTable> {
+  $$ValoracionesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get idsPrendas => $composableBuilder(
+    column: $table.idsPrendas,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ValoracionOutfit, ValoracionOutfit, int>
+  get valoracion => $composableBuilder(
+    column: $table.valoracion,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+}
+
+class $$ValoracionesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ValoracionesTable> {
+  $$ValoracionesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fecha => $composableBuilder(
+    column: $table.fecha,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get idsPrendas => $composableBuilder(
+    column: $table.idsPrendas,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get valoracion => $composableBuilder(
+    column: $table.valoracion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ValoracionesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ValoracionesTable> {
+  $$ValoracionesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fecha =>
+      $composableBuilder(column: $table.fecha, builder: (column) => column);
+
+  GeneratedColumn<String> get idsPrendas => $composableBuilder(
+    column: $table.idsPrendas,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<ValoracionOutfit, int> get valoracion =>
+      $composableBuilder(
+        column: $table.valoracion,
+        builder: (column) => column,
+      );
+}
+
+class $$ValoracionesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ValoracionesTable,
+          Valoracion,
+          $$ValoracionesTableFilterComposer,
+          $$ValoracionesTableOrderingComposer,
+          $$ValoracionesTableAnnotationComposer,
+          $$ValoracionesTableCreateCompanionBuilder,
+          $$ValoracionesTableUpdateCompanionBuilder,
+          (
+            Valoracion,
+            BaseReferences<_$AppDatabase, $ValoracionesTable, Valoracion>,
+          ),
+          Valoracion,
+          PrefetchHooks Function()
+        > {
+  $$ValoracionesTableTableManager(_$AppDatabase db, $ValoracionesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ValoracionesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ValoracionesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ValoracionesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> fecha = const Value.absent(),
+                Value<String> idsPrendas = const Value.absent(),
+                Value<ValoracionOutfit> valoracion = const Value.absent(),
+              }) => ValoracionesCompanion(
+                id: id,
+                fecha: fecha,
+                idsPrendas: idsPrendas,
+                valoracion: valoracion,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime fecha,
+                required String idsPrendas,
+                required ValoracionOutfit valoracion,
+              }) => ValoracionesCompanion.insert(
+                id: id,
+                fecha: fecha,
+                idsPrendas: idsPrendas,
+                valoracion: valoracion,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ValoracionesTable, Valoracion>(table),
+                  BaseReferences<_$AppDatabase, $ValoracionesTable, Valoracion>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ValoracionesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ValoracionesTable,
+      Valoracion,
+      $$ValoracionesTableFilterComposer,
+      $$ValoracionesTableOrderingComposer,
+      $$ValoracionesTableAnnotationComposer,
+      $$ValoracionesTableCreateCompanionBuilder,
+      $$ValoracionesTableUpdateCompanionBuilder,
+      (
+        Valoracion,
+        BaseReferences<_$AppDatabase, $ValoracionesTable, Valoracion>,
+      ),
+      Valoracion,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4968,4 +5611,6 @@ class $AppDatabaseManager {
       $$AjustesTableTableManager(_db, _db.ajustes);
   $$MeteoCacheTableTableManager get meteoCache =>
       $$MeteoCacheTableTableManager(_db, _db.meteoCache);
+  $$ValoracionesTableTableManager get valoraciones =>
+      $$ValoracionesTableTableManager(_db, _db.valoraciones);
 }
