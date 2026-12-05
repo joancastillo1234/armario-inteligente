@@ -1,7 +1,7 @@
 name: tevisto
 description: "Armario Inteligente: asesor de vestuario personal con IA."
 publish_to: 'none'
-version: 0.2.6+3005
+version: 0.3.0+3006
 
 environment:
   sdk: ^3.14.0
@@ -61,4 +61,14 @@ flutter:
         - asset: assets/fonts/Inter.ttf
           weight: 600
         - asset: assets/fonts/Inter.ttf
+          weight: 700
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay.ttf
+          weight: 400
+        - asset: assets/fonts/PlayfairDisplay.ttf
+          weight: 500
+        - asset: assets/fonts/PlayfairDisplay.ttf
+          weight: 600
+        - asset: assets/fonts/PlayfairDisplay.ttf
           weight: 700

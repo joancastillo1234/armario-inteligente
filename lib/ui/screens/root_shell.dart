@@ -99,7 +99,8 @@ class _RootShellState extends ConsumerState<RootShell> {
   @override
   Widget build(BuildContext context) {
     final ancho = MediaQuery.sizeOf(context).width;
-    final enPantallaAncha = ancho >= 900;
+    // Puntos de ruptura M3: compacto <600, medio 600-840, expandido >840.
+    final enPantallaAncha = ancho >= 600;
 
     if (enPantallaAncha) {
       return Scaffold(
@@ -108,7 +109,9 @@ class _RootShellState extends ConsumerState<RootShell> {
             NavigationRail(
               selectedIndex: _indice,
               onDestinationSelected: (i) => setState(() => _indice = i),
-              labelType: NavigationRailLabelType.all,
+              labelType: ancho >= 840
+                  ? NavigationRailLabelType.all
+                  : NavigationRailLabelType.selected,
               leading: const SizedBox(height: 8),
               destinations: _destinosRail,
             ),

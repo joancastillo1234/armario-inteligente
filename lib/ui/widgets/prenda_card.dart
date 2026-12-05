@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/models/enums.dart';
@@ -26,11 +27,13 @@ class PrendaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
     return Card(
       clipBehavior: Clip.antiAlias,
       elevation: 1,
       shadowColor: Colors.black.withValues(alpha: 0.25),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.radioTarjetaGrande)),
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
@@ -62,24 +65,39 @@ class PrendaCard extends StatelessWidget {
                 left: 8,
                 child: _pastilla(context),
               ),
-            // Punto del color principal.
+            // Punto del color principal y marcador de favorita.
             Positioned(
               top: 8,
               right: 8,
-              child: Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: colorDeHex(prenda.colorPrincipal),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      blurRadius: 3,
+              child: Row(
+                children: [
+                  if (prenda.favorita)
+                    Container(
+                      margin: const EdgeInsets.only(right: 4),
+                      padding: const EdgeInsets.all(3),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFB45309),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.favorite,
+                          size: 10, color: Colors.white),
                     ),
-                  ],
-                ),
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: colorDeHex(prenda.colorPrincipal),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.3),
+                          blurRadius: 3,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
             // Nombre y categoría sobre el degradado.

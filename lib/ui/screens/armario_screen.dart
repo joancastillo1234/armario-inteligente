@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -288,8 +289,10 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
       child: ChoiceChip(
         label: Text(c?.etiqueta ?? 'Todas'),
         selected: seleccionada,
-        onSelected: (_) =>
-            setState(() => _categoria = seleccionada ? null : c),
+        onSelected: (_) {
+          HapticFeedback.selectionClick();
+          setState(() => _categoria = seleccionada ? null : c);
+        },
       ),
     );
   }
@@ -301,8 +304,10 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
       child: ChoiceChip(
         label: Text(e.etiqueta),
         selected: seleccionada,
-        onSelected: (_) =>
-            setState(() => _estacion = seleccionada ? null : e),
+        onSelected: (_) {
+          HapticFeedback.selectionClick();
+          setState(() => _estacion = seleccionada ? null : e);
+        },
       ),
     );
   }
@@ -314,8 +319,10 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
       child: ChoiceChip(
         label: Text(e.etiqueta),
         selected: seleccionado,
-        onSelected: (_) =>
-            setState(() => _estilo = seleccionado ? null : e),
+        onSelected: (_) {
+          HapticFeedback.selectionClick();
+          setState(() => _estilo = seleccionado ? null : e);
+        },
       ),
     );
   }
@@ -327,8 +334,10 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
       child: ChoiceChip(
         label: Text(d.etiqueta),
         selected: seleccionada,
-        onSelected: (_) =>
-            setState(() => _disponibilidad = seleccionada ? null : d),
+        onSelected: (_) {
+          HapticFeedback.selectionClick();
+          setState(() => _disponibilidad = seleccionada ? null : d);
+        },
       ),
     );
   }

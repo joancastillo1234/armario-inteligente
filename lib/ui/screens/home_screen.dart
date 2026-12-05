@@ -55,10 +55,12 @@ class HomeScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           children: [
             Text(
               'Outfit de hoy',
-              style: Theme.of(context).textTheme.titleMedium,
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
             const Spacer(),
             TextButton.icon(
@@ -129,7 +131,7 @@ class HomeScreen extends ConsumerWidget {
 
   // ---------------------------- Inventario --------------------------------
 
-  /// Saludo según la hora y fecha de hoy, con la tipografía de identidad.
+  /// Saludo según la hora y fecha de hoy, con la voz editorial.
   Widget _cabecera(BuildContext context) {
     final ahora = DateTime.now();
     final saludo = ahora.hour < 7
@@ -145,18 +147,17 @@ class HomeScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '$saludo 👋',
-          style: Theme.of(context)
-              .textTheme
-              .headlineSmall
-              ?.copyWith(fontWeight: FontWeight.w800),
+          fecha[0].toUpperCase() + fecha.substring(1),
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+              ),
         ),
         const SizedBox(height: 2),
         Text(
-          fecha[0].toUpperCase() + fecha.substring(1),
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+          saludo,
+          style: Theme.of(context).textTheme.headlineMedium,
         ),
       ],
     );
