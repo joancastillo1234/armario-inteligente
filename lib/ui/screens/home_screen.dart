@@ -4,19 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
-import '../../domain/models/enums.dart';import '../../providers/app_providers.dart';
+import '../../domain/models/enums.dart';
+import '../../providers/app_providers.dart';
 import '../../providers/meteo_providers.dart';
 import '../../providers/outfit_diario_providers.dart';
+import '../widgets/seccion_outfit_diario.dart';
 import '../widgets/tarjeta_meteo.dart';
-import '../widgets/tarjeta_outfit.dart';
-import 'historial_screen.dart';
-import 'importar_screen.dart';
 import 'item_form_screen.dart';
-import 'maleta_screen.dart';
+import 'rotacion_screen.dart';
 
-/// Pantalla principal: meteorología del día y outfit recomendado.
+/// Pantalla principal: saludo personal, meteorología del día y outfit
+/// recomendado como pieza hero, con un resumen visual del armario.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, this.alCambiarPestana});
 
@@ -26,9 +27,13 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final prevision = ref.watch(previsionProvider);
-    final outfit = ref.watch(outfitDiarioProvider);
 
-    return ListView(
+    // En pantallas anchas el contenido se centra en una columna editorial
+    // en lugar de estirarse de lado a lado.
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: context.tokens.anchoContenido),
+        child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
         _cabecera(context),
@@ -53,40 +58,12 @@ class HomeScreen extends ConsumerWidget {
             );
           },
         ),
-        const SizedBox(height: 16),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              'Outfit de hoy',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const Spacer(),
-            TextButton.icon(
-              onPressed: () => _hojaMarcarPrenda(context, ref),
-              icon: const Icon(Icons.block_outlined, size: 18),
-              label: const Text('Prenda no disponible',
-                  style: TextStyle(fontSize: 12)),
-            ),
-          ],
-        ),
+        const SizedBox(height: 20),
+        _filaHero(context),
         const SizedBox(height: 8),
-        outfit.when(
-          loading: () => const Card(
-            child: Padding(
-              padding: EdgeInsets.all(28),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          ),
-          error: (e, _) => Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('No se pudo generar el outfit: $e'),
-            ),
-          ),
-          data: (estado) => _seccionOutfit(context, ref, estado),
-        ),
+        const SeccionOutfitDiario(compacta: true),
+        const SizedBox(height: 20),
+        _fichaEstadisticas(context, ref),
         const SizedBox(height: 16),
         Text(
           'Accesos rápidos',
@@ -95,43 +72,37 @@ class HomeScreen extends ConsumerWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            _acceso(context, Icons.checkroom, 'Armario',
-                () => alCambiarPestana?.call(1)),
-            const SizedBox(width: 8),
-            _acceso(context, Icons.add_a_photo, 'Añadir prenda',
+            _acceso(context, Icons.add_a_photo_outlined, 'Añadir prenda',
                 () => Navigator.of(context).push(
                       MaterialPageRoute(
                           builder: (_) => const ItemFormScreen()),
                     )),
             const SizedBox(width: 8),
-            _acceso(context, Icons.luggage_outlined, 'Maleta',
-                () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                          builder: (_) => const MaletaScreen()),
-                    )),
-            const SizedBox(width: 8),
-            _acceso(context, Icons.history, 'Historial',
-                () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                          builder: (_) => const HistorialScreen()),
-                    )),
+            _acceso(context, Icons.checkroom_outlined, 'Mis conjuntos',
+                () => alCambiarPestana?.call(2)),
             const SizedBox(width: 8),
             _acceso(context, Icons.calendar_month_outlined, 'Calendario',
                 () => alCambiarPestana?.call(3)),
+            const SizedBox(width: 8),
+            _acceso(context, Icons.donut_small_outlined, 'Estadísticas',
+                () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const RotacionScreen()),
+                    )),
           ],
         ),
-        const SizedBox(height: 20),
-        _resumenInventario(context, ref),
         const SizedBox(height: 20),
         _anadidasRecientemente(context, ref),
         const SizedBox(height: 24),
       ],
+        ),
+      ),
     );
   }
 
-  // ---------------------------- Inventario --------------------------------
+  // ------------------------------ Cabecera ---------------------------------
 
-  /// Saludo según la hora y fecha de hoy, con la voz editorial.
+  /// Marca, saludo según la hora y fecha de hoy.
   Widget _cabecera(BuildContext context) {
     final ahora = DateTime.now();
     final saludo = ahora.hour < 7
@@ -146,104 +117,134 @@ class HomeScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          children: [
+            Icon(Icons.checkroom,
+                size: 20, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(width: 8),
+            Text(
+              'TEVISTO',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontFamily: 'Outfit',
+                    letterSpacing: 3,
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
         Text(
-          fecha[0].toUpperCase() + fecha.substring(1),
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-              ),
+          '$saludo.',
+          style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: 2),
         Text(
-          saludo,
-          style: Theme.of(context).textTheme.headlineMedium,
+          fecha[0].toUpperCase() + fecha.substring(1),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
         ),
       ],
     );
   }
 
-  /// Resumen compacto y útil del armario: total, disponibles y reparto
-  /// por categorías principales.
-  Widget _resumenInventario(BuildContext context, WidgetRef ref) {
-    final esquema = Theme.of(context).colorScheme;
+  /// Fila del héroe: título de la recomendación y marcado rápido de
+  /// prendas no disponibles.
+  Widget _filaHero(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Text(
+            'Conjunto recomendado',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
+        TextButton.icon(
+          onPressed: () => _hojaMarcarPrenda(context),
+          icon: const Icon(Icons.block_outlined, size: 16),
+          label: const Text('No disponible', style: TextStyle(fontSize: 12)),
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------- Estadísticas --------------------------------
+
+  /// Resumen visual del armario: total, colores distintos y uso real.
+  Widget _fichaEstadisticas(BuildContext context, WidgetRef ref) {
     return Card(
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         onTap: () => alCambiarPestana?.call(1),
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.door_sliding,
-                      size: 19, color: esquema.primary),
-                  const SizedBox(width: 8),
-                  Text('Tu armario',
-                      style: Theme.of(context).textTheme.titleSmall),
-                  const Spacer(),
-                  const Icon(Icons.chevron_right, size: 20),
-                ],
-              ),
-              const SizedBox(height: 10),
-              ref.watch(resumenArmarioProvider).when(
-                    loading: () => const SizedBox(
-                        height: 40,
-                        child: Center(
-                            child: SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2)))),
-                    error: (_, _) => Text(
-                      'Abre el armario para ver el detalle.',
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          child: ref.watch(estadisticasInicioProvider).when(
+                loading: () => const SizedBox(
+                    height: 44,
+                    child: Center(
+                        child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2)))),
+                error: (_, _) => Text(
+                  'Abre el armario para ver el detalle.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                data: (e) {
+                  if (e.total == 0) {
+                    return Text(
+                      'Aún no tienes prendas: añade la primera con una foto.',
                       style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    data: (resumen) {
-                      final (total, disponibles) = resumen;
-                      if (total == 0) {
-                        return Text(
-                          'Aún no tienes prendas: añade la primera con una foto.',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        );
-                      }
-                      return Row(
-                        children: [
-                          _datoInventario(context, '$total', 'prendas'),
-                          const SizedBox(width: 16),
-                          _datoInventario(
-                              context, '$disponibles', 'disponibles'),
-                          const SizedBox(width: 16),
-                          _datoInventario(
-                              context, '${total - disponibles}', 'ocupadas'),
-                        ],
-                      );
-                    },
-                  ),
-            ],
-          ),
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(
+                          child: _dato(context, '${e.total}', 'Prendas')),
+                      Expanded(
+                          child: _dato(context, '${e.colores}', 'Colores')),
+                      Expanded(
+                          child: _dato(context,
+                              '${(e.porcentajeUso * 100).round()}%', 'Uso')),
+                    ],
+                  );
+                },
+              ),
         ),
       ),
     );
   }
 
-  Widget _datoInventario(BuildContext context, String cifra, String texto) {
+  Widget _dato(BuildContext context, String cifra, String texto) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(cifra,
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(cifra,
+                style: Theme.of(context)
+                    .textTheme
+                    .headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(width: 4),
+            if (texto == 'Prendas')
+              Icon(Icons.checkroom,
+                  size: 18, color: Theme.of(context).colorScheme.primary),
+            if (texto == 'Colores')
+              Icon(Icons.palette_outlined,
+                  size: 18, color: Theme.of(context).colorScheme.primary),
+            if (texto == 'Uso')
+              Icon(Icons.star,
+                  size: 18, color: Theme.of(context).colorScheme.primary),
+          ],
+        ),
+        const SizedBox(height: 2),
         Text(texto,
-            style: Theme.of(context)
-                .textTheme
-                .labelSmall
-                ?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ],
     );
   }
@@ -271,231 +272,76 @@ class HomeScreen extends ConsumerWidget {
               data: (todas) {
                 final recientes = todas.take(10).toList();
                 if (recientes.isEmpty) return const SizedBox.shrink();
-            return SizedBox(
-              height: 132,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: recientes.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
-                itemBuilder: (context, i) {
-                  final p = recientes[i];
-                  final ruta = p.thumbPath ?? p.fotoPath;
-                  return GestureDetector(
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                          builder: (_) => ItemFormScreen(prendaId: p.id)),
-                    ),
-                    child: Container(
-                      width: 104,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .outline
-                              .withValues(alpha: 0.35),
+                return SizedBox(
+                  height: 140,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: recientes.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 10),
+                    itemBuilder: (context, i) {
+                      final p = recientes[i];
+                      final ruta = p.thumbPath ?? p.fotoPath;
+                      return GestureDetector(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                              builder: (_) => ItemFormScreen(prendaId: p.id)),
                         ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(14)),
-                              child: ruta != null
-                                  ? Image.file(
-                                      File(ruta),
-                                      fit: BoxFit.cover,
-                                      cacheWidth: 260,
-                                      errorBuilder: (_, _, _) => Icon(
-                                          Icons.checkroom,
-                                          color: colorDeHex(
-                                              p.colorPrincipal)),
-                                    )
-                                  : Icon(Icons.checkroom,
-                                      color:
-                                          colorDeHex(p.colorPrincipal)),
+                        child: Container(
+                          width: 108,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerLow,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outline
+                                  .withValues(alpha: 0.25),
                             ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.all(6),
-                            child: Text(
-                              p.nombre,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style:
-                                  const TextStyle(fontSize: 11),
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(16)),
+                                  child: ruta != null
+                                      ? Image.file(
+                                          File(ruta),
+                                          fit: BoxFit.cover,
+                                          cacheWidth: 260,
+                                          errorBuilder: (_, _, _) => Icon(
+                                              Icons.checkroom,
+                                              color: colorDeHex(
+                                                  p.colorPrincipal)),
+                                        )
+                                      : Icon(Icons.checkroom,
+                                          color:
+                                              colorDeHex(p.colorPrincipal)),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.all(6),
+                                child: Text(
+                                  p.nombre,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  // ------------------------------- OUTFIT ---------------------------------
-
-  Widget _seccionOutfit(
-    BuildContext context,
-    WidgetRef ref,
-    EstadoOutfitDiario estado,
-  ) {
-    final notificador = ref.read(outfitDiarioProvider.notifier);
-
-    // Ya hay outfit registrado hoy.
-    if (estado.aceptadoHoy != null) {
-      final aceptado = estado.aceptadoHoy!;
-      final formato = DateFormat('EEEE d MMMM', 'es');
-      return Column(
-        children: [
-          Card(
-            color: Theme.of(context).colorScheme.primaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  Icon(Icons.check_circle,
-                      color: Theme.of(context).colorScheme.primary),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Outfit de hoy registrado · ${formato.format(aceptado.conjunto.fecha)}'
-                      '${aceptado.conjunto.tempReal != null ? ' · ${aceptado.conjunto.tempReal!.toStringAsFixed(0)}°C' : ''}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
+                        ),
+                      );
+                    },
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          TarjetaOutfit(
-            porRol: aceptado.porRol,
-            pie: aceptado.conjunto.condicion.isEmpty
-                ? null
-                : 'Tiempo: ${aceptado.conjunto.condicion}',
-          ),
-        ],
-      );
-    }
-
-    // No hay prendas suficientes.
-    if (estado.sugerido == null) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              const Icon(Icons.checkroom, size: 44),
-              const SizedBox(height: 12),
-              const Text(
-                'Necesitas al menos una prenda de la parte superior, una '
-                'inferior y calzado disponibles para crear outfits.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                      builder: (_) => const ImportarScreen()),
-                ),
-                icon: const Icon(Icons.photo_library_outlined),
-                label: const Text('Importar fotografías'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    // Outfit sugerido del día.
-    final sugerido = estado.sugerido!;
-    return Column(
-      children: [
-        SelectorOcasion(
-          actual: notificador.ocasion,
-          alElegir: (o) => notificador.cambiarOcasion(o),
-        ),
-        const SizedBox(height: 8),
-        TarjetaOutfit(
-          porRol: sugerido.porRol,
-          explicaciones: sugerido.explicaciones,
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () async {
-                  await notificador.aceptar();
-                },
-                icon: const Icon(Icons.check),
-                label: const Text('Me pongo esto'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => notificador.otraCombinacion(),
-                icon: const Icon(Icons.shuffle),
-                label: const Text('Otra combinación'),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        // Valoraciones: alimentan el aprendizaje local del motor.
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            TextButton.icon(
-              onPressed: () async {
-                await notificador.valorar(ValoracionOutfit.gusto);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text(
-                          'Guardado: recomendaré combinaciones parecidas.')));
-                }
+                );
               },
-              icon: const Icon(Icons.favorite_outline, size: 18),
-              label: const Text('Me gusta', style: TextStyle(fontSize: 12)),
             ),
-            TextButton.icon(
-              onPressed: () async {
-                await notificador.valorar(ValoracionOutfit.disgusto);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text(
-                          'Guardado: evitaré combinaciones parecidas.')));
-                }
-              },
-              icon: const Icon(Icons.thumb_down_outlined, size: 18),
-              label: const Text('No me gusta', style: TextStyle(fontSize: 12)),
-            ),
-            TextButton.icon(
-              onPressed: () async {
-                await notificador.valorar(ValoracionOutfit.cambiado);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text('Guardado: lo tendré en cuenta.')));
-                }
-              },
-              icon: const Icon(Icons.swap_horiz, size: 18),
-              label: const Text('Cambié algo', style: TextStyle(fontSize: 12)),
-            ),
-          ],
-        ),
       ],
     );
   }
@@ -537,8 +383,9 @@ class HomeScreen extends ConsumerWidget {
   // --------------------------- MARCAR PRENDA -------------------------------
 
   /// Hoja para marcar una prenda como en uso, lavándose o no disponible.
-  Future<void> _hojaMarcarPrenda(BuildContext context, WidgetRef ref) async {
-    final repo = ref.read(itemRepoProvider);
+  Future<void> _hojaMarcarPrenda(BuildContext context) async {
+    final container = ProviderScope.containerOf(context);
+    final repo = container.read(itemRepoProvider);
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -576,7 +423,7 @@ class HomeScreen extends ConsumerWidget {
                           if (nueva != null) {
                             await repo.cambiarDisponibilidad(p.id, nueva);
                             // Regenerar el outfit sin esa prenda si procede.
-                            ref.invalidate(outfitDiarioProvider);
+                            container.invalidate(outfitDiarioProvider);
                           }
                         },
                       ),
@@ -622,42 +469,22 @@ class HomeScreen extends ConsumerWidget {
       child: Card(
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.symmetric(vertical: 14),
             child: Column(
               children: [
-                Icon(icono, size: 28, color: esquema.primary),
+                Icon(icono, size: 26, color: esquema.primary),
                 const SizedBox(height: 6),
-                Text(texto, style: const TextStyle(fontSize: 13)),
+                Text(texto,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontSize: 12.5, fontWeight: FontWeight.w500)),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Selector de la ocasión del día (normal, formal, paseo, deporte).
-class SelectorOcasion extends StatelessWidget {
-  const SelectorOcasion({super.key, required this.actual, this.alElegir});
-
-  final Ocasion actual;
-  final ValueChanged<Ocasion>? alElegir;
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      children: [
-        for (final o in Ocasion.values)
-          ChoiceChip(
-            label: Text(o.etiqueta, style: const TextStyle(fontSize: 12)),
-            selected: actual == o,
-            onSelected: (_) => alElegir?.call(o),
-          ),
-      ],
     );
   }
 }

@@ -60,7 +60,11 @@ class TarjetaMeteo extends StatelessWidget {
                 Text(
                   '${resultado.actual.temperatura.toStringAsFixed(0)}°',
                   style: const TextStyle(
-                      fontSize: 52, fontWeight: FontWeight.w300, height: 1),
+                      fontFamily: 'Outfit',
+                      fontSize: 52,
+                      fontWeight: FontWeight.w400,
+                      letterSpacing: -1.5,
+                      height: 1),
                 ),
                 const SizedBox(width: 16),
                 Expanded(

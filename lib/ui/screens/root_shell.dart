@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,13 +8,17 @@ import '../../providers/app_providers.dart';
 import 'ajustes_screen.dart';
 import 'armario_screen.dart';
 import 'calendario_screen.dart';
+import 'conjuntos_screen.dart';
 import 'home_screen.dart';
-import 'rotacion_screen.dart';
 
 /// Contenedor principal de navegación.
 ///
 /// En pantallas estrechas (teléfono) usa una barra inferior; en pantallas
 /// anchas (Windows/tableta) usa un riel lateral de navegación.
+///
+/// Destinos: Inicio, Armario, Conjuntos (centro), Calendario y Perfil.
+/// Rotación, Historial y Maleta se abren desde Inicio (accesos rápidos)
+/// y desde Perfil.
 ///
 /// Al arrancar lanza la limpieza de fotografías huérfanas (archivos que
 /// quedaron sin referencia por una edición interrumpida).
@@ -55,17 +60,17 @@ class _RootShellState extends ConsumerState<RootShell> {
   List<Widget> get _pantallas => [
         HomeScreen(alCambiarPestana: (i) => setState(() => _indice = i)),
         const ArmarioScreen(),
-        const RotacionScreen(),
+        const ConjuntosScreen(),
         const CalendarioScreen(),
         const AjustesScreen(),
       ];
 
   static const List<String> _titulos = [
     'Inicio',
-    'Armario',
-    'Rotación del armario',
+    'Mi Armario',
+    'Conjuntos',
     'Calendario',
-    'Ajustes',
+    'Perfil',
   ];
 
   static const List<NavigationRailDestination> _destinosRail = [
@@ -80,9 +85,9 @@ class _RootShellState extends ConsumerState<RootShell> {
       label: Text('Armario'),
     ),
     NavigationRailDestination(
-      icon: Icon(Icons.donut_small_outlined),
-      selectedIcon: Icon(Icons.donut_small),
-      label: Text('Rotación'),
+      icon: Icon(Icons.dry_cleaning_outlined),
+      selectedIcon: Icon(Icons.dry_cleaning),
+      label: Text('Conjuntos'),
     ),
     NavigationRailDestination(
       icon: Icon(Icons.calendar_month_outlined),
@@ -90,9 +95,9 @@ class _RootShellState extends ConsumerState<RootShell> {
       label: Text('Calendario'),
     ),
     NavigationRailDestination(
-      icon: Icon(Icons.settings_outlined),
-      selectedIcon: Icon(Icons.settings),
-      label: Text('Ajustes'),
+      icon: Icon(Icons.person_outline),
+      selectedIcon: Icon(Icons.person),
+      label: Text('Perfil'),
     ),
   ];
 
@@ -108,7 +113,10 @@ class _RootShellState extends ConsumerState<RootShell> {
           children: [
             NavigationRail(
               selectedIndex: _indice,
-              onDestinationSelected: (i) => setState(() => _indice = i),
+              onDestinationSelected: (i) {
+                HapticFeedback.selectionClick();
+                setState(() => _indice = i);
+              },
               labelType: ancho >= 840
                   ? NavigationRailLabelType.all
                   : NavigationRailLabelType.selected,
@@ -129,7 +137,10 @@ class _RootShellState extends ConsumerState<RootShell> {
       body: _pantallas[_indice],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _indice,
-        onDestinationSelected: (i) => setState(() => _indice = i),
+        onDestinationSelected: (i) {
+          HapticFeedback.selectionClick();
+          setState(() => _indice = i);
+        },
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -142,9 +153,9 @@ class _RootShellState extends ConsumerState<RootShell> {
             label: 'Armario',
           ),
           NavigationDestination(
-            icon: Icon(Icons.donut_small_outlined),
-            selectedIcon: Icon(Icons.donut_small),
-            label: 'Rotación',
+            icon: Icon(Icons.dry_cleaning_outlined),
+            selectedIcon: Icon(Icons.dry_cleaning),
+            label: 'Conjuntos',
           ),
           NavigationDestination(
             icon: Icon(Icons.calendar_month_outlined),
@@ -152,9 +163,9 @@ class _RootShellState extends ConsumerState<RootShell> {
             label: 'Calendario',
           ),
           NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Ajustes',
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Perfil',
           ),
         ],
       ),

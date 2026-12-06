@@ -82,6 +82,39 @@ final resumenArmarioProvider = FutureProvider.autoDispose<(int, int)>((ref) asyn
 final prendasRecientesProvider = StreamProvider.autoDispose<List<Prenda>>(
     (ref) => ref.watch(itemRepoProvider).verPrendas());
 
+/// Estadísticas de cabecera para el inicio, derivadas del inventario real
+/// (sin estimaciones): total de prendas, colores distintos y porcentaje
+/// de prendas usadas al menos una vez.
+class EstadisticasInicio {
+  const EstadisticasInicio({
+    required this.total,
+    required this.colores,
+    required this.porcentajeUso,
+  });
+
+  final int total;
+  final int colores;
+  final double porcentajeUso;
+}
+
+final estadisticasInicioProvider =
+    StreamProvider.autoDispose<EstadisticasInicio>((ref) {
+  return ref.watch(itemRepoProvider).verPrendas().map((prendas) {
+    final total = prendas.length;
+    final colores = prendas
+        .map((p) => p.colorPrincipal.trim().toUpperCase())
+        .where((c) => c.isNotEmpty)
+        .toSet()
+        .length;
+    final usadas = prendas.where((p) => p.vecesUsado > 0).length;
+    return EstadisticasInicio(
+      total: total,
+      colores: colores,
+      porcentajeUso: total == 0 ? 0 : usadas / total,
+    );
+  });
+});
+
 final reconocimientoProvider =
     Provider<ReconocimientoIA>((ref) => ReconocimientoIA());
 

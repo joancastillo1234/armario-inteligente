@@ -76,11 +76,11 @@ class PrendaCard extends StatelessWidget {
                       margin: const EdgeInsets.only(right: 4),
                       padding: const EdgeInsets.all(3),
                       decoration: const BoxDecoration(
-                        color: Color(0xFFB45309),
+                        color: AppTheme.champagne,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(Icons.favorite,
-                          size: 10, color: Colors.white),
+                          size: 10, color: Color(0xFF2A1B08)),
                     ),
                   Container(
                     width: 14,

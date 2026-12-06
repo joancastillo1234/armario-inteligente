@@ -1,0 +1,204 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../domain/models/enums.dart';
+import '../../providers/outfit_diario_providers.dart';
+import 'tarjeta_outfit.dart';
+
+/// Sección del outfit recomendado para hoy, compartida por Inicio y
+/// Conjuntos: selector de ocasión, tarjeta del conjunto, acciones de
+/// aceptar/otra combinación y valoraciones que alimentan el motor.
+class SeccionOutfitDiario extends ConsumerWidget {
+  const SeccionOutfitDiario({super.key, this.compacta = false});
+
+  /// En modo compacto (Inicio) se omite el selector de ocasión, que ya
+  /// es accesible desde la pestaña de Conjuntos.
+  final bool compacta;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final outfit = ref.watch(outfitDiarioProvider);
+    return outfit.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(28),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (e, _) => Padding(
+        padding: const EdgeInsets.all(4),
+        child: Text('No se pudo generar el outfit: $e'),
+      ),
+      data: (estado) => _contenido(context, ref, estado),
+    );
+  }
+
+  Widget _contenido(
+    BuildContext context,
+    WidgetRef ref,
+    EstadoOutfitDiario estado,
+  ) {
+    final notificador = ref.read(outfitDiarioProvider.notifier);
+
+    // Ya hay outfit registrado hoy: confirmación verde + ficha.
+    if (estado.aceptadoHoy != null) {
+      final aceptado = estado.aceptadoHoy!;
+      final formato = DateFormat('EEEE d MMMM', 'es');
+      return Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppTheme.exito.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.check_circle, color: AppTheme.exito, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Outfit de hoy registrado · ${formato.format(aceptado.conjunto.fecha)}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          TarjetaOutfit(
+            porRol: aceptado.porRol,
+            pie: aceptado.conjunto.condicion.isEmpty
+                ? null
+                : 'Tiempo: ${aceptado.conjunto.condicion}',
+          ),
+        ],
+      );
+    }
+
+    // No hay prendas suficientes.
+    if (estado.sugerido == null) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const Icon(Icons.checkroom, size: 44),
+              const SizedBox(height: 12),
+              const Text(
+                'Necesitas al menos una prenda de la parte superior, una '
+                'inferior y calzado disponibles para crear outfits.',
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Outfit sugerido del día.
+    final sugerido = estado.sugerido!;
+    return Column(
+      children: [
+        if (!compacta) ...[
+          SelectorOcasion(
+            actual: notificador.ocasion,
+            alElegir: (o) => notificador.cambiarOcasion(o),
+          ),
+          const SizedBox(height: 8),
+        ],
+        TarjetaOutfit(
+          porRol: sugerido.porRol,
+          explicaciones: sugerido.explicaciones,
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () async {
+                  await notificador.aceptar();
+                },
+                icon: const Icon(Icons.check),
+                label: const Text('Me pongo esto'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => notificador.otraCombinacion(),
+                icon: const Icon(Icons.shuffle),
+                label: const Text('Otra combinación'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        // Valoraciones: alimentan el aprendizaje local del motor.
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            TextButton.icon(
+              onPressed: () async {
+                await notificador.valorar(ValoracionOutfit.gusto);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text(
+                          'Guardado: recomendaré combinaciones parecidas.')));
+                }
+              },
+              icon: const Icon(Icons.favorite_outline, size: 18),
+              label: const Text('Me gusta', style: TextStyle(fontSize: 12)),
+            ),
+            TextButton.icon(
+              onPressed: () async {
+                await notificador.valorar(ValoracionOutfit.disgusto);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text(
+                          'Guardado: evitaré combinaciones parecidas.')));
+                }
+              },
+              icon: const Icon(Icons.thumb_down_outlined, size: 18),
+              label: const Text('No me gusta', style: TextStyle(fontSize: 12)),
+            ),
+            TextButton.icon(
+              onPressed: () async {
+                await notificador.valorar(ValoracionOutfit.cambiado);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Guardado: lo tendré en cuenta.')));
+                }
+              },
+              icon: const Icon(Icons.swap_horiz, size: 18),
+              label: const Text('Cambié algo', style: TextStyle(fontSize: 12)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Selector de la ocasión del día (normal, formal, paseo, deporte).
+class SelectorOcasion extends StatelessWidget {
+  const SelectorOcasion({super.key, required this.actual, this.alElegir});
+
+  final Ocasion actual;
+  final ValueChanged<Ocasion>? alElegir;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      children: [
+        for (final o in Ocasion.values)
+          ChoiceChip(
+            label: Text(o.etiqueta, style: const TextStyle(fontSize: 12)),
+            selected: actual == o,
+            onSelected: (_) => alElegir?.call(o),
+          ),
+      ],
+    );
+  }
+}

@@ -10,9 +10,13 @@ import '../../providers/app_providers.dart';
 import '../../providers/meteo_providers.dart';
 import '../../providers/outfit_diario_providers.dart';
 import '../widgets/dialogo_paleta.dart';
+import 'historial_screen.dart';
+import 'maleta_screen.dart';
+import 'rotacion_screen.dart';
 
-/// Ajustes: ubicación meteorológica, IA, perfil de estilo, preferencias y
-/// privacidad.
+/// Perfil: cabecera personal con accesos a historial, maleta y
+/// estadísticas, y a continuación los ajustes (ubicación meteorológica,
+/// IA, perfil de estilo, preferencias y privacidad).
 class AjustesScreen extends ConsumerStatefulWidget {
   const AjustesScreen({super.key});
 
@@ -95,6 +99,10 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            _cabeceraPerfil(context, ref),
+            const SizedBox(height: 16),
+            _seccionAccesos(context),
+            const SizedBox(height: 16),
             _seccionUbicacion(ubicacion),
             const SizedBox(height: 16),
             _seccionPerfilEstilo(),
@@ -109,6 +117,73 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
             const SizedBox(height: 24),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Cabecera de perfil: monograma y tamaño real del armario.
+  Widget _cabeceraPerfil(BuildContext context, WidgetRef ref) {
+    final total = ref.watch(totalPrendasProvider).value ?? 0;
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 26,
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+          child: const Icon(Icons.checkroom, size: 26),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Mi armario',
+                  style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                total == 1 ? '1 prenda' : '$total prendas',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Accesos a pantallas fuera de la navegación principal.
+  Widget _seccionAccesos(BuildContext context) {
+    return Card(
+      child: Column(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.history),
+            title: const Text('Historial'),
+            subtitle: const Text('Qué te pusiste cada día'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const HistorialScreen()),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.luggage_outlined),
+            title: const Text('Maleta inteligente'),
+            subtitle: const Text('Planifica un viaje'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const MaletaScreen()),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.donut_small_outlined),
+            title: const Text('Estadísticas de rotación'),
+            subtitle: const Text('Uso, sin estrenar y duplicados'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const RotacionScreen()),
+            ),
+          ),
+        ],
       ),
     );
   }

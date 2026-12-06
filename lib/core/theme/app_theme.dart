@@ -2,61 +2,71 @@ import 'package:material_ui/material_ui.dart';
 
 /// Sistema de diseño de TEVISTO.
 ///
-/// Dirección artística: **editorial de moda** — minimalismo suizo con
-/// fotografía protagonista, rosa moda como color de marca y oro como
-/// único acento (favoritos e identificación IA).
+/// Dirección artística: **noir cálido** — negro casi puro con temperatura
+/// de moda, champagne como color de marca, fotografía protagonista y
+/// tipografía geométrica única (Outfit) con Inter para el cuerpo.
 ///
-/// Tipografía en tres voces:
-/// - **Playfair Display**: titulares y cifras hero (voz editorial).
-/// - **Outfit**: títulos de sección y etiquetas de interfaz.
+/// Voz tipográfica:
+/// - **Outfit**: titulares, cifras y etiquetas destacadas (marca).
 /// - **Inter**: cuerpo de texto y microinformación.
+///
+/// Verde de éxito reservado a confirmaciones (registro del día, datos
+/// verificados); champagne no se usa para errores ni avisos.
 abstract final class AppTheme {
-  /// Color de marca: rosa moda profundo.
-  static const Color semilla = Color(0xFFBE185D);
+  /// Color de marca: champagne cálido (versión clara del acento).
+  static const Color champagne = Color(0xFFE5BE93);
 
-  /// Acento oro: solo para favoritos e identificación IA.
-  static const Color oro = Color(0xFFB45309);
+  /// Champagne tostado: versión con contraste AA sobre fondos claros.
+  static const Color champagneOscuro = Color(0xFF96632F);
 
-  /// Tinte de fondo rosado muy suave (papel de la aplicación).
-  static const Color papel = Color(0xFFFCF7F9);
+  /// Confirmaciones y datos verificados.
+  static const Color exito = Color(0xFF4CAF7D);
 
   /// Tokens no color del sistema, disponibles vía ThemeExtension.
   static const AppTokens tokens = AppTokens();
 
   static ThemeData _base(Brightness brillo) {
+    final oscuro = brillo == Brightness.dark;
+
+    final semilla = oscuro ? champagne : champagneOscuro;
     final esquema = ColorScheme.fromSeed(
       seedColor: semilla,
       brightness: brillo,
     );
 
     final texto = ThemeData(brightness: brillo).textTheme;
-    final oscuro = brillo == Brightness.dark;
 
-    // Papel de fondo: en claro, un rosado casi blanco; en oscuro, un
-    // carbón cálido con la misma temperatura.
-    final fondo = oscuro ? const Color(0xFF171216) : papel;
-    final superficie = oscuro ? const Color(0xFF221A1F) : Colors.white;
+    // Noir cálido: negro con temperatura, sin azul.
+    final fondo = oscuro ? const Color(0xFF100E0C) : const Color(0xFFF8F4EF);
+    final superficie = oscuro ? const Color(0xFF1A1714) : Colors.white;
     final esquemaAjustado = esquema.copyWith(
+      primary: oscuro ? champagne : champagneOscuro,
+      onPrimary: oscuro ? const Color(0xFF2A1B08) : Colors.white,
+      primaryContainer:
+          oscuro ? const Color(0xFF4A3620) : const Color(0xFFF4E3CE),
+      onPrimaryContainer:
+          oscuro ? const Color(0xFFF6E4CD) : const Color(0xFF37270F),
+      secondary: esquema.secondary,
       surface: superficie,
       surfaceContainerLowest: superficie,
-      surfaceContainerLow: oscuro ? const Color(0xFF261E23) : Colors.white,
-      surfaceContainer: oscuro ? const Color(0xFF2A2126) : const Color(0xFFF9EEF3),
+      surfaceContainerLow: oscuro ? const Color(0xFF201C18) : Colors.white,
+      surfaceContainer:
+          oscuro ? const Color(0xFF262119) : const Color(0xFFF3EDE5),
+      surfaceContainerHigh:
+          oscuro ? const Color(0xFF2D2720) : const Color(0xFFEFE7DC),
+      onSurface: oscuro ? const Color(0xFFEFE8DF) : const Color(0xFF1D1A16),
+      onSurfaceVariant:
+          oscuro ? const Color(0xFFC9BFB2) : const Color(0xFF5C554B),
+      outline: oscuro ? const Color(0xFF8C8377) : const Color(0xFF837A6D),
     );
 
-    // Voz editorial para titulares.
-    TextStyle? editorial(TextStyle? estilo, {FontWeight? peso}) => estilo
+    // Voz de marca para titulares y cifras.
+    TextStyle? marca(TextStyle? estilo, {FontWeight? peso}) => estilo
         ?.copyWith(
-          fontFamily: 'PlayfairDisplay',
-          fontWeight: peso ?? FontWeight.w600,
-          letterSpacing: -0.2,
-          color: esquemaAjustado.onSurface,
-        );
-
-    // Voz de interfaz para títulos de sección y etiquetas destacadas.
-    TextStyle? interfaz(TextStyle? estilo) => estilo?.copyWith(
           fontFamily: 'Outfit',
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.1,
+          fontWeight: peso ?? FontWeight.w600,
+          letterSpacing: -0.3,
+          color: esquemaAjustado.onSurface,
         );
 
     return ThemeData(
@@ -66,23 +76,28 @@ abstract final class AppTheme {
       fontFamily: 'Inter',
       extensions: [tokens],
       textTheme: texto.copyWith(
-        displayLarge: editorial(texto.displayLarge, peso: FontWeight.w700),
-        displayMedium: editorial(texto.displayMedium, peso: FontWeight.w700),
-        displaySmall: editorial(texto.displaySmall, peso: FontWeight.w700),
-        headlineLarge: editorial(texto.headlineLarge, peso: FontWeight.w700),
-        headlineMedium: editorial(texto.headlineMedium, peso: FontWeight.w600),
-        headlineSmall: editorial(texto.headlineSmall, peso: FontWeight.w700),
-        titleLarge: interfaz(texto.titleLarge)?.copyWith(
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
-        ),
-        titleMedium: interfaz(texto.titleMedium),
-        titleSmall: interfaz(texto.titleSmall)
-            ?.copyWith(color: esquemaAjustado.onSurface),
+        displayLarge: marca(texto.displayLarge, peso: FontWeight.w700),
+        displayMedium: marca(texto.displayMedium, peso: FontWeight.w700),
+        displaySmall: marca(texto.displaySmall, peso: FontWeight.w700),
+        headlineLarge: marca(texto.headlineLarge, peso: FontWeight.w700),
+        headlineMedium: marca(texto.headlineMedium),
+        headlineSmall: marca(texto.headlineSmall, peso: FontWeight.w700),
+        titleLarge: marca(texto.titleLarge, peso: FontWeight.w700),
+        titleMedium: marca(texto.titleMedium),
+        titleSmall: marca(texto.titleSmall)
+            ?.copyWith(letterSpacing: 0, color: esquemaAjustado.onSurface),
         bodyLarge: texto.bodyLarge?.copyWith(height: 1.45),
         bodyMedium: texto.bodyMedium?.copyWith(height: 1.45),
         bodySmall: texto.bodySmall?.copyWith(height: 1.35),
-        labelLarge: texto.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+        labelLarge: texto.labelLarge?.copyWith(
+          fontFamily: 'Outfit',
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.2,
+        ),
+        labelMedium: texto.labelMedium?.copyWith(
+          fontFamily: 'Outfit',
+          fontWeight: FontWeight.w500,
+        ),
       ),
       appBarTheme: AppBarTheme(
         centerTitle: false,
@@ -93,7 +108,7 @@ abstract final class AppTheme {
         titleTextStyle: texto.titleLarge?.copyWith(
           fontFamily: 'Outfit',
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
+          letterSpacing: -0.3,
           color: esquemaAjustado.onSurface,
         ),
       ),
@@ -103,25 +118,26 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(tokens.radioTarjeta),
           side: BorderSide(
-            color: esquemaAjustado.outline.withValues(alpha: oscuro ? 0.4 : 0.22),
+            color: (oscuro ? Colors.white : Colors.black)
+                .withValues(alpha: oscuro ? 0.10 : 0.08),
           ),
         ),
         margin: EdgeInsets.zero,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: esquemaAjustado.primary,
+          foregroundColor: esquemaAjustado.onPrimary,
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(tokens.radioBoton)),
-          padding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(tokens.radioBoton)),
-          padding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           side: BorderSide(color: esquemaAjustado.outline.withValues(alpha: 0.5)),
         ),
       ),
@@ -131,23 +147,23 @@ abstract final class AppTheme {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(tokens.radioCampo),
           borderSide: BorderSide(
-              color: esquemaAjustado.outline.withValues(alpha: 0.4)),
+              color: esquemaAjustado.outline.withValues(alpha: 0.35)),
         ),
         filled: true,
         fillColor: oscuro
-            ? Colors.white.withValues(alpha: 0.04)
-            : Colors.black.withValues(alpha: 0.025),
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.black.withValues(alpha: 0.03),
       ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(tokens.radioChip)),
-        side: BorderSide(color: esquemaAjustado.outline.withValues(alpha: 0.45)),
+        side: BorderSide(color: esquemaAjustado.outline.withValues(alpha: 0.4)),
         labelStyle: const TextStyle(fontSize: 12.5),
       ),
       snackBarTheme: const SnackBarThemeData(
           behavior: SnackBarBehavior.floating),
       dividerTheme:
-          DividerThemeData(color: esquemaAjustado.outline.withValues(alpha: 0.3)),
+          DividerThemeData(color: esquemaAjustado.outline.withValues(alpha: 0.25)),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
@@ -211,12 +227,12 @@ abstract final class AppTheme {
 @immutable
 class AppTokens extends ThemeExtension<AppTokens> {
   const AppTokens({
-    this.radioTarjeta = 16,
-    this.radioTarjetaGrande = 22,
-    this.radioBoton = 12,
-    this.radioCampo = 12,
-    this.radioChip = 9,
-    this.radioDialogo = 20,
+    this.radioTarjeta = 18,
+    this.radioTarjetaGrande = 26,
+    this.radioBoton = 14,
+    this.radioCampo = 14,
+    this.radioChip = 10,
+    this.radioDialogo = 24,
     this.radioPildora = 20,
     this.espaciadoXs = 4,
     this.espaciadoSm = 8,
