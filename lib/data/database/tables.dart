@@ -98,6 +98,37 @@ class Valoraciones extends Table {
   IntColumn get valoracion => intEnum<ValoracionOutfit>()();
 }
 
+/// Avatar corporal del usuario (v4).
+///
+/// Guarda SOLO medidas numéricas orientativas (cm) y su consentimiento
+/// explícito. Las fotografías del escaneo NUNCA se guardan aquí ni viajan
+/// en las copias de seguridad ordinarias: tras calcular las medidas se
+/// eliminan los originales salvo que el usuario pida lo contrario.
+@DataClassName('Avatar')
+class Avatares extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Altura en cm (dato que el usuario conoce con precisión).
+  RealColumn get alturaCm => real()();
+
+  RealColumn get pechoCm => real().nullable()();
+  RealColumn get cinturaCm => real().nullable()();
+  RealColumn get caderaCm => real().nullable()();
+  RealColumn get hombrosCm => real().nullable()();
+  RealColumn get mangaCm => real().nullable()();
+  RealColumn get piernaCm => real().nullable()();
+
+  /// Orígenes por campo: CSV de pares campo:valorDeOrigenMedida
+  /// (0 usuario, 1 estimada, 2 inferida) para mostrar la confianza real.
+  TextColumn get origenes => text().withDefault(const Constant(''))();
+
+  /// Consentimiento explícito para tratar estos datos corporales.
+  BoolColumn get consentimiento => boolean().withDefault(const Constant(false))();
+
+  DateTimeColumn get creado => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get actualizado => dateTime().withDefault(currentDateAndTime)();
+}
+
 /// Un outfit: conjunto de prendas usado o planificado para una fecha.
 @DataClassName('Conjunto')
 class Outfits extends Table {

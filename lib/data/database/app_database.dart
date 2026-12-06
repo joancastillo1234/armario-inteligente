@@ -23,8 +23,18 @@ part 'app_database.g.dart';
 /// - v3: preferencias de usuario — columnas `favorita` y `en_descarte` en
 ///   `items` y tabla nueva `valoraciones` para el aprendizaje del motor.
 ///   Aditiva, sin tocar datos existentes.
-@DriftDatabase(
-    tables: [Items, Outfits, OutfitItems, Ajustes, MeteoCache, Valoraciones])
+/// - v4: tabla `avatares` con las medidas corporales del usuario y su
+///   consentimiento. Aditiva: no toca ninguna tabla existente. Las fotos
+///   del escaneo no se guardan en la base de datos ni en las copias.
+@DriftDatabase(tables: [
+  Items,
+  Outfits,
+  OutfitItems,
+  Ajustes,
+  MeteoCache,
+  Valoraciones,
+  Avatares,
+])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_abrir());
 
@@ -32,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.paraPruebas(super.ejecutor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +69,10 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(items, items.favorita);
             await m.addColumn(items, items.enDescarte);
             await m.createTable(valoraciones);
+          }
+          // v3 → v4: avatar corporal (tabla nueva, aditiva).
+          if (desde < 4) {
+            await m.createTable(avatares);
           }
         },
         beforeOpen: (detalles) async {

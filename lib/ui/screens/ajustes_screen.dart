@@ -10,6 +10,7 @@ import '../../providers/app_providers.dart';
 import '../../providers/meteo_providers.dart';
 import '../../providers/outfit_diario_providers.dart';
 import '../widgets/dialogo_paleta.dart';
+import 'avatar_screen.dart';
 import 'historial_screen.dart';
 import 'maleta_screen.dart';
 import 'rotacion_screen.dart';
@@ -156,6 +157,15 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
     return Card(
       child: Column(
         children: [
+          ListTile(
+            leading: const Icon(Icons.accessibility_new),
+            title: const Text('Mi avatar'),
+            subtitle: const Text('Medidas corporales y tallas'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AvatarScreen()),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.history),
             title: const Text('Historial'),

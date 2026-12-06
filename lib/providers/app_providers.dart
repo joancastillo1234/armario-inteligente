@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/utils/colores.dart';
 import '../data/database/app_database.dart';
 import '../data/repositories/ajustes_repository.dart';
+import '../data/repositories/avatar_repository.dart';
 import '../data/repositories/item_repository.dart';
 import '../data/repositories/outfit_repository.dart';
 import '../data/services/almacen_seguro.dart';
@@ -26,6 +27,15 @@ final outfitRepoProvider = Provider<OutfitRepository>(
 
 final ajustesRepoProvider = Provider<AjustesRepository>(
     (ref) => AjustesRepository(ref.watch(baseDatosProvider)));
+
+/// Repositorio del avatar corporal (medidas del usuario).
+final avatarRepoProvider = Provider<AvatarRepository>(
+    (ref) => AvatarRepository(ref.watch(baseDatosProvider)));
+
+/// Avatar actual del usuario (null si todavía no se ha creado).
+final avatarProvider =
+    FutureProvider.autoDispose<AvatarConConfianza?>(
+        (ref) => ref.watch(avatarRepoProvider).obtener());
 
 final imageServiceProvider = Provider<ImageService>((ref) => ImageService());
 

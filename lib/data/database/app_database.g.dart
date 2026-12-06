@@ -3464,6 +3464,715 @@ class ValoracionesCompanion extends UpdateCompanion<Valoracion> {
   }
 }
 
+class $AvataresTable extends Avatares with TableInfo<$AvataresTable, Avatar> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AvataresTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _alturaCmMeta = const VerificationMeta(
+    'alturaCm',
+  );
+  @override
+  late final GeneratedColumn<double> alturaCm = GeneratedColumn<double>(
+    'altura_cm',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pechoCmMeta = const VerificationMeta(
+    'pechoCm',
+  );
+  @override
+  late final GeneratedColumn<double> pechoCm = GeneratedColumn<double>(
+    'pecho_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cinturaCmMeta = const VerificationMeta(
+    'cinturaCm',
+  );
+  @override
+  late final GeneratedColumn<double> cinturaCm = GeneratedColumn<double>(
+    'cintura_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _caderaCmMeta = const VerificationMeta(
+    'caderaCm',
+  );
+  @override
+  late final GeneratedColumn<double> caderaCm = GeneratedColumn<double>(
+    'cadera_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hombrosCmMeta = const VerificationMeta(
+    'hombrosCm',
+  );
+  @override
+  late final GeneratedColumn<double> hombrosCm = GeneratedColumn<double>(
+    'hombros_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mangaCmMeta = const VerificationMeta(
+    'mangaCm',
+  );
+  @override
+  late final GeneratedColumn<double> mangaCm = GeneratedColumn<double>(
+    'manga_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _piernaCmMeta = const VerificationMeta(
+    'piernaCm',
+  );
+  @override
+  late final GeneratedColumn<double> piernaCm = GeneratedColumn<double>(
+    'pierna_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _origenesMeta = const VerificationMeta(
+    'origenes',
+  );
+  @override
+  late final GeneratedColumn<String> origenes = GeneratedColumn<String>(
+    'origenes',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _consentimientoMeta = const VerificationMeta(
+    'consentimiento',
+  );
+  @override
+  late final GeneratedColumn<bool> consentimiento = GeneratedColumn<bool>(
+    'consentimiento',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("consentimiento" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _creadoMeta = const VerificationMeta('creado');
+  @override
+  late final GeneratedColumn<DateTime> creado = GeneratedColumn<DateTime>(
+    'creado',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _actualizadoMeta = const VerificationMeta(
+    'actualizado',
+  );
+  @override
+  late final GeneratedColumn<DateTime> actualizado = GeneratedColumn<DateTime>(
+    'actualizado',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    alturaCm,
+    pechoCm,
+    cinturaCm,
+    caderaCm,
+    hombrosCm,
+    mangaCm,
+    piernaCm,
+    origenes,
+    consentimiento,
+    creado,
+    actualizado,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'avatares';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Avatar> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('altura_cm')) {
+      context.handle(
+        _alturaCmMeta,
+        alturaCm.isAcceptableOrUnknown(data['altura_cm']!, _alturaCmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_alturaCmMeta);
+    }
+    if (data.containsKey('pecho_cm')) {
+      context.handle(
+        _pechoCmMeta,
+        pechoCm.isAcceptableOrUnknown(data['pecho_cm']!, _pechoCmMeta),
+      );
+    }
+    if (data.containsKey('cintura_cm')) {
+      context.handle(
+        _cinturaCmMeta,
+        cinturaCm.isAcceptableOrUnknown(data['cintura_cm']!, _cinturaCmMeta),
+      );
+    }
+    if (data.containsKey('cadera_cm')) {
+      context.handle(
+        _caderaCmMeta,
+        caderaCm.isAcceptableOrUnknown(data['cadera_cm']!, _caderaCmMeta),
+      );
+    }
+    if (data.containsKey('hombros_cm')) {
+      context.handle(
+        _hombrosCmMeta,
+        hombrosCm.isAcceptableOrUnknown(data['hombros_cm']!, _hombrosCmMeta),
+      );
+    }
+    if (data.containsKey('manga_cm')) {
+      context.handle(
+        _mangaCmMeta,
+        mangaCm.isAcceptableOrUnknown(data['manga_cm']!, _mangaCmMeta),
+      );
+    }
+    if (data.containsKey('pierna_cm')) {
+      context.handle(
+        _piernaCmMeta,
+        piernaCm.isAcceptableOrUnknown(data['pierna_cm']!, _piernaCmMeta),
+      );
+    }
+    if (data.containsKey('origenes')) {
+      context.handle(
+        _origenesMeta,
+        origenes.isAcceptableOrUnknown(data['origenes']!, _origenesMeta),
+      );
+    }
+    if (data.containsKey('consentimiento')) {
+      context.handle(
+        _consentimientoMeta,
+        consentimiento.isAcceptableOrUnknown(
+          data['consentimiento']!,
+          _consentimientoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('creado')) {
+      context.handle(
+        _creadoMeta,
+        creado.isAcceptableOrUnknown(data['creado']!, _creadoMeta),
+      );
+    }
+    if (data.containsKey('actualizado')) {
+      context.handle(
+        _actualizadoMeta,
+        actualizado.isAcceptableOrUnknown(
+          data['actualizado']!,
+          _actualizadoMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Avatar map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Avatar(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      alturaCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}altura_cm'],
+      )!,
+      pechoCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}pecho_cm'],
+      ),
+      cinturaCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cintura_cm'],
+      ),
+      caderaCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cadera_cm'],
+      ),
+      hombrosCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}hombros_cm'],
+      ),
+      mangaCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}manga_cm'],
+      ),
+      piernaCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}pierna_cm'],
+      ),
+      origenes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origenes'],
+      )!,
+      consentimiento: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}consentimiento'],
+      )!,
+      creado: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado'],
+      )!,
+      actualizado: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}actualizado'],
+      )!,
+    );
+  }
+
+  @override
+  $AvataresTable createAlias(String alias) {
+    return $AvataresTable(attachedDatabase, alias);
+  }
+}
+
+class Avatar extends DataClass implements Insertable<Avatar> {
+  final int id;
+
+  /// Altura en cm (dato que el usuario conoce con precisión).
+  final double alturaCm;
+  final double? pechoCm;
+  final double? cinturaCm;
+  final double? caderaCm;
+  final double? hombrosCm;
+  final double? mangaCm;
+  final double? piernaCm;
+
+  /// Orígenes por campo: CSV de pares campo:valorDeOrigenMedida
+  /// (0 usuario, 1 estimada, 2 inferida) para mostrar la confianza real.
+  final String origenes;
+
+  /// Consentimiento explícito para tratar estos datos corporales.
+  final bool consentimiento;
+  final DateTime creado;
+  final DateTime actualizado;
+  const Avatar({
+    required this.id,
+    required this.alturaCm,
+    this.pechoCm,
+    this.cinturaCm,
+    this.caderaCm,
+    this.hombrosCm,
+    this.mangaCm,
+    this.piernaCm,
+    required this.origenes,
+    required this.consentimiento,
+    required this.creado,
+    required this.actualizado,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['altura_cm'] = Variable<double>(alturaCm);
+    if (!nullToAbsent || pechoCm != null) {
+      map['pecho_cm'] = Variable<double>(pechoCm);
+    }
+    if (!nullToAbsent || cinturaCm != null) {
+      map['cintura_cm'] = Variable<double>(cinturaCm);
+    }
+    if (!nullToAbsent || caderaCm != null) {
+      map['cadera_cm'] = Variable<double>(caderaCm);
+    }
+    if (!nullToAbsent || hombrosCm != null) {
+      map['hombros_cm'] = Variable<double>(hombrosCm);
+    }
+    if (!nullToAbsent || mangaCm != null) {
+      map['manga_cm'] = Variable<double>(mangaCm);
+    }
+    if (!nullToAbsent || piernaCm != null) {
+      map['pierna_cm'] = Variable<double>(piernaCm);
+    }
+    map['origenes'] = Variable<String>(origenes);
+    map['consentimiento'] = Variable<bool>(consentimiento);
+    map['creado'] = Variable<DateTime>(creado);
+    map['actualizado'] = Variable<DateTime>(actualizado);
+    return map;
+  }
+
+  AvataresCompanion toCompanion(bool nullToAbsent) {
+    return AvataresCompanion(
+      id: Value(id),
+      alturaCm: Value(alturaCm),
+      pechoCm: pechoCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pechoCm),
+      cinturaCm: cinturaCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cinturaCm),
+      caderaCm: caderaCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(caderaCm),
+      hombrosCm: hombrosCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hombrosCm),
+      mangaCm: mangaCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mangaCm),
+      piernaCm: piernaCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(piernaCm),
+      origenes: Value(origenes),
+      consentimiento: Value(consentimiento),
+      creado: Value(creado),
+      actualizado: Value(actualizado),
+    );
+  }
+
+  factory Avatar.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Avatar(
+      id: serializer.fromJson<int>(json['id']),
+      alturaCm: serializer.fromJson<double>(json['alturaCm']),
+      pechoCm: serializer.fromJson<double?>(json['pechoCm']),
+      cinturaCm: serializer.fromJson<double?>(json['cinturaCm']),
+      caderaCm: serializer.fromJson<double?>(json['caderaCm']),
+      hombrosCm: serializer.fromJson<double?>(json['hombrosCm']),
+      mangaCm: serializer.fromJson<double?>(json['mangaCm']),
+      piernaCm: serializer.fromJson<double?>(json['piernaCm']),
+      origenes: serializer.fromJson<String>(json['origenes']),
+      consentimiento: serializer.fromJson<bool>(json['consentimiento']),
+      creado: serializer.fromJson<DateTime>(json['creado']),
+      actualizado: serializer.fromJson<DateTime>(json['actualizado']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'alturaCm': serializer.toJson<double>(alturaCm),
+      'pechoCm': serializer.toJson<double?>(pechoCm),
+      'cinturaCm': serializer.toJson<double?>(cinturaCm),
+      'caderaCm': serializer.toJson<double?>(caderaCm),
+      'hombrosCm': serializer.toJson<double?>(hombrosCm),
+      'mangaCm': serializer.toJson<double?>(mangaCm),
+      'piernaCm': serializer.toJson<double?>(piernaCm),
+      'origenes': serializer.toJson<String>(origenes),
+      'consentimiento': serializer.toJson<bool>(consentimiento),
+      'creado': serializer.toJson<DateTime>(creado),
+      'actualizado': serializer.toJson<DateTime>(actualizado),
+    };
+  }
+
+  Avatar copyWith({
+    int? id,
+    double? alturaCm,
+    Value<double?> pechoCm = const Value.absent(),
+    Value<double?> cinturaCm = const Value.absent(),
+    Value<double?> caderaCm = const Value.absent(),
+    Value<double?> hombrosCm = const Value.absent(),
+    Value<double?> mangaCm = const Value.absent(),
+    Value<double?> piernaCm = const Value.absent(),
+    String? origenes,
+    bool? consentimiento,
+    DateTime? creado,
+    DateTime? actualizado,
+  }) => Avatar(
+    id: id ?? this.id,
+    alturaCm: alturaCm ?? this.alturaCm,
+    pechoCm: pechoCm.present ? pechoCm.value : this.pechoCm,
+    cinturaCm: cinturaCm.present ? cinturaCm.value : this.cinturaCm,
+    caderaCm: caderaCm.present ? caderaCm.value : this.caderaCm,
+    hombrosCm: hombrosCm.present ? hombrosCm.value : this.hombrosCm,
+    mangaCm: mangaCm.present ? mangaCm.value : this.mangaCm,
+    piernaCm: piernaCm.present ? piernaCm.value : this.piernaCm,
+    origenes: origenes ?? this.origenes,
+    consentimiento: consentimiento ?? this.consentimiento,
+    creado: creado ?? this.creado,
+    actualizado: actualizado ?? this.actualizado,
+  );
+  Avatar copyWithCompanion(AvataresCompanion data) {
+    return Avatar(
+      id: data.id.present ? data.id.value : this.id,
+      alturaCm: data.alturaCm.present ? data.alturaCm.value : this.alturaCm,
+      pechoCm: data.pechoCm.present ? data.pechoCm.value : this.pechoCm,
+      cinturaCm: data.cinturaCm.present ? data.cinturaCm.value : this.cinturaCm,
+      caderaCm: data.caderaCm.present ? data.caderaCm.value : this.caderaCm,
+      hombrosCm: data.hombrosCm.present ? data.hombrosCm.value : this.hombrosCm,
+      mangaCm: data.mangaCm.present ? data.mangaCm.value : this.mangaCm,
+      piernaCm: data.piernaCm.present ? data.piernaCm.value : this.piernaCm,
+      origenes: data.origenes.present ? data.origenes.value : this.origenes,
+      consentimiento: data.consentimiento.present
+          ? data.consentimiento.value
+          : this.consentimiento,
+      creado: data.creado.present ? data.creado.value : this.creado,
+      actualizado: data.actualizado.present
+          ? data.actualizado.value
+          : this.actualizado,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Avatar(')
+          ..write('id: $id, ')
+          ..write('alturaCm: $alturaCm, ')
+          ..write('pechoCm: $pechoCm, ')
+          ..write('cinturaCm: $cinturaCm, ')
+          ..write('caderaCm: $caderaCm, ')
+          ..write('hombrosCm: $hombrosCm, ')
+          ..write('mangaCm: $mangaCm, ')
+          ..write('piernaCm: $piernaCm, ')
+          ..write('origenes: $origenes, ')
+          ..write('consentimiento: $consentimiento, ')
+          ..write('creado: $creado, ')
+          ..write('actualizado: $actualizado')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    alturaCm,
+    pechoCm,
+    cinturaCm,
+    caderaCm,
+    hombrosCm,
+    mangaCm,
+    piernaCm,
+    origenes,
+    consentimiento,
+    creado,
+    actualizado,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Avatar &&
+          other.id == this.id &&
+          other.alturaCm == this.alturaCm &&
+          other.pechoCm == this.pechoCm &&
+          other.cinturaCm == this.cinturaCm &&
+          other.caderaCm == this.caderaCm &&
+          other.hombrosCm == this.hombrosCm &&
+          other.mangaCm == this.mangaCm &&
+          other.piernaCm == this.piernaCm &&
+          other.origenes == this.origenes &&
+          other.consentimiento == this.consentimiento &&
+          other.creado == this.creado &&
+          other.actualizado == this.actualizado);
+}
+
+class AvataresCompanion extends UpdateCompanion<Avatar> {
+  final Value<int> id;
+  final Value<double> alturaCm;
+  final Value<double?> pechoCm;
+  final Value<double?> cinturaCm;
+  final Value<double?> caderaCm;
+  final Value<double?> hombrosCm;
+  final Value<double?> mangaCm;
+  final Value<double?> piernaCm;
+  final Value<String> origenes;
+  final Value<bool> consentimiento;
+  final Value<DateTime> creado;
+  final Value<DateTime> actualizado;
+  const AvataresCompanion({
+    this.id = const Value.absent(),
+    this.alturaCm = const Value.absent(),
+    this.pechoCm = const Value.absent(),
+    this.cinturaCm = const Value.absent(),
+    this.caderaCm = const Value.absent(),
+    this.hombrosCm = const Value.absent(),
+    this.mangaCm = const Value.absent(),
+    this.piernaCm = const Value.absent(),
+    this.origenes = const Value.absent(),
+    this.consentimiento = const Value.absent(),
+    this.creado = const Value.absent(),
+    this.actualizado = const Value.absent(),
+  });
+  AvataresCompanion.insert({
+    this.id = const Value.absent(),
+    required double alturaCm,
+    this.pechoCm = const Value.absent(),
+    this.cinturaCm = const Value.absent(),
+    this.caderaCm = const Value.absent(),
+    this.hombrosCm = const Value.absent(),
+    this.mangaCm = const Value.absent(),
+    this.piernaCm = const Value.absent(),
+    this.origenes = const Value.absent(),
+    this.consentimiento = const Value.absent(),
+    this.creado = const Value.absent(),
+    this.actualizado = const Value.absent(),
+  }) : alturaCm = Value(alturaCm);
+  static Insertable<Avatar> custom({
+    Expression<int>? id,
+    Expression<double>? alturaCm,
+    Expression<double>? pechoCm,
+    Expression<double>? cinturaCm,
+    Expression<double>? caderaCm,
+    Expression<double>? hombrosCm,
+    Expression<double>? mangaCm,
+    Expression<double>? piernaCm,
+    Expression<String>? origenes,
+    Expression<bool>? consentimiento,
+    Expression<DateTime>? creado,
+    Expression<DateTime>? actualizado,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (alturaCm != null) 'altura_cm': alturaCm,
+      if (pechoCm != null) 'pecho_cm': pechoCm,
+      if (cinturaCm != null) 'cintura_cm': cinturaCm,
+      if (caderaCm != null) 'cadera_cm': caderaCm,
+      if (hombrosCm != null) 'hombros_cm': hombrosCm,
+      if (mangaCm != null) 'manga_cm': mangaCm,
+      if (piernaCm != null) 'pierna_cm': piernaCm,
+      if (origenes != null) 'origenes': origenes,
+      if (consentimiento != null) 'consentimiento': consentimiento,
+      if (creado != null) 'creado': creado,
+      if (actualizado != null) 'actualizado': actualizado,
+    });
+  }
+
+  AvataresCompanion copyWith({
+    Value<int>? id,
+    Value<double>? alturaCm,
+    Value<double?>? pechoCm,
+    Value<double?>? cinturaCm,
+    Value<double?>? caderaCm,
+    Value<double?>? hombrosCm,
+    Value<double?>? mangaCm,
+    Value<double?>? piernaCm,
+    Value<String>? origenes,
+    Value<bool>? consentimiento,
+    Value<DateTime>? creado,
+    Value<DateTime>? actualizado,
+  }) {
+    return AvataresCompanion(
+      id: id ?? this.id,
+      alturaCm: alturaCm ?? this.alturaCm,
+      pechoCm: pechoCm ?? this.pechoCm,
+      cinturaCm: cinturaCm ?? this.cinturaCm,
+      caderaCm: caderaCm ?? this.caderaCm,
+      hombrosCm: hombrosCm ?? this.hombrosCm,
+      mangaCm: mangaCm ?? this.mangaCm,
+      piernaCm: piernaCm ?? this.piernaCm,
+      origenes: origenes ?? this.origenes,
+      consentimiento: consentimiento ?? this.consentimiento,
+      creado: creado ?? this.creado,
+      actualizado: actualizado ?? this.actualizado,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (alturaCm.present) {
+      map['altura_cm'] = Variable<double>(alturaCm.value);
+    }
+    if (pechoCm.present) {
+      map['pecho_cm'] = Variable<double>(pechoCm.value);
+    }
+    if (cinturaCm.present) {
+      map['cintura_cm'] = Variable<double>(cinturaCm.value);
+    }
+    if (caderaCm.present) {
+      map['cadera_cm'] = Variable<double>(caderaCm.value);
+    }
+    if (hombrosCm.present) {
+      map['hombros_cm'] = Variable<double>(hombrosCm.value);
+    }
+    if (mangaCm.present) {
+      map['manga_cm'] = Variable<double>(mangaCm.value);
+    }
+    if (piernaCm.present) {
+      map['pierna_cm'] = Variable<double>(piernaCm.value);
+    }
+    if (origenes.present) {
+      map['origenes'] = Variable<String>(origenes.value);
+    }
+    if (consentimiento.present) {
+      map['consentimiento'] = Variable<bool>(consentimiento.value);
+    }
+    if (creado.present) {
+      map['creado'] = Variable<DateTime>(creado.value);
+    }
+    if (actualizado.present) {
+      map['actualizado'] = Variable<DateTime>(actualizado.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AvataresCompanion(')
+          ..write('id: $id, ')
+          ..write('alturaCm: $alturaCm, ')
+          ..write('pechoCm: $pechoCm, ')
+          ..write('cinturaCm: $cinturaCm, ')
+          ..write('caderaCm: $caderaCm, ')
+          ..write('hombrosCm: $hombrosCm, ')
+          ..write('mangaCm: $mangaCm, ')
+          ..write('piernaCm: $piernaCm, ')
+          ..write('origenes: $origenes, ')
+          ..write('consentimiento: $consentimiento, ')
+          ..write('creado: $creado, ')
+          ..write('actualizado: $actualizado')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3473,6 +4182,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AjustesTable ajustes = $AjustesTable(this);
   late final $MeteoCacheTable meteoCache = $MeteoCacheTable(this);
   late final $ValoracionesTable valoraciones = $ValoracionesTable(this);
+  late final $AvataresTable avatares = $AvataresTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3484,6 +4194,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ajustes,
     meteoCache,
     valoraciones,
+    avatares,
   ];
 }
 
@@ -5597,6 +6308,338 @@ typedef $$ValoracionesTableProcessedTableManager =
       Valoracion,
       PrefetchHooks Function()
     >;
+typedef $$AvataresTableCreateCompanionBuilder = AvataresCompanion Function({
+  Value<int> id,
+  required double alturaCm,
+  Value<double?> pechoCm,
+  Value<double?> cinturaCm,
+  Value<double?> caderaCm,
+  Value<double?> hombrosCm,
+  Value<double?> mangaCm,
+  Value<double?> piernaCm,
+  Value<String> origenes,
+  Value<bool> consentimiento,
+  Value<DateTime> creado,
+  Value<DateTime> actualizado,
+});
+typedef $$AvataresTableUpdateCompanionBuilder = AvataresCompanion Function({
+  Value<int> id,
+  Value<double> alturaCm,
+  Value<double?> pechoCm,
+  Value<double?> cinturaCm,
+  Value<double?> caderaCm,
+  Value<double?> hombrosCm,
+  Value<double?> mangaCm,
+  Value<double?> piernaCm,
+  Value<String> origenes,
+  Value<bool> consentimiento,
+  Value<DateTime> creado,
+  Value<DateTime> actualizado,
+});
+
+class $$AvataresTableFilterComposer
+    extends Composer<_$AppDatabase, $AvataresTable> {
+  $$AvataresTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get alturaCm => $composableBuilder(
+    column: $table.alturaCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get pechoCm => $composableBuilder(
+    column: $table.pechoCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cinturaCm => $composableBuilder(
+    column: $table.cinturaCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get caderaCm => $composableBuilder(
+    column: $table.caderaCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get hombrosCm => $composableBuilder(
+    column: $table.hombrosCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get mangaCm => $composableBuilder(
+    column: $table.mangaCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get piernaCm => $composableBuilder(
+    column: $table.piernaCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origenes => $composableBuilder(
+    column: $table.origenes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get consentimiento => $composableBuilder(
+    column: $table.consentimiento,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creado => $composableBuilder(
+    column: $table.creado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get actualizado => $composableBuilder(
+    column: $table.actualizado,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AvataresTableOrderingComposer
+    extends Composer<_$AppDatabase, $AvataresTable> {
+  $$AvataresTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get alturaCm => $composableBuilder(
+    column: $table.alturaCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get pechoCm => $composableBuilder(
+    column: $table.pechoCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cinturaCm => $composableBuilder(
+    column: $table.cinturaCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get caderaCm => $composableBuilder(
+    column: $table.caderaCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get hombrosCm => $composableBuilder(
+    column: $table.hombrosCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get mangaCm => $composableBuilder(
+    column: $table.mangaCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get piernaCm => $composableBuilder(
+    column: $table.piernaCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origenes => $composableBuilder(
+    column: $table.origenes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get consentimiento => $composableBuilder(
+    column: $table.consentimiento,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creado => $composableBuilder(
+    column: $table.creado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get actualizado => $composableBuilder(
+    column: $table.actualizado,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AvataresTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AvataresTable> {
+  $$AvataresTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<double> get alturaCm =>
+      $composableBuilder(column: $table.alturaCm, builder: (column) => column);
+
+  GeneratedColumn<double> get pechoCm =>
+      $composableBuilder(column: $table.pechoCm, builder: (column) => column);
+
+  GeneratedColumn<double> get cinturaCm =>
+      $composableBuilder(column: $table.cinturaCm, builder: (column) => column);
+
+  GeneratedColumn<double> get caderaCm =>
+      $composableBuilder(column: $table.caderaCm, builder: (column) => column);
+
+  GeneratedColumn<double> get hombrosCm =>
+      $composableBuilder(column: $table.hombrosCm, builder: (column) => column);
+
+  GeneratedColumn<double> get mangaCm =>
+      $composableBuilder(column: $table.mangaCm, builder: (column) => column);
+
+  GeneratedColumn<double> get piernaCm =>
+      $composableBuilder(column: $table.piernaCm, builder: (column) => column);
+
+  GeneratedColumn<String> get origenes =>
+      $composableBuilder(column: $table.origenes, builder: (column) => column);
+
+  GeneratedColumn<bool> get consentimiento => $composableBuilder(
+    column: $table.consentimiento,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creado =>
+      $composableBuilder(column: $table.creado, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get actualizado => $composableBuilder(
+    column: $table.actualizado,
+    builder: (column) => column,
+  );
+}
+
+class $$AvataresTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AvataresTable,
+          Avatar,
+          $$AvataresTableFilterComposer,
+          $$AvataresTableOrderingComposer,
+          $$AvataresTableAnnotationComposer,
+          $$AvataresTableCreateCompanionBuilder,
+          $$AvataresTableUpdateCompanionBuilder,
+          (Avatar, BaseReferences<_$AppDatabase, $AvataresTable, Avatar>),
+          Avatar,
+          PrefetchHooks Function()
+        > {
+  $$AvataresTableTableManager(_$AppDatabase db, $AvataresTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AvataresTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AvataresTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AvataresTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<double> alturaCm = const Value.absent(),
+                Value<double?> pechoCm = const Value.absent(),
+                Value<double?> cinturaCm = const Value.absent(),
+                Value<double?> caderaCm = const Value.absent(),
+                Value<double?> hombrosCm = const Value.absent(),
+                Value<double?> mangaCm = const Value.absent(),
+                Value<double?> piernaCm = const Value.absent(),
+                Value<String> origenes = const Value.absent(),
+                Value<bool> consentimiento = const Value.absent(),
+                Value<DateTime> creado = const Value.absent(),
+                Value<DateTime> actualizado = const Value.absent(),
+              }) => AvataresCompanion(
+                id: id,
+                alturaCm: alturaCm,
+                pechoCm: pechoCm,
+                cinturaCm: cinturaCm,
+                caderaCm: caderaCm,
+                hombrosCm: hombrosCm,
+                mangaCm: mangaCm,
+                piernaCm: piernaCm,
+                origenes: origenes,
+                consentimiento: consentimiento,
+                creado: creado,
+                actualizado: actualizado,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required double alturaCm,
+                Value<double?> pechoCm = const Value.absent(),
+                Value<double?> cinturaCm = const Value.absent(),
+                Value<double?> caderaCm = const Value.absent(),
+                Value<double?> hombrosCm = const Value.absent(),
+                Value<double?> mangaCm = const Value.absent(),
+                Value<double?> piernaCm = const Value.absent(),
+                Value<String> origenes = const Value.absent(),
+                Value<bool> consentimiento = const Value.absent(),
+                Value<DateTime> creado = const Value.absent(),
+                Value<DateTime> actualizado = const Value.absent(),
+              }) => AvataresCompanion.insert(
+                id: id,
+                alturaCm: alturaCm,
+                pechoCm: pechoCm,
+                cinturaCm: cinturaCm,
+                caderaCm: caderaCm,
+                hombrosCm: hombrosCm,
+                mangaCm: mangaCm,
+                piernaCm: piernaCm,
+                origenes: origenes,
+                consentimiento: consentimiento,
+                creado: creado,
+                actualizado: actualizado,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AvataresTable, Avatar>(table),
+                  BaseReferences<_$AppDatabase, $AvataresTable, Avatar>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AvataresTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AvataresTable,
+      Avatar,
+      $$AvataresTableFilterComposer,
+      $$AvataresTableOrderingComposer,
+      $$AvataresTableAnnotationComposer,
+      $$AvataresTableCreateCompanionBuilder,
+      $$AvataresTableUpdateCompanionBuilder,
+      (Avatar, BaseReferences<_$AppDatabase, $AvataresTable, Avatar>),
+      Avatar,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5613,4 +6656,6 @@ class $AppDatabaseManager {
       $$MeteoCacheTableTableManager(_db, _db.meteoCache);
   $$ValoracionesTableTableManager get valoraciones =>
       $$ValoracionesTableTableManager(_db, _db.valoraciones);
+  $$AvataresTableTableManager get avatares =>
+      $$AvataresTableTableManager(_db, _db.avatares);
 }
