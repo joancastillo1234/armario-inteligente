@@ -38,10 +38,10 @@ void main() {
 
     // Estado inicial: presentación con la explicación de privacidad.
     expect(find.text('Solo números'), findsOneWidget);
-    expect(find.text('Crear mi avatar'), findsOneWidget);
+    expect(find.text('Escanearme con una foto'), findsOneWidget);
 
-    // Abrir la hoja de edición.
-    await tester.tap(find.text('Crear mi avatar'));
+    // Abrir la hoja de edición manual.
+    await tester.tap(find.text('Prefiero poner mis medidas a mano'));
     await tester.pumpAndSettle();
 
     // El botón de guardar está DESHABILITADO sin consentimiento.

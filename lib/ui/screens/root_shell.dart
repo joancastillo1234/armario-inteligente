@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../providers/app_providers.dart';
 import 'ajustes_screen.dart';
 import 'armario_screen.dart';
@@ -73,33 +74,51 @@ class _RootShellState extends ConsumerState<RootShell> {
     'Perfil',
   ];
 
-  static const List<NavigationRailDestination> _destinosRail = [
-    NavigationRailDestination(
-      icon: Icon(Icons.home_outlined),
-      selectedIcon: Icon(Icons.home),
-      label: Text('Inicio'),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.checkroom_outlined),
-      selectedIcon: Icon(Icons.checkroom),
-      label: Text('Armario'),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.dry_cleaning_outlined),
-      selectedIcon: Icon(Icons.dry_cleaning),
-      label: Text('Conjuntos'),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.calendar_month_outlined),
-      selectedIcon: Icon(Icons.calendar_month),
-      label: Text('Calendario'),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.person_outline),
-      selectedIcon: Icon(Icons.person),
-      label: Text('Perfil'),
-    ),
-  ];
+  /// Icono central destacado: colgador en círculo champagne (como la
+  /// referencia premium).
+  static Widget _iconoConjuntos(bool seleccionado) => Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: seleccionado
+              ? AppTheme.champagne
+              : AppTheme.champagne.withValues(alpha: 0.16),
+        ),
+        child: Icon(
+          Icons.dry_cleaning,
+          size: 24,
+          color: seleccionado ? const Color(0xFF2A1B08) : AppTheme.champagne,
+        ),
+      );
+
+  static List<NavigationRailDestination> get _destinosRail => [
+        const NavigationRailDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home),
+          label: Text('Inicio'),
+        ),
+        const NavigationRailDestination(
+          icon: Icon(Icons.checkroom_outlined),
+          selectedIcon: Icon(Icons.checkroom),
+          label: Text('Armario'),
+        ),
+        NavigationRailDestination(
+          icon: _iconoConjuntos(false),
+          selectedIcon: _iconoConjuntos(true),
+          label: const Text('Conjuntos'),
+        ),
+        const NavigationRailDestination(
+          icon: Icon(Icons.calendar_month_outlined),
+          selectedIcon: Icon(Icons.calendar_month),
+          label: Text('Calendario'),
+        ),
+        const NavigationRailDestination(
+          icon: Icon(Icons.person_outline),
+          selectedIcon: Icon(Icons.person),
+          label: Text('Perfil'),
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -141,28 +160,28 @@ class _RootShellState extends ConsumerState<RootShell> {
           HapticFeedback.selectionClick();
           setState(() => _indice = i);
         },
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home),
             label: 'Inicio',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.checkroom_outlined),
             selectedIcon: Icon(Icons.checkroom),
             label: 'Armario',
           ),
           NavigationDestination(
-            icon: Icon(Icons.dry_cleaning_outlined),
-            selectedIcon: Icon(Icons.dry_cleaning),
+            icon: _iconoConjuntos(false),
+            selectedIcon: _iconoConjuntos(true),
             label: 'Conjuntos',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.calendar_month_outlined),
             selectedIcon: Icon(Icons.calendar_month),
             label: 'Calendario',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
             label: 'Perfil',

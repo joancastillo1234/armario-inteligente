@@ -8,27 +8,36 @@ import '../../data/database/app_database.dart';
 import '../../domain/models/enums.dart';
 import 'dialogo_paleta.dart';
 
-/// Tarjeta editorial de un outfit (sugerido o registrado).
-///
-/// Presentación de revista: fotografías grandes de las prendas
-/// principales con el nombre sobre el degradado, accesorios en lista y
-/// explicaciones del motor como pie editorial.
+/// Tarjeta de outfit al estilo de la referencia premium: banda con
+/// degradado cálido de champagne, fotografías grandes de las prendas
+/// protagonistas y detalles discretos debajo.
 class TarjetaOutfit extends StatelessWidget {
   const TarjetaOutfit({
     super.key,
     required this.porRol,
     this.explicaciones = const [],
     this.pie,
+    this.titulo,
+    this.subtitulo,
+    this.chip,
   });
 
   final Map<Rol, List<Prenda>> porRol;
   final List<String> explicaciones;
   final String? pie;
 
+  /// Título hero opcional (p. ej. «Perfecto para hoy») y subtítulo.
+  final String? titulo;
+  final String? subtitulo;
+
+  /// Chip a la derecha del título (p. ej. meteorología: «18° · Soleado»).
+  final String? chip;
+
   @override
   Widget build(BuildContext context) {
     final esquema = Theme.of(context).colorScheme;
     final tokens = context.tokens;
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
     final principales = [
       ...?porRol[Rol.parteSuperior],
       ...?porRol[Rol.parteInferior],
@@ -41,14 +50,90 @@ class TarjetaOutfit extends StatelessWidget {
       ...?porRol[Rol.complemento],
     ];
 
-    return Card(
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(tokens.radioTarjetaGrande),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: oscuro
+              ? const [Color(0xFF33271B), Color(0xFF241C13)]
+              : const [Color(0xFFF6E7D0), Color(0xFFEFD9BA)],
+        ),
+        border: Border.all(
+          color: (oscuro ? Colors.white : Colors.brown).withValues(alpha: 0.08),
+        ),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Fotografías editoriales de las prendas principales.
+            // Cabecera hero opcional.
+            if (titulo != null) ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          titulo!,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        if (subtitulo != null)
+                          Text(
+                            subtitulo!,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                    color: oscuro
+                                        ? const Color(0xFFC9B9A2)
+                                        : const Color(0xFF6B5A42)),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (chip != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: (oscuro
+                                ? Colors.black
+                                : Colors.white)
+                            .withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.wb_sunny,
+                              size: 14,
+                              color: Theme.of(context).colorScheme.primary),
+                          const SizedBox(width: 6),
+                          Text(
+                            chip!,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+            ],
+            // Fotografías protagonistas en fila.
             LayoutBuilder(
               builder: (context, constraints) {
                 final visibles = principales.take(4).toList();
@@ -61,8 +146,8 @@ class TarjetaOutfit extends StatelessWidget {
                         Expanded(
                           child: Padding(
                             padding: EdgeInsets.only(
-                                right: i < visibles.length - 1 ? 8 : 0),
-                            child: _fotoEditorial(visibles[i], tokens),
+                                right: i < visibles.length - 1 ? 10 : 0),
+                            child: _foto(visibles[i], tokens),
                           ),
                         ),
                     ],
@@ -70,37 +155,47 @@ class TarjetaOutfit extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: 12),
-            // Nombres con punto de color: la lista de lo que lleva puesto.
-            for (final prenda in principales)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  children: [
-                    CirculoColor(
-                        color: colorDeHex(prenda.colorPrincipal), tamano: 10),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        prenda.nombre,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(fontWeight: FontWeight.w600),
+            // Prendas con punto de color (discreto).
+            if (principales.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final prenda in principales)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: (oscuro ? Colors.white : Colors.brown)
+                            .withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CirculoColor(
+                              color: colorDeHex(prenda.colorPrincipal),
+                              tamano: 9),
+                          const SizedBox(width: 6),
+                          Text(
+                            prenda.nombre,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Text(
-                      _rolDe(prenda),
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: esquema.onSurfaceVariant),
-                    ),
-                  ],
-                ),
+                ],
               ),
+            ],
             if (accesorios.isNotEmpty) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
@@ -125,7 +220,8 @@ class TarjetaOutfit extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: esquema.surfaceContainerHighest.withValues(alpha: 0.4),
+                  color: (oscuro ? Colors.white : Colors.brown)
+                      .withValues(alpha: 0.07),
                   borderRadius: BorderRadius.circular(tokens.radioCampo),
                 ),
                 child: Column(
@@ -172,25 +268,12 @@ class TarjetaOutfit extends StatelessWidget {
     );
   }
 
-  String _rolDe(Prenda prenda) {
-    final rol = prenda.categoria.rol;
-    return switch (rol) {
-      Rol.parteSuperior => 'Superior',
-      Rol.parteInferior => 'Inferior',
-      Rol.calzado => 'Calzado',
-      Rol.abrigo => 'Abrigo',
-      Rol.reloj => 'Reloj',
-      Rol.cinturon => 'Cinturón',
-      Rol.complemento => 'Complemento',
-    };
-  }
-
-  /// Fotografía editorial: cubre el hueco y firma con el nombre en el
-  /// degradado inferior.
-  Widget _fotoEditorial(Prenda prenda, AppTokens tokens) {
+  /// Fotografía cubriendo su hueco con esquinas generosas.
+  Widget _foto(Prenda prenda, AppTokens tokens) {
     final ruta = prenda.thumbPath ?? prenda.fotoPath;
+    final color = colorDeHex(prenda.colorPrincipal);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(tokens.radioTarjeta),
+      borderRadius: BorderRadius.circular(20),
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -198,61 +281,23 @@ class TarjetaOutfit extends StatelessWidget {
               ? Image.file(
                   File(ruta),
                   fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => _marcador(prenda, tokens),
+                  errorBuilder: (_, _, _) => _marcador(color),
                 )
-              : _marcador(prenda, tokens),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0.62, 1.0],
-                  colors: [
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.45),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 8,
-            right: 8,
-            bottom: 7,
-            child: Text(
-              prenda.categoria.etiqueta,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.3,
-              ),
-            ),
-          ),
+              : _marcador(color),
         ],
       ),
     );
   }
 
-  Widget _marcador(Prenda prenda, AppTokens tokens) {
-    final color = colorDeHex(prenda.colorPrincipal);
+  Widget _marcador(Color color) {
     return Container(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
+      color: color.withValues(alpha: 0.18),
       alignment: Alignment.center,
       padding: const EdgeInsets.all(6),
-      child: Text(
-        prenda.nombre,
-        textAlign: TextAlign.center,
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-            fontSize: 11, color: color, fontWeight: FontWeight.w600),
+      child: Icon(
+        Icons.checkroom,
+        color: color,
+        size: 34,
       ),
     );
   }

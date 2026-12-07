@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/avatar_repository.dart';
+import '../../data/services/pose_service.dart';
 import '../../domain/avatar/medidas.dart';
+import '../../domain/avatar/medidas_desde_pose.dart';
 import '../../providers/app_providers.dart';
 
 /// Mi Avatar: medidas corporales orientativas del usuario, silueta de
@@ -29,27 +32,183 @@ class AvatarScreen extends ConsumerWidget {
             child: Text('No se pudo cargar tu avatar: $e'),
           ),
           data: (avatar) => avatar == null
-              ? _IntroduccionAvatar(alCrear: () async {
-                  await showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    showDragHandle: true,
-                    builder: (_) => const _HojaEditarAvatar(),
-                  );
-                })
+              ? _IntroduccionAvatar(
+                  alCrear: () async {
+                    await showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      showDragHandle: true,
+                      builder: (_) => const _HojaEditarAvatar(),
+                    );
+                  },
+                  alEstimar: () async {
+                    final altura = await _pedirAltura(context);
+                    if (altura != null && context.mounted) {
+                      await estimarDesdeFoto(context, ref, alturaActual: altura);
+                    }
+                  },
+                )
               : _AvatarExistente(avatar: avatar),
         ),
       ),
     );
   }
+
+  /// Pide la altura antes de escanear si todavía no hay avatar.
+  Future<double?> _pedirAltura(BuildContext context) async {
+    final controlador = TextEditingController();
+    final resultado = await showDialog<double>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tu altura'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+                'Necesito tu altura (cm) para convertir los píxeles de la '
+                'foto a centímetros reales.'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controlador,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(
+                  labelText: 'Altura (cm)', hintText: '178'),
+              autofocus: true,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final v =
+                  double.tryParse(controlador.text.trim().replaceAll(',', '.'));
+              if (v != null && v >= 100 && v <= 250) {
+                Navigator.of(context).pop(v);
+              }
+            },
+            child: const Text('Continuar'),
+          ),
+        ],
+      ),
+    );
+    return resultado;
+  }
 }
 
 // ------------------------------ Presentación --------------------------------
 
+/// Flujo de estimación: cámara (o galería en Windows) → pose local
+/// (RTMW, Apache-2.0, en el dispositivo) → medidas pre-rellenadas.
+///
+/// La FOTO NUNCA se guarda: se procesa en memoria y se descarta.
+Future<void> estimarDesdeFoto(
+  BuildContext context,
+  WidgetRef ref, {
+  required double? alturaActual,
+}) async {
+  final picker = ImagePicker();
+  final XFile? foto;
+  try {
+    foto = await picker.pickImage(
+      source: Theme.of(context).platform == TargetPlatform.windows
+          ? ImageSource.gallery
+          : ImageSource.camera,
+      maxWidth: 1600,
+      imageQuality: 85,
+    );
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('No se pudo abrir la cámara o la galería.')));
+    }
+    return;
+  }
+  if (foto == null || !context.mounted) return;
+
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const AlertDialog(
+      content: Row(children: [
+        CircularProgressIndicator(),
+        SizedBox(width: 16),
+        Expanded(child: Text('Analizando tu postura en el dispositivo…')),
+      ]),
+    ),
+  );
+
+  final servicio = await PoseService.cargar();
+  final bytes = await foto.readAsBytes();
+  if (servicio == null) {
+    if (context.mounted) Navigator.of(context).pop();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'El motor de pose no está disponible en este momento.')));
+    }
+    return;
+  }
+
+  final pose = servicio.analizar(bytes);
+  final altura = alturaActual;
+  if (altura == null || altura < 100 || altura > 250) {
+    if (context.mounted) Navigator.of(context).pop();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'Indica primero tu altura en cm para poder escalar la '
+              'estimación.')));
+    }
+    return;
+  }
+
+  final estimacion = pose == null ? null : MedidasDesdePose.calcular(pose, altura);
+  if (context.mounted) Navigator.of(context).pop();
+
+  if (!context.mounted) return;
+  if (estimacion == null) {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('No se pudo estimar'),
+        content: const Text(
+            'No detecté una persona de cuerpo entero de pie y de frente.\n\n'
+            'Consejos: colócate a 2-3 metros, cuerpo completo visible de '
+            'la cabeza a los pies, buena luz y brazos ligeramente '
+            'separados del torso.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+    return;
+  }
+
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _HojaEditarAvatar(
+      medidasIniciales: estimacion.medidas,
+      origenesIniciales: estimacion.origenes,
+      notas: estimacion.notas,
+    ),
+  );
+}
+
 class _IntroduccionAvatar extends StatelessWidget {
-  const _IntroduccionAvatar({required this.alCrear});
+  const _IntroduccionAvatar({required this.alCrear, required this.alEstimar});
 
   final VoidCallback alCrear;
+  final VoidCallback alEstimar;
 
   @override
   Widget build(BuildContext context) {
@@ -107,9 +266,23 @@ class _IntroduccionAvatar extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         FilledButton.icon(
+          onPressed: alEstimar,
+          icon: const Icon(Icons.photo_camera_outlined),
+          label: const Text('Escanearme con una foto'),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Tu foto se analiza en el dispositivo y NO se guarda: solo '
+          'quedan los números que confirmes.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
           onPressed: alCrear,
-          icon: const Icon(Icons.add),
-          label: const Text('Crear mi avatar'),
+          icon: const Icon(Icons.edit_outlined),
+          label: const Text('Prefiero poner mis medidas a mano'),
         ),
         const SizedBox(height: 24),
       ],
@@ -181,6 +354,14 @@ class _AvatarExistente extends ConsumerWidget {
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Escanearme de nuevo',
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      onPressed: () async {
+                        await estimarDesdeFoto(context, ref,
+                            alturaActual: medidas.altura);
+                      },
                     ),
                     IconButton(
                       tooltip: 'Editar medidas',
@@ -436,7 +617,16 @@ class _AvatarExistente extends ConsumerWidget {
 
 /// Hoja modal para crear o actualizar las medidas, con consentimiento.
 class _HojaEditarAvatar extends ConsumerStatefulWidget {
-  const _HojaEditarAvatar();
+  const _HojaEditarAvatar({
+    this.medidasIniciales,
+    this.origenesIniciales,
+    this.notas = const [],
+  });
+
+  /// Medidas pre-rellenas (p. ej. estimadas desde foto) y su origen.
+  final MedidasCorporales? medidasIniciales;
+  final Map<String, OrigenMedida>? origenesIniciales;
+  final List<String> notas;
 
   @override
   ConsumerState<_HojaEditarAvatar> createState() => _HojaEditarAvatarState();
@@ -445,6 +635,67 @@ class _HojaEditarAvatar extends ConsumerStatefulWidget {
 class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
   final _controladores = <String, TextEditingController>{};
   bool _consentimiento = false;
+  late Map<String, OrigenMedida> _origenes;
+
+  @override
+  void initState() {
+    super.initState();
+    _origenes = widget.origenesIniciales ??
+        {
+          'altura': OrigenMedida.usuario,
+          'pecho': OrigenMedida.usuario,
+          'cintura': OrigenMedida.usuario,
+          'cadera': OrigenMedida.usuario,
+          'hombros': OrigenMedida.usuario,
+          'manga': OrigenMedida.usuario,
+          'pierna': OrigenMedida.usuario,
+        };
+    final iniciales = widget.medidasIniciales;
+    if (iniciales != null) {
+      _controladores['altura'] =
+          TextEditingController(text: iniciales.altura.toStringAsFixed(0));
+      _controladores['pecho'] = TextEditingController(
+          text: iniciales.pecho?.toStringAsFixed(0) ?? '');
+      _controladores['cintura'] = TextEditingController(
+          text: iniciales.cintura?.toStringAsFixed(0) ?? '');
+      _controladores['cadera'] = TextEditingController(
+          text: iniciales.cadera?.toStringAsFixed(0) ?? '');
+      _controladores['hombros'] = TextEditingController(
+          text: iniciales.hombros?.toStringAsFixed(0) ?? '');
+      _controladores['manga'] = TextEditingController(
+          text: iniciales.manga?.toStringAsFixed(0) ?? '');
+      _controladores['pierna'] = TextEditingController(
+          text: iniciales.pierna?.toStringAsFixed(0) ?? '');
+      _consentimiento = true; // la estimación no se guarda sin revisión:
+      // el usuario ve los números antes de pulsar Guardar.
+    } else {
+      for (final (campo, _, _) in _campos) {
+        _controladores[campo] = TextEditingController();
+      }
+      _cargarDesdeBD();
+    }
+  }
+
+  Future<void> _cargarDesdeBD() async {
+    final repo = ref.read(avatarRepoProvider);
+    final avatar = await repo.obtener();
+    if (!mounted || avatar == null) return;
+    final m = repo.aMedidas(avatar.avatar);
+    setState(() {
+      _controladores['altura']?.text = m.altura.toStringAsFixed(0);
+      _controladores['pecho']?.text = m.pecho?.toStringAsFixed(0) ?? '';
+      _controladores['cintura']?.text = m.cintura?.toStringAsFixed(0) ?? '';
+      _controladores['cadera']?.text = m.cadera?.toStringAsFixed(0) ?? '';
+      _controladores['hombros']?.text = m.hombros?.toStringAsFixed(0) ?? '';
+      _controladores['manga']?.text = m.manga?.toStringAsFixed(0) ?? '';
+      _controladores['pierna']?.text = m.pierna?.toStringAsFixed(0) ?? '';
+      _consentimiento = avatar.avatar.consentimiento;
+      _origenes = avatar.origenes.isEmpty ? _origenes : {
+        for (final e in avatar.origenes.entries) e.key: e.value,
+        'altura': _origenes['altura'] ?? OrigenMedida.usuario,
+      };
+    });
+  }
 
   static const _campos = [
     ('altura', 'Altura (cm)', '178'),
@@ -455,29 +706,6 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
     ('manga', 'Manga (cm)', '63'),
     ('pierna', 'Pierna (cm)', '103'),
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    final existente = ref.read(avatarRepoProvider);
-    existente.obtener().then((avatar) {
-      if (!mounted || avatar == null) return;
-      final m = existente.aMedidas(avatar.avatar);
-      setState(() {
-        _controladores['altura']?.text = m.altura.toStringAsFixed(0);
-        _controladores['pecho']?.text = m.pecho?.toStringAsFixed(0) ?? '';
-        _controladores['cintura']?.text = m.cintura?.toStringAsFixed(0) ?? '';
-        _controladores['cadera']?.text = m.cadera?.toStringAsFixed(0) ?? '';
-        _controladores['hombros']?.text = m.hombros?.toStringAsFixed(0) ?? '';
-        _controladores['manga']?.text = m.manga?.toStringAsFixed(0) ?? '';
-        _controladores['pierna']?.text = m.pierna?.toStringAsFixed(0) ?? '';
-        _consentimiento = avatar.avatar.consentimiento;
-      });
-    });
-    for (final (campo, _, _) in _campos) {
-      _controladores[campo] = TextEditingController();
-    }
-  }
 
   @override
   void dispose() {
@@ -507,6 +735,30 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
+            if (widget.notas.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .surfaceContainerHigh
+                      .withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final n in widget.notas)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(n,
+                            style: Theme.of(context).textTheme.bodySmall),
+                      ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             for (final (campo, etiqueta, _) in _campos)
               Padding(
@@ -574,16 +826,11 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
       pierna: valorDe('pierna'),
     );
 
-    // Origen: todo lo que el usuario introduce aquí proviene de su
-    // declaración, con la confianza de «usuario».
+    // Origen: la altura siempre la declara el usuario; el resto conserva
+    // el origen con el que llegó a la hoja (usuario, estimada o inferida).
     final origenes = <String, OrigenMedida>{
+      ..._origenes,
       'altura': OrigenMedida.usuario,
-      'pecho': OrigenMedida.usuario,
-      'cintura': OrigenMedida.usuario,
-      'cadera': OrigenMedida.usuario,
-      'hombros': OrigenMedida.usuario,
-      'manga': OrigenMedida.usuario,
-      'pierna': OrigenMedida.usuario,
     };
 
     await ref.read(avatarRepoProvider).guardar(medidas, origenes);

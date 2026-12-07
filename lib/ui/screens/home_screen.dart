@@ -12,7 +12,6 @@ import '../../providers/app_providers.dart';
 import '../../providers/meteo_providers.dart';
 import '../../providers/outfit_diario_providers.dart';
 import '../widgets/seccion_outfit_diario.dart';
-import '../widgets/tarjeta_meteo.dart';
 import 'item_form_screen.dart';
 import 'rotacion_screen.dart';
 
@@ -38,27 +37,17 @@ class HomeScreen extends ConsumerWidget {
       children: [
         _cabecera(context),
         const SizedBox(height: 14),
-        prevision.when(
-          loading: () => const Card(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator()),
-            ),
+        // Sin conexión o sin ubicación: aviso compacto; si hay datos, la
+        // meteorología vive integrada en el chip del hero del outfit.
+        if (prevision.hasError ||
+            (prevision.hasValue && prevision.value?.datos == null))
+          _tarjetaErrorMeteo(
+            ref,
+            mensaje: prevision.hasError
+                ? null
+                : prevision.value?.error,
           ),
-          error: (_, _) => _tarjetaErrorMeteo(ref),
-          data: (estado) {
-            if (estado.datos == null) {
-              return _tarjetaErrorMeteo(ref, mensaje: estado.error);
-            }
-            return TarjetaMeteo(
-              resultado: estado.datos!,
-              obsoleta: estado.obsoleta,
-              onActualizar: () =>
-                  ref.read(previsionProvider.notifier).refrescar(),
-            );
-          },
-        ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         _filaHero(context),
         const SizedBox(height: 8),
         const SeccionOutfitDiario(compacta: true),
@@ -172,80 +161,84 @@ class HomeScreen extends ConsumerWidget {
 
   // ---------------------------- Estadísticas --------------------------------
 
-  /// Resumen visual del armario: total, colores distintos y uso real.
+  /// Resumen visual del armario: tres fichas separadas como en la
+  /// referencia (prendas, colores distintos y uso real).
   Widget _fichaEstadisticas(BuildContext context, WidgetRef ref) {
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => alCambiarPestana?.call(1),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-          child: ref.watch(estadisticasInicioProvider).when(
-                loading: () => const SizedBox(
-                    height: 44,
-                    child: Center(
-                        child: SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2)))),
-                error: (_, _) => Text(
-                  'Abre el armario para ver el detalle.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                data: (e) {
-                  if (e.total == 0) {
-                    return Text(
-                      'Aún no tienes prendas: añade la primera con una foto.',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    );
-                  }
-                  return Row(
-                    children: [
-                      Expanded(
-                          child: _dato(context, '${e.total}', 'Prendas')),
-                      Expanded(
-                          child: _dato(context, '${e.colores}', 'Colores')),
-                      Expanded(
-                          child: _dato(context,
-                              '${(e.porcentajeUso * 100).round()}%', 'Uso')),
-                    ],
-                  );
-                },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Resumen de tu armario',
+            style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        ref.watch(estadisticasInicioProvider).when(
+              loading: () => const SizedBox(
+                  height: 90,
+                  child: Center(
+                      child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2)))),
+              error: (_, _) => Text(
+                'Abre el armario para ver el detalle.',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
-        ),
-      ),
+              data: (e) {
+                if (e.total == 0) {
+                  return Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Text(
+                        'Aún no tienes prendas: añade la primera con una foto.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  );
+                }
+                return Row(
+                  children: [
+                    _ficha(context, '${e.total}', 'Prendas',
+                        Icons.checkroom),
+                    const SizedBox(width: 10),
+                    _ficha(context, '${e.colores}', 'Colores',
+                        Icons.palette_outlined),
+                    const SizedBox(width: 10),
+                    _ficha(context, '${(e.porcentajeUso * 100).round()}%',
+                        'Uso', Icons.star),
+                  ],
+                );
+              },
+            ),
+      ],
     );
   }
 
-  Widget _dato(BuildContext context, String cifra, String texto) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(cifra,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(width: 4),
-            if (texto == 'Prendas')
-              Icon(Icons.checkroom,
-                  size: 18, color: Theme.of(context).colorScheme.primary),
-            if (texto == 'Colores')
-              Icon(Icons.palette_outlined,
-                  size: 18, color: Theme.of(context).colorScheme.primary),
-            if (texto == 'Uso')
-              Icon(Icons.star,
-                  size: 18, color: Theme.of(context).colorScheme.primary),
-          ],
+  Widget _ficha(
+      BuildContext context, String cifra, String texto, IconData icono) {
+    final esquema = Theme.of(context).colorScheme;
+    return Expanded(
+      child: Card(
+        child: InkWell(
+          onTap: () => alCambiarPestana?.call(1),
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Column(
+              children: [
+                Icon(icono, size: 24, color: esquema.primary),
+                const SizedBox(height: 8),
+                Text(cifra,
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w800)),
+                Text(texto,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: esquema.onSurfaceVariant)),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 2),
-        Text(texto,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant)),
-      ],
+      ),
     );
   }
 

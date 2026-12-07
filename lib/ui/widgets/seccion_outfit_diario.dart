@@ -3,8 +3,10 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../data/services/meteo_service.dart';
 import '../../domain/models/enums.dart';
 import '../../providers/outfit_diario_providers.dart';
+import '../../providers/meteo_providers.dart';
 import 'tarjeta_outfit.dart';
 
 /// Sección del outfit recomendado para hoy, compartida por Inicio y
@@ -68,6 +70,7 @@ class SeccionOutfitDiario extends ConsumerWidget {
           const SizedBox(height: 8),
           TarjetaOutfit(
             porRol: aceptado.porRol,
+            titulo: 'Tu outfit de hoy',
             pie: aceptado.conjunto.condicion.isEmpty
                 ? null
                 : 'Tiempo: ${aceptado.conjunto.condicion}',
@@ -96,8 +99,13 @@ class SeccionOutfitDiario extends ConsumerWidget {
       );
     }
 
-    // Outfit sugerido del día.
+    // Outfit sugerido del día, con el hero de la referencia.
     final sugerido = estado.sugerido!;
+    final prevision = ref.watch(previsionProvider).value?.datos;
+    final chipMeteo = prevision == null
+        ? null
+        : '${prevision.actual.temperatura.toStringAsFixed(0)}° '
+            '${MeteoService.descripcionCodigo(prevision.actual.codigo)}';
     return Column(
       children: [
         if (!compacta) ...[
@@ -110,6 +118,11 @@ class SeccionOutfitDiario extends ConsumerWidget {
         TarjetaOutfit(
           porRol: sugerido.porRol,
           explicaciones: sugerido.explicaciones,
+          titulo: 'Perfecto para hoy',
+          subtitulo: sugerido.explicaciones.isEmpty
+              ? 'Elegido según el tiempo y tu rotación'
+              : null,
+          chip: chipMeteo,
         ),
         const SizedBox(height: 12),
         Row(

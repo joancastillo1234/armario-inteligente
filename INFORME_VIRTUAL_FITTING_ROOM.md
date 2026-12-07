@@ -74,7 +74,7 @@ Arquitectura resultante:
 No se instaló ninguna skill nueva: ninguna aportaba conocimiento del dominio
 (reconstrucción 3D/VTON) que la investigación directa no cubriera mejor.
 
-## 5. Implementado (Fase A)
+## 5. Implementado (Fase A + A2)
 
 - `lib/domain/avatar/medidas.dart` — modelo de medidas con orígenes y
   confianza por medida + `MotorTallas` determinista y explicable (superiores
@@ -89,8 +89,19 @@ No se instaló ninguna skill nueva: ninguna aportaba conocimiento del dominio
   privacidad explícita, hoja de medidas con **consentimiento obligatorio**
   (el botón está deshabilitado sin él), silueta paramétrica dibujada con las
   medidas reales (etiquetada «estimada»), ficha de medidas con confianza,
-  recomendaciones de talla con barra de confianza y explicaciones, y borrado
+  recomendaciones de tallas con barra de confianza y explicaciones, y borrado
   total con confirmación.
+- **A2 — Escaneo con foto (implementado)**: `pose_service.dart` integra
+  **RTMW-m 256×192 ONNX (62,4 MB, Apache-2.0, OpenMMLab)** vía el ONNX
+  Runtime ya presente en la app. Estrategia de dos pasadas sin detector de
+  personas (coarse en la foto completa → bbox de keypoints → recorte 1,25×
+  a 3:4 → pasada fina). `medidas_desde_pose.dart` convierte keypoints en
+  medidas: escala fijada con hombros→tobillos (77,9 % de la estatura),
+  anchos directos (hombros, cadera articular, pierna, manga) y perímetros
+  inferidos con razones antropométricas (marcados como «inferida»).
+  El flujo «Escanearme con una foto» analiza EN EL DISPOSITIVO, pide la
+  altura, pre-rellena la ficha con la confianza por medida y la foto se
+  descarta sin guardarse jamás.
 - Entrada «Mi avatar» en Perfil.
 - Copias de seguridad: la tabla `avatares` queda **excluida** del ZIP
   ordinario (dato corporal sensible); restaurar una copia no toca el avatar.
@@ -105,9 +116,9 @@ No se instaló ninguna skill nueva: ninguna aportaba conocimiento del dominio
 | Silueta de proporciones (previsualización etiquetada) | IMPLEMENTADA Y VERIFICADA (widget test) |
 | Migración v4 aditiva sin pérdida de datos | IMPLEMENTADA Y VERIFICADA (tests de migración) |
 | Exclusión del avatar de copias ordinarias | IMPLEMENTADA (por diseño del export selectivo) |
-| Escaneo guiado 360° con vídeo | PENDIENTE (requiere módulo de pose en vivo; el flujo de fotos guiadas es el siguiente paso) |
-| Pose automática local (RTMW ONNX, Apache-2.0) | PENDIENTE (requiere alojar modelo ~66 MB en el APK y decisiones de tamaño; diseño ya validado) |
-| Medidas automáticas desde 4 fotos | PENDIENTE (depende de la pose; método documentado) |
+| **Pose automática local (RTMW-m ONNX, Apache-2.0)** | **IMPLEMENTADA Y VERIFICADA** (E2E con foto real: detecta persona, escala y calcula; rechaza fotos sin cuerpo entero) |
+| **Escaneo con una foto guiada** | **IMPLEMENTADO, NO VERIFICADO EN DISPOSITIVO MÓVIL** (cámara vía image_picker en Android; en Windows se elige de galería) |
+| Escaneo guiado 360° con vídeo | PENDIENTE (la foto frontal es suficiente para medidas; el 360° aporta reconstrucción 3D futura) |
 | VTON fotorrealista integrado sin API del usuario | PENDIENTE (requiere proxy del proyecto con GPU; FASHN v1.5 es el candidato libre con licencia comercial) |
 | Avatar 3D riggable con vista 360° | PENDIENTE (three_js viable en Android+Windows; sin modelo paramétrico con licencia comercial libre) |
 | Probar ropa de tiendas por URL | DESCARTADO en esta fase (scraping de tiendas no autorizado; alternativa: foto del producto + tabla de tallas del fabricante cuando exista) |
