@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
+import '../../data/services/atributos_locales.dart';
 import '../../data/services/clasificador_local.dart';
 import '../../data/services/reconocimiento_service.dart';
 import '../../domain/models/enums.dart';
@@ -1039,6 +1040,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         _tempMin.text = _categoria.tempMinDefecto.toStringAsFixed(0);
         _tempMax.text = _categoria.tempMaxDefecto.toStringAsFixed(0);
       }
+      _aplicarAtributosLocales();
     });
   }
 
@@ -1061,6 +1063,54 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     if (!_tempsEditadas) {
       _tempMin.text = _categoria.tempMinDefecto.toStringAsFixed(0);
       _tempMax.text = _categoria.tempMaxDefecto.toStringAsFixed(0);
+    }
+
+    _aplicarAtributosLocales();
+  }
+
+  /// Motor local de atributos: completa los campos que quedan vacíos con
+  /// el valor típico de esa prenda (material, cuello, corte, cierre,
+  /// textura, estampado, estilo, formalidad y ocasiones). Todo queda
+  /// marcado como sugerencia y editable; nunca sobrescribe lo escrito.
+  void _aplicarAtributosLocales() {
+    final atributos = AtributosLocales.estimar(
+      categoria: _categoria,
+      subcategoria: _subcategoria.text.trim().toLowerCase(),
+      tieneColoresSecundarios: _secundarios.isNotEmpty,
+    );
+    for (final entrada in atributos.entries) {
+      switch (entrada.key) {
+        case 'estilo':
+          if (_camposIA.contains('estilo') || _estilo == Estilo.casual) {
+            _estilo = entrada.value as Estilo;
+            _camposIA.add('estilo');
+          }
+        case 'formalidad':
+          if (!_camposIA.contains('formalidad')) {
+            _formalidad = (entrada.value as int).toDouble();
+            _camposIA.add('formalidad');
+          }
+        case 'usos':
+          if (_usos.isEmpty) {
+            _usos.addAll(entrada.value as List<String>);
+            _camposIA.add('usos');
+          }
+        default:
+          final campo = {
+            'material': _material,
+            'cuello': _cuello,
+            'corte': _corte,
+            'ajuste': _ajuste,
+            'longitud': _longitud,
+            'cierre': _cierre,
+            'estampado': _estampado,
+            'textura': _textura,
+          }[entrada.key];
+          if (campo != null && campo.text.trim().isEmpty) {
+            campo.text = entrada.value as String;
+            _camposIA.add(entrada.key);
+          }
+      }
     }
   }
 
