@@ -89,7 +89,13 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   bool _iaCargando = false;
   String? _errorIA;
   SugerenciaReconocimiento? _sugerencia;
+  /// Campos rellenados por modelos de visión (clasificador local ONNX o
+  /// proveedor externo de IA). Se distinguen de los rellenados por reglas
+  /// locales deterministas (_camposReglaLocal) y del usuario.
   final Set<String> _camposIA = {};
+  /// Campos rellenados por reglas locales deterministas (atributos_locales.dart).
+  /// Se muestran al usuario como "estimado por reglas", no como detección IA.
+  final Set<String> _camposReglaLocal = {};
 
   Prenda? _existente;
 
@@ -1042,14 +1048,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         _sugerencia = sugerencia;
         // Nombre compuesto: tipo + color detectado, solo si el usuario no
         // escribió uno y el nombre de la sugerencia parece legible (no un
-        // nombre de archivo tipo hash).
+        // nombre de archivo tipo hash, UUID o identificador interno).
         if (_nombre.text.trim().isEmpty) {
           final sugeridoNombre = sugerencia.nombre ?? '';
-          final esHash = sugeridoNombre.length >= 8 &&
-              sugeridoNombre.toLowerCase().startsWith('scaled') ||
-              RegExp(r'^[0-9a-f]{8,}$').hasMatch(
-                  sugeridoNombre.replaceAll(RegExp(r'[^0-9a-f]'), ''));
-          if (!esHash) {
+          if (!_esNombreHash(sugeridoNombre)) {
             final colorNombre = nombreDeColor(_colorPrincipal);
             _nombre.text = colorNombre == null
                 ? sugeridoNombre
@@ -1079,9 +1081,11 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           ? alternativa.subcategoria
           : alternativa.categoria.etiqueta.toLowerCase();
       if (_nombre.text.trim().isEmpty || _camposIA.contains('nombre')) {
-        _nombre.text = colorNombre == null
-            ? _mayusculaPrimera(base)
-            : _mayusculaPrimera('$base ${colorNombre.toLowerCase()}');
+        if (!_esNombreHash(base)) {
+          _nombre.text = colorNombre == null
+              ? _mayusculaPrimera(base)
+              : _mayusculaPrimera('$base ${colorNombre.toLowerCase()}');
+        }
       }
       if (!_tempsEditadas) {
         _tempMin.text = _categoria.tempMinDefecto.toStringAsFixed(0);
@@ -1095,6 +1099,46 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
   String _mayuscula(String s) => _mayusculaPrimera(s);
+
+  /// Determina si un nombre sugerido por el clasificador parece un
+  /// identificador interno (hash, UUID, nombre de archivo temporal) en
+  /// lugar de un nombre legible para el usuario.
+  ///
+  /// Se considera hash si:
+  /// - Empieza con "scaled" seguido de caracteres hexadecimales
+  ///   (ej. "Scaled 8c70a52e 39e7 441a 8b79 8e").
+  /// - Es un UUID (patrón 8-4-4-4-12 hex).
+  /// - Está compuesto únicamente por caracteres hexadecimales y tiene
+  ///   al menos 8 caracteres.
+  ///
+  /// No se consideran hash nombres legítimos que contengan letras A-F
+  /// pero que no cumplan los patrones anteriores.
+  static bool _esNombreHash(String nombre) {
+    if (nombre.isEmpty) return false;
+    final limpio = nombre.trim();
+
+    // Patrón UUID: 8-4-4-4-12 hexadecimales (opcionalmente con guiones).
+    final uuidRegex = RegExp(
+      r'^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$',
+      caseSensitive: false,
+    );
+    if (uuidRegex.hasMatch(limpio)) return true;
+
+    // Nombre tipo "Scaled <hex...>" (salida cruda de algunos modelos).
+    final scaledRegex = RegExp(
+      r'^scaled\s+[0-9a-f]+(\s+[0-9a-f]+)*$',
+      caseSensitive: false,
+    );
+    if (scaledRegex.hasMatch(limpio)) return true;
+
+    // Solo caracteres hexadecimales, al menos 8.
+    final soloHex = limpio.replaceAll(RegExp(r'[^0-9a-fA-F]'), '');
+    if (soloHex.length >= 8 && soloHex.length == limpio.length) {
+      return true;
+    }
+
+    return false;
+  }
 
   /// Aplica la sugerencia local: solo rellena campos vacíos y respeta las
   /// correcciones manuales.
@@ -1118,7 +1162,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   /// Motor local de atributos: completa los campos que quedan vacíos con
   /// el valor típico de esa prenda (material, cuello, corte, cierre,
   /// textura, estampado, estilo, formalidad y ocasiones). Todo queda
-  /// marcado como sugerencia y editable; nunca sobrescribe lo escrito.
+  /// marcado como sugerencia de reglas locales (no detección de visión) y
+  /// es editable; nunca sobrescribe lo escrito.
   void _aplicarAtributosLocales() {
     final atributos = AtributosLocales.estimar(
       categoria: _categoria,
@@ -1128,19 +1173,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     for (final entrada in atributos.entries) {
       switch (entrada.key) {
         case 'estilo':
-          if (_camposIA.contains('estilo') || _estilo == Estilo.casual) {
+          if (_camposReglaLocal.contains('estilo') || _estilo == Estilo.casual) {
             _estilo = entrada.value as Estilo;
-            _camposIA.add('estilo');
+            _camposReglaLocal.add('estilo');
           }
         case 'formalidad':
-          if (!_camposIA.contains('formalidad')) {
+          if (!_camposReglaLocal.contains('formalidad')) {
             _formalidad = (entrada.value as int).toDouble();
-            _camposIA.add('formalidad');
+            _camposReglaLocal.add('formalidad');
           }
         case 'usos':
           if (_usos.isEmpty) {
             _usos.addAll(entrada.value as List<String>);
-            _camposIA.add('usos');
+            _camposReglaLocal.add('usos');
           }
         default:
           final campo = {
@@ -1155,7 +1200,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           }[entrada.key];
           if (campo != null && campo.text.trim().isEmpty) {
             campo.text = entrada.value as String;
-            _camposIA.add(entrada.key);
+            _camposReglaLocal.add(entrada.key);
           }
       }
     }
@@ -1164,23 +1209,27 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   /// Analiza la prenda con la IA y aplica los resultados como sugerencias.
   ///
   /// Se lanza automáticamente al añadir o cambiar la foto y puede
-  /// repetirse manualmente. Los errores se muestran con su causa concreta.
+  /// repetirse manualmente. La IA externa es solo un complemento: nunca
+  /// muestra un banner rojo de error que interrumpa el formulario. En modo
+  /// automático no avisa nada; en modo manual usa un snackbar discreto con
+  /// opción de reintento.
   Future<void> _analizarConIA({bool auto = false}) async {
     final ruta = _rutaEfectivaFoto;
     if (ruta == null) return;
     final config = ref.read(configIAProvider).value;
     if (config == null || !config.valida) {
-      if (!auto) {
-        setState(() => _errorIA =
-            'La IA no está configurada. Actívala en Ajustes → '
-            'Identificación con IA.');
+      if (!auto && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('La IA no está configurada. Actívala en Ajustes → '
+              'Identificación con IA.'),
+          duration: Duration(seconds: 4),
+        ));
       }
       return;
     }
 
     setState(() {
       _iaCargando = true;
-      _errorIA = null;
     });
     try {
       final sugerencia = await ref.read(reconocimientoProvider).analizar(
@@ -1198,28 +1247,44 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       if (!mounted) return;
       setState(() {
         _iaCargando = false;
-        // La IA externa es solo un complemento: si el clasificador local ya
-        // dio resultado (_sugerencia != null), no molestamos al usuario con
-        // un error de conexión del proveedor. La ficha ya está completa.
-        if (_sugerencia == null && !auto) {
-          _errorIA = '${e.titulo}: ${e.mensaje}';
-        }
       });
+      // La IA externa es solo un complemento: nunca mostramos un banner rojo
+      // que interrumpa el formulario. Si es una petición manual, avisamos de
+      // forma discreta con un snackbar que ofrece reintento.
+      if (!auto && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('${e.titulo}: ${e.mensaje}'),
+          action: SnackBarAction(
+            label: 'Reintentar',
+            onPressed: () => _analizarConIA(),
+          ),
+          duration: const Duration(seconds: 6),
+        ));
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _iaCargando = false;
-        if (_sugerencia == null && !auto) {
-          _errorIA = 'Error inesperado: $e';
-        }
       });
+      if (!auto && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Error inesperado: $e'),
+          action: SnackBarAction(
+            label: 'Reintentar',
+            onPressed: () => _analizarConIA(),
+          ),
+          duration: const Duration(seconds: 6),
+        ));
+      }
     }
   }
 
   void _aplicarSugerencia(SugerenciaReconocimiento s) {
     if (s.nombre != null && _nombre.text.trim().isEmpty) {
-      _nombre.text = s.nombre!;
-      _camposIA.add('nombre');
+      if (!_esNombreHash(s.nombre!)) {
+        _nombre.text = s.nombre!;
+        _camposIA.add('nombre');
+      }
     }
     if (s.categoria != null) {
       _categoria = s.categoria!;

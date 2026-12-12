@@ -46,26 +46,33 @@ class AvatarRepository {
   }
 
   /// Guarda (o sustituye) el avatar con sus orígenes por medida y su
-  /// consentimiento explícito. Solo se guarda si el usuario dio su
-  /// consentimiento explícito.
+  /// consentimiento explícito. Todo dentro de una transacción Drift para
+  /// evitar sustituciones parciales. No guarda nada si el consentimiento es
+  /// falso.
   Future<int> guardar(MedidasCorporales medidas,
       Map<String, OrigenMedida> origenes, bool consentimiento) async {
-    await _db.avatares.deleteAll();
-    return await _db.into(_db.avatares).insert(AvataresCompanion.insert(
-          alturaCm: medidas.altura,
-          pechoCm: Value(medidas.pecho),
-          cinturaCm: Value(medidas.cintura),
-          caderaCm: Value(medidas.cadera),
-          hombrosCm: Value(medidas.hombros),
-          mangaCm: Value(medidas.manga),
-          piernaCm: Value(medidas.pierna),
-          origenes: Value(origenes
-              .map((campo, origen) => MapEntry('$campo:${origen.index}', null))
-              .keys
-              .join(',')),
-          consentimiento: Value(consentimiento),
-          actualizado: Value(DateTime.now()),
-        ));
+    if (!consentimiento) {
+      throw ArgumentError(
+          'No se puede guardar el avatar sin consentimiento explícito.');
+    }
+    return await _db.transaction(() async {
+      await _db.avatares.deleteAll();
+      return await _db.into(_db.avatares).insert(AvataresCompanion.insert(
+            alturaCm: medidas.altura,
+            pechoCm: Value(medidas.pecho),
+            cinturaCm: Value(medidas.cintura),
+            caderaCm: Value(medidas.cadera),
+            hombrosCm: Value(medidas.hombros),
+            mangaCm: Value(medidas.manga),
+            piernaCm: Value(medidas.pierna),
+            origenes: Value(origenes
+                .map((campo, origen) => MapEntry('$campo:${origen.index}', null))
+                .keys
+                .join(',')),
+            consentimiento: Value(consentimiento),
+            actualizado: Value(DateTime.now()),
+          ));
+    });
   }
 
   /// Elimina el avatar y todas sus medidas. Sin vuelta atrás.

@@ -677,8 +677,8 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
           text: iniciales.manga?.toStringAsFixed(0) ?? '');
       _controladores['pierna'] = TextEditingController(
           text: iniciales.pierna?.toStringAsFixed(0) ?? '');
-      _consentimiento = true; // la estimación no se guarda sin revisión:
-      // el usuario ve los números antes de pulsar Guardar.
+      _consentimiento = false; // el usuario debe aceptar explícitamente antes
+      // de guardar; la estimación no se almacena sin su consentimiento.
     } else {
       for (final (campo, _, _) in _campos) {
         _controladores[campo] = TextEditingController();

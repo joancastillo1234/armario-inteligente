@@ -94,37 +94,44 @@ class OutfitRepository {
   }
 
   /// Acepta el conjunto para la fecha indicada y registra el uso de sus
-  /// prendas (contador + último uso).
+  /// prendas (contador + último uso). Todo dentro de una transacción para
+  /// evitar que un conjunto quede marcado como aceptado sin actualizar los
+  /// contadores de uso, o viceversa.
   Future<void> aceptar(int conjuntoId, {DateTime? cuando}) async {
     final fecha = cuando ?? DateTime.now();
-    final conjunto =
-        await (_db.select(_db.outfits)..where((t) => t.id.equals(conjuntoId)))
-            .getSingleOrNull();
-    if (conjunto == null) return;
+    return await _db.transaction(() async {
+      final conjunto =
+          await (_db.select(_db.outfits)..where((t) => t.id.equals(conjuntoId)))
+              .getSingleOrNull();
+      if (conjunto == null) return;
 
-    await (_db.update(_db.outfits)..where((t) => t.id.equals(conjuntoId)))
-        .write(OutfitsCompanion(
-      aceptado: const Value(true),
-      planificado: const Value(false),
-      fecha: Value(fecha),
-    ));
+      await (_db.update(_db.outfits)..where((t) => t.id.equals(conjuntoId)))
+          .write(OutfitsCompanion(
+        aceptado: const Value(true),
+        planificado: const Value(false),
+        fecha: Value(fecha),
+      ));
 
-    final ids = await idsDeConjunto(conjuntoId);
-    await (_db.update(_db.items)..where((t) => t.id.isIn(ids))).write(
-      ItemsCompanion(ultimoUso: Value(fecha)),
-    );
-    await _db.customUpdate(
-      'UPDATE items SET veces_usado = veces_usado + 1 '
-      'WHERE id IN (${List.filled(ids.length, '?').join(', ')})',
-      variables: ids.map(Variable.new).toList(),
-    );
+      final ids = await idsDeConjunto(conjuntoId);
+      await (_db.update(_db.items)..where((t) => t.id.isIn(ids))).write(
+        ItemsCompanion(ultimoUso: Value(fecha)),
+      );
+      await _db.customUpdate(
+        'UPDATE items SET veces_usado = veces_usado + 1 '
+        'WHERE id IN (${List.filled(ids.length, '?').join(', ')})',
+        variables: ids.map(Variable.new).toList(),
+      );
+    });
   }
 
   Future<void> eliminar(int conjuntoId) async {
-    await (_db.delete(_db.outfitItems)
-          ..where((t) => t.conjuntoId.equals(conjuntoId)))
-        .go();
-    await (_db.delete(_db.outfits)..where((t) => t.id.equals(conjuntoId))).go();
+    return await _db.transaction(() async {
+      await (_db.delete(_db.outfitItems)
+            ..where((t) => t.conjuntoId.equals(conjuntoId)))
+          .go();
+      await (_db.delete(_db.outfits)..where((t) => t.id.equals(conjuntoId)))
+          .go();
+    });
   }
 
   Future<List<int>> idsDeConjunto(int conjuntoId) async {

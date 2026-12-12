@@ -66,6 +66,7 @@ class CopiaSeguridadService {
     final conjuntos = await _db.select(_db.outfits).get();
     final items = await _db.select(_db.outfitItems).get();
     final ajustes = await _db.select(_db.ajustes).get();
+    final valoraciones = await _db.select(_db.valoraciones).get();
 
     final datos = <String, dynamic>{
       'app': 'tevisto',
@@ -88,27 +89,63 @@ class CopiaSeguridadService {
           if (!_esClaveSensible(a.clave))
             {'clave': a.clave, 'valor': _ajusteSinSecretos(a.clave, a.valor)},
       ],
+      // Valoraciones de outfits (aprendizaje local del motor).
+      'valoraciones': [
+        for (final v in valoraciones)
+          {
+            'id': v.id,
+            'fecha': v.fecha.toIso8601String(),
+            'idsPrendas': v.idsPrendas,
+            'valoracion': v.valoracion.index,
+          },
+      ],
     };
 
     final archivo = Archive();
     archivo.addFile(ArchiveFile.string(
         'copia_tevisto.json', jsonEncode(datos)));
 
-    // Fotografías y miniaturas.
-    final vistos = <String>{};
+    // Fotografías y miniaturas. Cada una recibe un identificador único
+    // secuencial dentro del ZIP, independiente de su nombre de archivo
+    // original, para evitar colisiones entre prendas de carpetas distintas.
+    // Se construye un manifiesto que se guarda en el JSON para poder
+    // reconstruir las rutas en la restauración.
+    final fotosManifest = <String, dynamic>{};
+    int fotoId = 0;
+    final fotosExportadas = <String>[];
+    final fotosFaltantes = <String>[];
     for (final prenda in prendas) {
       for (final ruta in [prenda.fotoPath, prenda.thumbPath]) {
-        if (ruta == null || !vistos.add(ruta)) continue;
+        if (ruta == null) continue;
+        final f = File(ruta);
+        if (!f.existsSync()) {
+          fotosFaltantes.add(ruta);
+          continue;
+        }
+        final idFoto = 'foto_${fotoId++}';
+        final extension = p.extension(ruta).isNotEmpty
+            ? p.extension(ruta)
+            : '.jpg';
+        final nombreEntrada = 'fotos/$idFoto$extension';
         try {
-          final f = File(ruta);
-          if (!f.existsSync()) continue;
           archivo.addFile(ArchiveFile.bytes(
-              'fotos/${p.basename(ruta)}', f.readAsBytesSync()));
-        } catch (_) {
-          // Si una foto falla, el resto de la copia sigue siendo válida.
+              nombreEntrada, f.readAsBytesSync()));
+          fotosManifest[idFoto] = {
+            'prendaId': prenda.id,
+            'tipo': ruta == prenda.fotoPath ? 'foto' : 'miniatura',
+            'rutaLogica': ruta,
+          };
+          fotosExportadas.add(ruta);
+        } catch (e) {
+          fotosFaltantes.add('$ruta (${e.toString()})');
         }
       }
     }
+
+    // Incluir el manifiesto de fotos y las estadísticas en el JSON.
+    datos['fotos'] = fotosManifest;
+    datos['fotosExportadas'] = fotosExportadas.length;
+    datos['fotosFaltantes'] = fotosFaltantes;
 
     final zip = ZipEncoder().encodeBytes(archivo);
 
@@ -269,17 +306,48 @@ class CopiaSeguridadService {
 
     // ---- Extracción de fotografías a una carpeta temporal ---------------
     final carpetaTemp = await _carpetaTemporalRestauracion();
+    // fotosExtraidas: rutaLogica (ruta absoluta original del dispositivo de
+    // exportación) → ruta temporal donde se extrajo el archivo.
+    final fotosExtraidas = <String, String>{};
     var contadorFotos = 0;
-    final fotosExtraidas = <String, String>{}; // entrada → ruta temporal
+    final fotosManifest = (datos['fotos'] as Map?) ?? <String, dynamic>{};
     try {
-      for (final f in archive.files) {
-        if (!f.isFile || !f.name.startsWith('fotos/')) continue;
-        if (contadorFotos >= _maxFotos) break;
-        final nombre = p.basename(f.name);
-        final destino = p.join(carpetaTemp.path, nombre);
-        await File(destino).writeAsBytes(f.content as List<int>);
-        fotosExtraidas['fotos/$nombre'] = destino;
-        contadorFotos++;
+      if (fotosManifest.isNotEmpty) {
+        // Formato v2+: usar el manifiesto. Cada entrada tiene un ID único
+        // que evita colisiones de nombres de archivo.
+        for (final entrada in fotosManifest.entries) {
+          if (contadorFotos >= _maxFotos) break;
+          final idFoto = entrada.key;
+          final info = entrada.value as Map?;
+          if (info == null) continue;
+          final rutaLogica = info['rutaLogica'] as String?;
+          if (rutaLogica == null || rutaLogica.isEmpty) continue;
+          final extension = p.extension(rutaLogica).isNotEmpty
+              ? p.extension(rutaLogica)
+              : '.jpg';
+          final nombreEntrada = 'fotos/$idFoto$extension';
+          final f = archive.files.firstWhere(
+            (file) => file.name == nombreEntrada,
+            orElse: () => null,
+          );
+          if (f == null || !f.isFile) continue;
+          final destino = p.join(carpetaTemp.path, nombreEntrada);
+          await File(destino).writeAsBytes(f.content as List<int>);
+          fotosExtraidas[rutaLogica] = destino;
+          contadorFotos++;
+        }
+      } else {
+        // Formato v1: extraer todas las fotos de la carpeta fotos/ usando
+        // el nombre de entrada como clave (retrocompatibilidad).
+        for (final f in archive.files) {
+          if (!f.isFile || !f.name.startsWith('fotos/')) continue;
+          if (contadorFotos >= _maxFotos) break;
+          final nombreEntrada = f.name;
+          final destino = p.join(carpetaTemp.path, nombreEntrada);
+          await File(destino).writeAsBytes(f.content as List<int>);
+          fotosExtraidas[nombreEntrada] = destino;
+          contadorFotos++;
+        }
       }
 
       // ---- Sustitución de datos (transaccional) ------------------------
@@ -327,25 +395,51 @@ class CopiaSeguridadService {
                 AjustesCompanion.insert(clave: clave, valor: valor),
               );
         }
+
+        // Restaurar valoraciones de outfits (aprendizaje local del motor).
+        // Retrocompatible: si la copia no trae valoraciones, no se borran las
+        // existentes (se interpretan como "no hay nada que restaurar").
+        if (datos.containsKey('valoraciones') &&
+            datos['valoraciones'] is List) {
+          await _db.customStatement('DELETE FROM valoraciones');
+          for (final v in (datos['valoraciones'] as List)) {
+            final mapa = v as Map?;
+            if (mapa == null) continue;
+            final idsPrendas = (mapa['idsPrendas'] as String?) ?? '';
+            final valoracionIndex = (mapa['valoracion'] as num?)?.toInt() ?? 0;
+            final valoracion = ValoracionOutfit.values.firstWhere(
+              (v) => v.index == valoracionIndex,
+              orElse: () => ValoracionOutfit.gusto,
+            );
+            await _db.into(_db.valoraciones).insert(Valoraciones.insert(
+              id: Value((mapa['id'] as num?)?.toInt()),
+              fecha: Value(
+                  DateTime.tryParse(mapa['fecha'] as String?) ??
+                      DateTime.now()),
+              idsPrendas: Value(idsPrendas),
+              valoracion: Value(valoracion),
+            ));
+          }
+        }
       });
 
       // Transacción confirmada: adoptar las fotos temporales como
-      // definitivas.
+      // definitivas. La clave de fotosExtraidas es la ruta lógica original.
       final carpetaFotos = await _carpetaFotosLocal();
       final fotosDefinitivas = <String, String>{};
-      for (final entrada in fotosExtraidas.keys.toList()) {
-        final origen = fotosExtraidas[entrada]!;
+      for (final entrada in fotosExtraidas.entries) {
+        final origen = entrada.value;
         final destino = p.join(carpetaFotos, p.basename(origen));
         try {
           if (File(destino).existsSync()) await File(destino).delete();
           await File(origen).rename(destino);
-          fotosDefinitivas[entrada] = destino;
+          fotosDefinitivas[entrada.key] = destino;
         } catch (_) {
           // Si no se puede mover, copiar; si tampoco, la foto queda en la
           // ruta temporal pero referenciada, lo cual sigue funcionando.
           try {
             await File(origen).copy(destino);
-            fotosDefinitivas[entrada] = destino;
+            fotosDefinitivas[entrada.key] = destino;
           } catch (_) {}
         }
       }
@@ -554,8 +648,9 @@ class CopiaSeguridadService {
 
   String? _rutaRestaurada(Object? original, Map<String, String> mapa) {
     if (original is! String || original.isEmpty) return null;
-    final clave = 'fotos/${p.basename(original)}';
-    return mapa[clave];
+    // La clave de fotosExtraidas es la ruta lógica (ruta absoluta original),
+    // no el nombre de archivo. Buscar directamente por esa ruta.
+    return mapa[original];
   }
 
   Map<String, dynamic> _prendaAJson(Prenda prenda) => {
