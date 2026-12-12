@@ -63,12 +63,18 @@ class ConfigIA {
 
   /// Verdadero si el endpoint configurado es de la propia máquina o de la
   /// red local: no debería exigir credencial.
+  ///
+  /// En Android, "localhost" se refiere al propio dispositivo, no al PC
+  /// de desarrollo. Para acceder a un servidor local del PC desde el
+  /// emulador Android se debe usar 10.0.2.2.
   bool get esLocal {
     final uri = Uri.tryParse(endpoint);
     if (uri == null || uri.host.isEmpty) return false;
     final host = uri.host.toLowerCase();
     if (host == 'localhost' || host == '127.0.0.1' || host == '::1') return true;
     if (host.endsWith('.local')) return true;
+    // Emulador Android: 10.0.2.2 apunta al host (PC de desarrollo).
+    if (host == '10.0.2.2') return true;
     // Rangos privados IPv4.
     final partes = host.split('.');
     if (partes.length == 4 && partes.every((p) => int.tryParse(p) != null)) {
