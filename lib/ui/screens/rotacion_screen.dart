@@ -324,27 +324,29 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
                 // Prendas sin estrenar.
                 if (e.sinEstrenarLista.isNotEmpty) ...[
                   _tituloLista(
-                      'Sin estrenar (${e.sinEstrenarLista.length})',
-                      Icons.new_releases_outlined),
+                      'Sin estrenar', Icons.new_releases_outlined,
+                      conteo: e.sinEstrenarLista.length),
                   _filaPrendas(e.sinEstrenarLista),
                 ],
 
                 // Menos usadas.
                 if (e.menosUsadas.isNotEmpty) ...[
-                  _tituloLista('Las menos usadas', Icons.trending_down),
+                  _tituloLista('Las menos usadas', Icons.trending_down,
+                      conteo: e.menosUsadas.length),
                   _filaPrendas(e.menosUsadas),
                 ],
 
                 // Mucho tiempo sin usar.
                 if (e.sinUsarHaceMucho.isNotEmpty) ...[
-                  _tituloLista(
-                      'Hace mucho que no se usan', Icons.schedule),
+                  _tituloLista('Hace mucho que no se usan', Icons.schedule,
+                      conteo: e.sinUsarHaceMucho.length),
                   _filaPrendas(e.sinUsarHaceMucho),
                 ],
 
                 // Las más usadas: útil para detectar concentración de uso.
                 if (e.masUsadas.isNotEmpty) ...[
-                  _tituloLista('Las que más usas', Icons.trending_up),
+                  _tituloLista('Las que más usas', Icons.trending_up,
+                      conteo: e.masUsadas.take(8).length),
                   _filaPrendas(e.masUsadas.take(8).toList()),
                 ],
 
@@ -423,16 +425,64 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
     );
   }
 
-  Widget _tituloLista(String texto, IconData icono) {
+  Widget _tituloLista(String texto, IconData icono, {int? conteo}) {
+    final esquema = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
       child: Row(
         children: [
-          Icon(icono, size: 18),
+          Icon(icono, size: 18, color: esquema.primary),
           const SizedBox(width: 6),
-          Text(texto,
-              style:
-                  const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      texto,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontFamily: 'Outfit',
+                            fontWeight: FontWeight.w700,
+                            color: esquema.onSurface,
+                          ),
+                    ),
+                    if (conteo != null && conteo > 0) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: esquema.primaryContainer
+                              .withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: esquema.primary
+                                .withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '$conteo',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: esquema.onPrimaryContainer,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
