@@ -422,14 +422,23 @@ class _AvatarExistente extends ConsumerWidget {
   }
 
   Widget _fichaMedidas(BuildContext context, MedidasCorporales m) {
+    final origenesReales = avatar.origenes;
     final origenes = <String, OrigenMedida>{
-      'Altura': OrigenMedida.usuario,
-      'Pecho': m.pecho != null ? OrigenMedida.usuario : OrigenMedida.inferida,
+      'Altura': origenesReales['altura'] ?? OrigenMedida.usuario,
+      'Pecho': origenesReales['pecho'] ??
+          (m.pecho != null ? OrigenMedida.usuario : OrigenMedida.inferida),
       'Cintura':
-          m.cintura != null ? OrigenMedida.usuario : OrigenMedida.inferida,
-      'Cadera': m.cadera != null ? OrigenMedida.usuario : OrigenMedida.inferida,
-      'Hombros':
-          m.hombros != null ? OrigenMedida.usuario : OrigenMedida.inferida,
+          origenesReales['cintura'] ??
+              (m.cintura != null ? OrigenMedida.usuario : OrigenMedida.inferida),
+      'Cadera':
+          origenesReales['cadera'] ??
+              (m.cadera != null ? OrigenMedida.usuario : OrigenMedida.inferida),
+      'Hombros': origenesReales['hombros'] ??
+          (m.hombros != null ? OrigenMedida.usuario : OrigenMedida.inferida),
+      'Manga': origenesReales['manga'] ??
+          (m.manga != null ? OrigenMedida.usuario : OrigenMedida.inferida),
+      'Pierna': origenesReales['pierna'] ??
+          (m.pierna != null ? OrigenMedida.usuario : OrigenMedida.inferida),
     };
 
     return Card(
@@ -490,6 +499,8 @@ class _AvatarExistente extends ConsumerWidget {
       'Cintura' => formato(m.cintura),
       'Cadera' => formato(m.cadera),
       'Hombros' => formato(m.hombros),
+      'Manga' => formato(m.manga),
+      'Pierna' => formato(m.pierna),
       _ => null,
     };
   }
@@ -833,7 +844,9 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
       'altura': OrigenMedida.usuario,
     };
 
-    await ref.read(avatarRepoProvider).guardar(medidas, origenes);
+    await ref
+        .read(avatarRepoProvider)
+        .guardar(medidas, origenes, _consentimiento);
     ref.invalidate(avatarProvider);
     if (mounted) Navigator.of(context).pop();
   }

@@ -15,6 +15,7 @@ import '../../data/services/reconocimiento_service.dart';
 import '../../domain/models/enums.dart';
 import '../../providers/app_providers.dart';
 import '../widgets/dialogo_paleta.dart';
+import '../widgets/seccion_prendas_parecidas.dart';
 
 /// Ficha de una prenda: alta, edición, fotografía y clasificación.
 ///
@@ -162,6 +163,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   Widget build(BuildContext context) {
     final enEdicion = _existente != null;
     final esquema = Theme.of(context).colorScheme;
+    final todasLasPrendas = ref.watch(prendasRecientesProvider).maybeWhen(
+          data: (t) => t,
+          orElse: () => const <Prenda>[],
+        );
 
     return PopScope(
       onPopInvokedWithResult: (pop, _) {
@@ -494,6 +499,13 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                       ],
                     ]),
                     const SizedBox(height: 20),
+                    if (_existente != null) ...[
+                      SeccionPrendasParecidas(
+                        referencia: _existente!,
+                        todasLasPrendas: todasLasPrendas,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     FilledButton.icon(
                       onPressed: _guardando ? null : _guardar,
                       icon: _guardando

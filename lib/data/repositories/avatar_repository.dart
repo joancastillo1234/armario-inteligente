@@ -45,10 +45,11 @@ class AvatarRepository {
     );
   }
 
-  /// Guarda (o sustituye) el avatar con sus orígenes por medida.
-  /// Solo se guarda si el usuario dio su consentimiento explícito.
+  /// Guarda (o sustituye) el avatar con sus orígenes por medida y su
+  /// consentimiento explícito. Solo se guarda si el usuario dio su
+  /// consentimiento explícito.
   Future<int> guardar(MedidasCorporales medidas,
-      Map<String, OrigenMedida> origenes) async {
+      Map<String, OrigenMedida> origenes, bool consentimiento) async {
     await _db.avatares.deleteAll();
     return await _db.into(_db.avatares).insert(AvataresCompanion.insert(
           alturaCm: medidas.altura,
@@ -62,7 +63,7 @@ class AvatarRepository {
               .map((campo, origen) => MapEntry('$campo:${origen.index}', null))
               .keys
               .join(',')),
-          consentimiento: const Value(true),
+          consentimiento: Value(consentimiento),
           actualizado: Value(DateTime.now()),
         ));
   }

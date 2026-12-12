@@ -203,9 +203,9 @@ class PoseService {
     final resultados = _sesion.run(OrtRunOptions(), {'input': entrada});
     final simccX = resultados[0]?.value as List;
     final simccY = resultados[1]?.value as List;
-    entrada.release;
+    entrada.release();
     for (final r in resultados) {
-      r?.release;
+      r?.release();
     }
 
     final escalaX = cw / _ancho;

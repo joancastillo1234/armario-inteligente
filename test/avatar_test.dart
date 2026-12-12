@@ -113,6 +113,7 @@ void main() {
           'cintura': OrigenMedida.usuario,
           'hombros': OrigenMedida.usuario,
         },
+        true,
       );
       final avatar = await repo.obtener();
       expect(avatar, isNotNull);
@@ -130,10 +131,12 @@ void main() {
       await repo.guardar(
         const MedidasCorporales(altura: 178),
         {'altura': OrigenMedida.usuario},
+        true,
       );
       await repo.guardar(
         const MedidasCorporales(altura: 182, cintura: 88),
         {'altura': OrigenMedida.usuario, 'cintura': OrigenMedida.usuario},
+        true,
       );
       final avatar = await repo.obtener();
       expect(repo.aMedidas(avatar!.avatar).altura, 182);
@@ -146,6 +149,7 @@ void main() {
       await repo.guardar(
         const MedidasCorporales(altura: 178, pecho: 100),
         {'altura': OrigenMedida.usuario},
+        true,
       );
       await repo.eliminar();
       expect(await repo.obtener(), isNull);
