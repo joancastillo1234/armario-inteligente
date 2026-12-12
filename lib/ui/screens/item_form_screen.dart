@@ -923,26 +923,29 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           _fotoQuitada = false;
         });
       }
-      await _detectarColoresDeFoto();
-      // El clasificador local SIEMPRE corre primero: sin conexión, sin clave,
-      // gratis. Es el análisis base para todo el mundo, con o sin IA
-      // configurada.
-      await _analizarLocal();
-      // Si el usuario configuró su propia IA, se intenta como complemento
-      // opcional (nunca bloquea: si falla, el local ya dejó la ficha completa).
-      final config = ref.read(configIAProvider).value;
-      if (config != null && config.valida) {
-        await _analizarConIA(auto: true);
-      }
     } catch (e) {
       if (mounted) {
+        setState(() => _guardando = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('No se pudo procesar la imagen: $e')),
         );
       }
-    } finally {
-      if (mounted) setState(() => _guardando = false);
+      return;
     }
+
+    // Análisis: nunca bloquea ni muestra errores al usuario. Si el
+    // clasificador local no reconoce la prenda, el usuario rellena a mano.
+    // Si la IA externa falla (sin conexión, servidor caído), se ignora
+    // silenciosamente: nunca se muestra el error de "no hay conexión con el
+    // proveedor".
+    await _detectarColoresDeFoto();
+    await _analizarLocal();
+    final config = ref.read(configIAProvider).value;
+    if (config != null && config.valida) {
+      await _analizarConIA(auto: true);
+    }
+
+    if (mounted) setState(() => _guardando = false);
   }
 
   /// Quita la foto como cambio pendiente: los archivos originales no se
@@ -1030,24 +1033,29 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       final sugerencia = await clasificador.analizar(bytesParaClasificar);
       if (!mounted) return;
       if (sugerencia == null) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text(
-              'No pude identificar la prenda con seguridad. Revisa los '
-              'campos y rellena los que falten.'),
-        ));
+        // El clasificador local no reconoció la prenda: no molestamos al
+        // usuario con mensajes. El formulario queda vacío para rellenar a
+        // mano.
         return;
       }
       setState(() {
         _sugerencia = sugerencia;
         // Nombre compuesto: tipo + color detectado, solo si el usuario no
-        // escribió uno.
+        // escribió uno y el nombre de la sugerencia parece legible (no un
+        // nombre de archivo tipo hash).
         if (_nombre.text.trim().isEmpty) {
-          final colorNombre = nombreDeColor(_colorPrincipal);
-          _nombre.text = colorNombre == null
-              ? sugerencia.nombre ?? ''
-              : '${sugerencia.nombre ?? ''} ${colorNombre.toLowerCase()}'
-                  .trim();
-          if (_nombre.text.isNotEmpty) _camposIA.add('nombre');
+          final sugeridoNombre = sugerencia.nombre ?? '';
+          final esHash = sugeridoNombre.length >= 8 &&
+              sugeridoNombre.toLowerCase().startsWith('scaled') ||
+              RegExp(r'^[0-9a-f]{8,}$').hasMatch(
+                  sugeridoNombre.replaceAll(RegExp(r'[^0-9a-f]'), ''));
+          if (!esHash) {
+            final colorNombre = nombreDeColor(_colorPrincipal);
+            _nombre.text = colorNombre == null
+                ? sugeridoNombre
+                : '$sugeridoNombre ${colorNombre.toLowerCase()}'.trim();
+            if (_nombre.text.isNotEmpty) _camposIA.add('nombre');
+          }
         }
         _aplicarSugerenciaLocal(sugerencia);
       });
