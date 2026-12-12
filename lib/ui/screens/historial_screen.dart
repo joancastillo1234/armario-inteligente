@@ -26,17 +26,32 @@ class HistorialScreen extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.history, size: 56),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primaryContainer
+                          .withValues(alpha: 0.25),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.history, size: 56),
+                  ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Aún no hay outfits en el historial',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Cuando aceptes un outfit desde Inicio, quedará '
                     'registrado aquí con su fecha y el tiempo que hacía.',
                     textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme
+                              .onSurfaceVariant,
+                        ),
                   ),
                 ],
               ),
@@ -73,7 +88,10 @@ class HistorialScreen extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     formato.format(fecha),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
                 ),
                 if (conjunto.conjunto.tempReal != null)

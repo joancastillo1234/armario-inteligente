@@ -47,22 +47,37 @@ class _MaletaScreenState extends ConsumerState<MaletaScreen> {
             _propuestaWidget()
           else ...[
             const SizedBox(height: 8),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: const [
-                    Icon(Icons.luggage_outlined, size: 44),
-                    SizedBox(height: 10),
-                    Text(
-                      'Elige las fechas y el tipo de viaje, y TEVISTO '
-                      'propondrá qué llevar con la ropa que realmente '
-                      'tienes: priorizando prendas combinables y evitando '
-                      'llevar cosas de más.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer
+                    .withValues(alpha: 0.25),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outline
+                      .withValues(alpha: 0.10),
                 ),
+              ),
+              child: Column(
+                children: const [
+                  Icon(Icons.luggage_outlined, size: 56),
+                  SizedBox(height: 14),
+                  Text(
+                    'Maleta inteligente',
+                    style: TextStyle(
+                      fontFamily: 'Outfit',
+                      fontWeight: FontWeight.w700,
+                      fontSize: 20,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Elige las fechas y el tipo de viaje, y TEVISTO '
+                    'propondrá qué llevar con la ropa que realmente '
+                    'tienes, priorizando prendas combinables.',
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
             ),
           ],

@@ -20,6 +20,8 @@ class TarjetaOutfit extends StatelessWidget {
     this.titulo,
     this.subtitulo,
     this.chip,
+    this.etiquetaEstilo,
+    this.porcentajeEstilo,
   });
 
   final Map<Rol, List<Prenda>> porRol;
@@ -32,6 +34,12 @@ class TarjetaOutfit extends StatelessWidget {
 
   /// Chip a la derecha del título (p. ej. meteorología: «18° · Soleado»).
   final String? chip;
+
+  /// Etiqueta de estilo opcional (p. ej. «Estilo urbano»).
+  final String? etiquetaEstilo;
+
+  /// Porcentaje del estilo (p. ej. «92 %»).
+  final String? porcentajeEstilo;
 
   @override
   Widget build(BuildContext context) {
@@ -221,6 +229,55 @@ class TarjetaOutfit extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       visualDensity: VisualDensity.compact,
+                    ),
+                ],
+              ),
+            ],
+            // Etiqueta de estilo con porcentaje (referencia: «Estilo urbano 92 %»).
+            if (etiquetaEstilo != null) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      etiquetaEstilo!,
+                      style: TextStyle(
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        color: esquema.onSurface,
+                      ),
+                    ),
+                  ),
+                  if (porcentajeEstilo != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: AppTheme.champagne.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: AppTheme.champagneOscuro
+                              .withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.star,
+                              size: 14, color: AppTheme.champagneOscuro),
+                          const SizedBox(width: 4),
+                          Text(
+                            porcentajeEstilo!,
+                            style: TextStyle(
+                              fontFamily: 'Outfit',
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                              color: AppTheme.champagneOscuro,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ),

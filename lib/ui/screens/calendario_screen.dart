@@ -33,6 +33,7 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(child: Text('No se pudo cargar: $e')),
       data: (usados) {
+        final esquema = Theme.of(context).colorScheme;
         final planificadosLista = planificados.value ?? const [];
         final porDia = <DateTime, List<ConjuntoDeDia>>{};
         void anadir(ConjuntoDeDia c) {
@@ -56,8 +57,36 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
 
         return Column(
           children: [
+            // Header premium con mes y año (referencia: «Diciembre 2026»).
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: Row(
+                children: [
+                  Text(
+                    DateFormat('MMMM yyyy', 'es')
+                        .format(_diaSeleccionado)
+                        .toUpperCase(),
+                    style: TextStyle(
+                      fontFamily: 'Outfit',
+                      fontWeight: FontWeight.w700,
+                      fontSize: 18,
+                      color: esquema.onSurface,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.today, size: 20),
+                    tooltip: 'Hoy',
+                    onPressed: () =>
+                        setState(() => _diaSeleccionado = DateTime.now()),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
             Card(
-              margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
               child: TableCalendar<ConjuntoDeDia>(
                 locale: 'es_ES',
                 firstDay: DateTime.now().subtract(const Duration(days: 730)),
@@ -95,8 +124,10 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
                   Text(
                     DateFormat('EEEE, d \'de\' MMMM', 'es')
                         .format(claveSeleccionada),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w600, fontSize: 15),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
                   const SizedBox(height: 8),
                   if (_planificando)

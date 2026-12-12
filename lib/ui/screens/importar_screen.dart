@@ -124,13 +124,72 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
     final listas = _pendientes.where((x) => x.estado == EstadoPendiente.listo).length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Importar fotografías')),
+      appBar: AppBar(
+        title: Text(
+          'Importar fotografías',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'Outfit',
+                fontWeight: FontWeight.w700,
+              ),
+        ),
+      ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(16),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: esquema.primaryContainer.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: esquema.outline.withValues(alpha: 0.10),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.photo_library, size: 20),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Importar fotografías',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                          fontFamily: 'Outfit',
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Cada foto se optimiza automáticamente y se '
+                              'detectan sus colores y atributos.',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                      color: esquema.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
