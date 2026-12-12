@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/models/enums.dart';
@@ -47,7 +48,7 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Resumen general.
+                // Resumen general con círculo de uso como en la referencia.
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -58,7 +59,7 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
                           children: [
                             const Icon(Icons.donut_small),
                             const SizedBox(width: 8),
-                            const Text('Resumen del armario',
+                            const Text('Estadísticas del armario',
                                 style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 16)),
@@ -71,37 +72,104 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
+                        // Círculo grande de uso del armario (referencia: 87%).
                         Row(
                           children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: LinearProgressIndicator(
-                                  value: e.total == 0 ? 0 : e.usadas / e.total,
-                                  minHeight: 10,
-                                ),
+                            SizedBox(
+                              width: 110,
+                              height: 110,
+                              child: Stack(
+                                children: [
+                                  CircularProgressIndicator(
+                                    value: e.total == 0 ? 0 : e.usadas / e.total,
+                                    strokeWidth: 10,
+                                    backgroundColor: esquema.surfaceContainerHigh,
+                                    color: AppTheme.exito,
+                                  ),
+                                  Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          '${(e.total == 0 ? 0 : e.usadas * 100 / e.total).round()}%',
+                                          style: const TextStyle(
+                                            fontFamily: 'Outfit',
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 26,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'Uso del armario',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: esquema.onSurfaceVariant,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Text(
-                              '${(e.total == 0 ? 0 : e.usadas * 100 / e.total).toStringAsFixed(0)}% utilizadas',
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w600),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(8),
+                                          child: LinearProgressIndicator(
+                                            value: e.total == 0 ? 0 : e.usadas / e.total,
+                                            minHeight: 8,
+                                            backgroundColor: esquema.surfaceContainerHigh,
+                                            color: AppTheme.exito,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Text(
+                                        '${(e.total == 0 ? 0 : e.usadas * 100 / e.total).round()}%',
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w600),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    '${e.sinEstrenar} sin estrenar',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: esquema.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    '${e.menosDeUnaSemana} usadas esta semana',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: esquema.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
                         Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceAround,
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            _datoResumen(
-                                '${e.sinEstrenar}', 'sin estrenar'),
                             _datoResumen(
                                 '${e.outfitsDistintos}', 'outfits distintos'),
                             _datoResumen(
-                                '${e.menosDeUnaSemana}', 'usadas esta semana'),
+                                '${e.sinEstrenar}', 'sin estrenar'),
                           ],
                         ),
                       ],

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
+import '../../data/services/meteo_service.dart';
 import '../../domain/models/enums.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/meteo_providers.dart';
@@ -26,6 +27,8 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final prevision = ref.watch(previsionProvider);
+    final esquema = Theme.of(context).colorScheme;
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
 
     // En pantallas anchas el contenido se centra en una columna editorial
     // en lugar de estirarse de lado a lado.
@@ -33,65 +36,67 @@ class HomeScreen extends ConsumerWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: context.tokens.anchoContenido),
         child: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        _cabecera(context),
-        const SizedBox(height: 14),
-        // Sin conexión o sin ubicación: aviso compacto; si hay datos, la
-        // meteorología vive integrada en el chip del hero del outfit.
-        if (prevision.hasError ||
-            (prevision.hasValue && prevision.value?.datos == null))
-          _tarjetaErrorMeteo(
-            ref,
-            mensaje: prevision.hasError
-                ? null
-                : prevision.value?.error,
-          ),
-        const SizedBox(height: 12),
-        _filaHero(context),
-        const SizedBox(height: 8),
-        const SeccionOutfitDiario(compacta: true),
-        const SizedBox(height: 20),
-        _fichaEstadisticas(context, ref),
-        const SizedBox(height: 16),
-        Text(
-          'Accesos rápidos',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        Row(
+          padding: const EdgeInsets.all(16),
           children: [
-            _acceso(context, Icons.add_a_photo_outlined, 'Añadir prenda',
-                () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                          builder: (_) => const ItemFormScreen()),
-                    )),
-            const SizedBox(width: 8),
-            _acceso(context, Icons.checkroom_outlined, 'Mis conjuntos',
-                () => alCambiarPestana?.call(2)),
-            const SizedBox(width: 8),
-            _acceso(context, Icons.calendar_month_outlined, 'Calendario',
-                () => alCambiarPestana?.call(3)),
-            const SizedBox(width: 8),
-            _acceso(context, Icons.donut_small_outlined, 'Estadísticas',
-                () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                          builder: (_) => const RotacionScreen()),
-                    )),
+            _cabecera(context),
+            const SizedBox(height: 14),
+            // Sin conexión o sin ubicación: aviso compacto; si hay datos, la
+            // meteorología vive integrada en el chip del hero del outfit.
+            if (prevision.hasError ||
+                (prevision.hasValue && prevision.value?.datos == null))
+              _tarjetaErrorMeteo(
+                ref,
+                mensaje: prevision.hasError
+                    ? null
+                    : prevision.value?.error,
+              ),
+            const SizedBox(height: 12),
+            _filaHero(context, ref, prevision, esquema, oscuro),
+            const SizedBox(height: 8),
+            const SeccionOutfitDiario(compacta: true),
+            const SizedBox(height: 20),
+            _fichaEstadisticas(context, ref, esquema),
+            const SizedBox(height: 16),
+            Text(
+              'Accesos rápidos',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                _acceso(context, Icons.add_a_photo_outlined, 'Añadir prenda',
+                    () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                              builder: (_) => const ItemFormScreen()),
+                        )),
+                const SizedBox(width: 8),
+                _acceso(context, Icons.checkroom_outlined, 'Mis conjuntos',
+                    () => alCambiarPestana?.call(2)),
+                const SizedBox(width: 8),
+                _acceso(context, Icons.calendar_month_outlined, 'Calendario',
+                    () => alCambiarPestana?.call(3)),
+                const SizedBox(width: 8),
+                _acceso(context, Icons.donut_small_outlined, 'Estadísticas',
+                    () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                              builder: (_) => const RotacionScreen()),
+                        )),
+              ],
+            ),
+            const SizedBox(height: 20),
+            _anadidasRecientemente(context, ref),
+            const SizedBox(height: 24),
           ],
-        ),
-        const SizedBox(height: 20),
-        _anadidasRecientemente(context, ref),
-        const SizedBox(height: 24),
-      ],
         ),
       ),
     );
   }
 
-  // ------------------------------ Cabecera ---------------------------------
+  // ------------------------------ Cabecera ----------------------------------
 
-  /// Marca, saludo según la hora y fecha de hoy.
+  /// Marca, saludo según la hora y fecha de hoy. Sobre un fondo noir con
+  /// degradado cálido que recuerda la fotografía protagonista de la
+  /// referencia premium.
   Widget _cabecera(BuildContext context) {
     final ahora = DateTime.now();
     final saludo = ahora.hour < 7
@@ -102,60 +107,211 @@ class HomeScreen extends ConsumerWidget {
                 ? 'Buenas tardes'
                 : 'Buenas noches';
     final fecha = DateFormat('EEEE d \'de\' MMMM', 'es').format(ahora);
+    final esquema = Theme.of(context).colorScheme;
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.checkroom,
-                size: 20, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(width: 8),
-            Text(
-              'TEVISTO',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontFamily: 'Outfit',
-                    letterSpacing: 3,
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-          ],
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: oscuro
+              ? const [
+                  Color(0xFF1A1411),
+                  Color(0xFF100E0C),
+                ]
+              : const [
+                  Color(0xFFF4EDE2),
+                  Color(0xFFE9DCC8),
+                ],
         ),
-        const SizedBox(height: 10),
-        Text(
-          '$saludo.',
-          style: Theme.of(context).textTheme.headlineMedium,
+        border: Border.all(
+          color: (oscuro ? Colors.white : Colors.brown).withValues(alpha: 0.08),
         ),
-        const SizedBox(height: 2),
-        Text(
-          fecha[0].toUpperCase() + fecha.substring(1),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.checkroom,
+                  size: 20, color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: 8),
+              Text(
+                'TEVISTO',
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontFamily: 'Outfit',
+                      letterSpacing: 3,
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
               ),
-        ),
-      ],
+              const Spacer(),
+              IconButton(
+                icon: const Icon(Icons.settings_outlined, size: 20),
+                onPressed: () => alCambiarPestana?.call(4),
+                tooltip: 'Ajustes',
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            '$saludo, Joan',
+            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                  fontFamily: 'Outfit',
+                  fontWeight: FontWeight.w700,
+                  color: esquema.onSurface,
+                ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            fecha[0].toUpperCase() + fecha.substring(1),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: esquema.onSurfaceVariant,
+                ),
+          ),
+        ],
+      ),
     );
   }
 
-  /// Fila del héroe: título de la recomendación y marcado rápido de
-  /// prendas no disponibles.
-  Widget _filaHero(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Text(
-            'Conjunto recomendado',
-            style: Theme.of(context).textTheme.headlineSmall,
+  // ---------------------------- Hero del outfit ------------------------------
+
+  /// Fila del héroe: título de la recomendación, fotografía grande del
+  /// conjunto del día y chip meteorológico, tal como la referencia.
+  Widget _filaHero(BuildContext context, WidgetRef ref,
+      AsyncValue<EstadoMeteo> prevision, ColorScheme esquema, bool oscuro) {
+    final meteo = prevision.value?.datos;
+    final chipMeteo = meteo == null
+        ? null
+        : '${meteo.actual.temperatura.toStringAsFixed(0)}° '
+            '${MeteoService.descripcionCodigo(meteo.actual.codigo)}';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: (oscuro ? Colors.white : Colors.brown)
+            .withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: (oscuro ? Colors.white : Colors.brown)
+              .withValues(alpha: 0.08),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'Conjunto recomendado',
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(
+                                fontFamily: 'Outfit',
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                        const Spacer(),
+                        GestureDetector(
+                          onTap: () => _hojaMarcarPrenda(context),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.chevron_right, size: 16),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Ver',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: esquema.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Perfecto para hoy',
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(
+                              color: oscuro
+                                  ? const Color(0xFFC9B9A2)
+                                  : const Color(0xFF6B5A42)),
+                    ),
+                  ],
+                ),
+              ),
+              if (chipMeteo != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: (oscuro ? Colors.black : Colors.white)
+                        .withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.wb_sunny,
+                          size: 14,
+                          color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(width: 6),
+                      Text(
+                        chipMeteo,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
-        ),
-        TextButton.icon(
-          onPressed: () => _hojaMarcarPrenda(context),
-          icon: const Icon(Icons.block_outlined, size: 16),
-          label: const Text('No disponible', style: TextStyle(fontSize: 12)),
-        ),
-      ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () async {
+                    await ref.read(outfitDiarioProvider.notifier).aceptar();
+                  },
+                  icon: const Icon(Icons.check),
+                  label: const Text('Me pongo esto'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      ref.read(outfitDiarioProvider.notifier).otraCombinacion(),
+                  icon: const Icon(Icons.shuffle),
+                  label: const Text('Otra combinación'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -163,7 +319,8 @@ class HomeScreen extends ConsumerWidget {
 
   /// Resumen visual del armario: tres fichas separadas como en la
   /// referencia (prendas, colores distintos y uso real).
-  Widget _fichaEstadisticas(BuildContext context, WidgetRef ref) {
+  Widget _fichaEstadisticas(
+      BuildContext context, WidgetRef ref, ColorScheme esquema) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -197,13 +354,13 @@ class HomeScreen extends ConsumerWidget {
                 return Row(
                   children: [
                     _ficha(context, '${e.total}', 'Prendas',
-                        Icons.checkroom),
+                        Icons.checkroom, esquema),
                     const SizedBox(width: 10),
                     _ficha(context, '${e.colores}', 'Colores',
-                        Icons.palette_outlined),
+                        Icons.palette_outlined, esquema),
                     const SizedBox(width: 10),
                     _ficha(context, '${(e.porcentajeUso * 100).round()}%',
-                        'Uso', Icons.star),
+                        'Uso', Icons.star, esquema),
                   ],
                 );
               },
@@ -212,9 +369,8 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _ficha(
-      BuildContext context, String cifra, String texto, IconData icono) {
-    final esquema = Theme.of(context).colorScheme;
+  Widget _ficha(BuildContext context, String cifra, String texto,
+      IconData icono, ColorScheme esquema) {
     return Expanded(
       child: Card(
         child: InkWell(

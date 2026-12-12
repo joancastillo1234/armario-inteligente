@@ -620,6 +620,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
   Widget _seccionFoto() {
     final ruta = _rutaEfectivaFoto;
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -630,30 +631,53 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
               GestureDetector(
                 onTap: () => _elegirFoto(false),
                 child: Container(
-                  height: 250,
+                  height: 260,
                   width: double.infinity,
                   color: Theme.of(context)
                       .colorScheme
                       .surfaceContainerHighest
                       .withValues(alpha: 0.4),
-                  child: ruta != null
-                      ? Image.file(
-                          File(ruta),
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => const Center(
-                            child: Icon(Icons.add_a_photo, size: 48),
-                          ),
-                        )
-                      : const Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.add_a_photo, size: 44),
-                              SizedBox(height: 8),
-                              Text('Toca para añadir una fotografía'),
-                            ],
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ruta != null
+                          ? Image.file(
+                              File(ruta),
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) => const Center(
+                                child: Icon(Icons.add_a_photo, size: 48),
+                              ),
+                            )
+                          : const Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.add_a_photo, size: 44),
+                                  SizedBox(height: 8),
+                                  Text('Toca para añadir una fotografía'),
+                                ],
+                              ),
+                            ),
+                      // Viñeta circular en los bordes para dar profundidad.
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(
+                              center: Alignment.center,
+                              radius: 1.15,
+                              colors: [
+                                Colors.transparent,
+                                Colors.transparent,
+                                Colors.black.withValues(
+                                  alpha: oscuro ? 0.45 : 0.15),
+                              ],
+                              stops: const [0.55, 0.80, 1.0],
+                            ),
                           ),
                         ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               if (_iaCargando || _analizandoColores)

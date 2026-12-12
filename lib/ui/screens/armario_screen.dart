@@ -235,10 +235,10 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
                   gridDelegate:
                       const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 180,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 0.72,
+                    maxCrossAxisExtent: 200,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 0.78,
                   ),
                   itemCount: prendas.length,
                   itemBuilder: (context, i) {

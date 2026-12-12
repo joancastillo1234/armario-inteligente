@@ -122,33 +122,64 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
     );
   }
 
-  /// Cabecera de perfil: monograma y tamaño real del armario.
+  /// Cabecera de perfil: monograma, nombre y tamaño real del armario.
   Widget _cabeceraPerfil(BuildContext context, WidgetRef ref) {
     final total = ref.watch(totalPrendasProvider).value ?? 0;
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 26,
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
-          child: const Icon(Icons.checkroom, size: 26),
+    final esquema = Theme.of(context).colorScheme;
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: (oscuro ? Colors.white : Colors.brown)
+            .withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: (oscuro ? Colors.white : Colors.brown).withValues(alpha: 0.08),
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Mi armario',
-                  style: Theme.of(context).textTheme.titleLarge),
-              Text(
-                total == 1 ? '1 prenda' : '$total prendas',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: esquema.primary,
+            foregroundColor: esquema.onPrimary,
+            child: const Text(
+              'JC',
+              style: TextStyle(
+                fontFamily: 'Outfit',
+                fontWeight: FontWeight.w800,
+                fontSize: 20,
               ),
-            ],
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Joan Castillo',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.w700,
+                        color: esquema.onSurface,
+                      ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  total == 1 ? 'Mi armario · 1 prenda'
+                      : 'Mi armario · $total prendas',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: esquema.onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

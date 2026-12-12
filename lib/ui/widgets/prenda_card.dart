@@ -10,9 +10,10 @@ import '../../domain/models/enums.dart';
 /// Tarjeta visual de una prenda para la cuadrícula del armario y las
 /// listas.
 ///
-/// Diseño tipo revista: fotografía a sangre completa, degradado inferior
-/// con el nombre sobre la imagen, pastilla de disponibilidad y punto de
-/// color principal.
+/// Diseño premium tipo revista: fotografía a sangre completa, viñeta
+/// leve en los bordes para dar profundidad, degradado inferior con el
+/// nombre sobre la imagen, pastilla de disponibilidad y punto del color
+/// principal con contorno.
 class PrendaCard extends StatelessWidget {
   const PrendaCard({
     super.key,
@@ -27,20 +28,45 @@ class PrendaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final colorPrincipal = colorDeHex(prenda.colorPrincipal);
+
     return Card(
       clipBehavior: Clip.antiAlias,
-      elevation: 1,
-      shadowColor: Colors.black.withValues(alpha: 0.25),
+      elevation: 0,
+      shadowColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.radioTarjetaGrande)),
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(
+          color: (oscuro ? Colors.white : Colors.black)
+              .withValues(alpha: 0.08),
+        ),
+      ),
       child: InkWell(
+        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         onLongPress: onLongPress,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            _imagen(context),
+            _imagen(colorPrincipal),
+            // Viñeta leve en los bordes para dar profundidad al card.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: Alignment.center,
+                    radius: 1.15,
+                    colors: [
+                      Colors.transparent,
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: oscuro ? 0.35 : 0.10),
+                    ],
+                    stops: const [0.55, 0.80, 1.0],
+                  ),
+                ),
+              ),
+            ),
             // Degradado para que el texto respire sobre la foto.
             Positioned.fill(
               child: DecoratedBox(
@@ -48,11 +74,11 @@ class PrendaCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    stops: const [0.55, 0.78, 1.0],
+                    stops: const [0.45, 0.72, 1.0],
                     colors: [
                       Colors.transparent,
-                      Colors.black.withValues(alpha: 0.25),
-                      Colors.black.withValues(alpha: 0.65),
+                      Colors.black.withValues(alpha: 0.45),
+                      Colors.black.withValues(alpha: 0.80),
                     ],
                   ),
                 ),
@@ -72,21 +98,23 @@ class PrendaCard extends StatelessWidget {
               child: Row(
                 children: [
                   if (prenda.favorita)
-                    Container(
-                      margin: const EdgeInsets.only(right: 4),
-                      padding: const EdgeInsets.all(3),
-                      decoration: const BoxDecoration(
-                        color: AppTheme.champagne,
-                        shape: BoxShape.circle,
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                          color: AppTheme.champagne,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.favorite,
+                            size: 10, color: Color(0xFF2A1B08)),
                       ),
-                      child: const Icon(Icons.favorite,
-                          size: 10, color: Color(0xFF2A1B08)),
                     ),
                   Container(
                     width: 14,
                     height: 14,
                     decoration: BoxDecoration(
-                      color: colorDeHex(prenda.colorPrincipal),
+                      color: colorPrincipal,
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 1.5),
                       boxShadow: [
@@ -115,11 +143,12 @@ class PrendaCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
+                      fontFamily: 'Outfit',
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                       height: 1.15,
                       shadows: [
-                        Shadow(color: Colors.black54, blurRadius: 4),
+                        Shadow(color: Colors.black, blurRadius: 6),
                       ],
                     ),
                   ),
@@ -131,7 +160,7 @@ class PrendaCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 11,
                       height: 1.15,
                     ),
@@ -189,10 +218,10 @@ class PrendaCard extends StatelessWidget {
     );
   }
 
-  Widget _imagen(BuildContext context) {
+  Widget _imagen(Color colorPrincipal) {
     final ruta = prenda.thumbPath ?? prenda.fotoPath;
     final colorFondo =
-        colorDeHex(prenda.colorPrincipal).withValues(alpha: 0.18);
+        colorPrincipal.withValues(alpha: 0.25);
 
     if (ruta != null) {
       return Image.file(
@@ -212,7 +241,7 @@ class PrendaCard extends StatelessWidget {
       alignment: Alignment.center,
       child: Icon(
         _iconoCategoria(prenda.categoria),
-        size: 42,
+        size: 40,
         color: color,
       ),
     );
