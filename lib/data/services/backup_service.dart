@@ -312,6 +312,11 @@ class CopiaSeguridadService {
     var contadorFotos = 0;
     final fotosManifest = (datos['fotos'] as Map?) ?? <String, dynamic>{};
     try {
+      // Crear el directorio fotos/ dentro del temporal de antemano
+      // (usado tanto por el formato v1 como v2).
+      final fotosDir = Directory(p.join(carpetaTemp.path, 'fotos'));
+      await fotosDir.create(recursive: true);
+
       if (fotosManifest.isNotEmpty) {
         // Formato v2+: usar el manifiesto. Cada entrada tiene un ID único
         // que evita colisiones de nombres de archivo.
@@ -325,13 +330,16 @@ class CopiaSeguridadService {
           final extension = p.extension(rutaLogica).isNotEmpty
               ? p.extension(rutaLogica)
               : '.jpg';
-          final nombreEntrada = 'fotos/$idFoto$extension';
-          final f = archive.files.firstWhere(
-            (file) => file.name == nombreEntrada,
-            orElse: () => null,
-          );
+          final nombreArchivo = '$idFoto$extension';
+          ArchiveFile? f;
+          for (final file in archive.files) {
+            if (file.name == 'fotos/$nombreArchivo') {
+              f = file;
+              break;
+            }
+          }
           if (f == null || !f.isFile) continue;
-          final destino = p.join(carpetaTemp.path, nombreEntrada);
+          final destino = p.normalize(p.join(fotosDir.path, nombreArchivo));
           await File(destino).writeAsBytes(f.content as List<int>);
           fotosExtraidas[rutaLogica] = destino;
           contadorFotos++;
@@ -343,7 +351,7 @@ class CopiaSeguridadService {
           if (!f.isFile || !f.name.startsWith('fotos/')) continue;
           if (contadorFotos >= _maxFotos) break;
           final nombreEntrada = f.name;
-          final destino = p.join(carpetaTemp.path, nombreEntrada);
+          final destino = p.join(fotosDir.path, p.basename(nombreEntrada));
           await File(destino).writeAsBytes(f.content as List<int>);
           fotosExtraidas[nombreEntrada] = destino;
           contadorFotos++;
@@ -411,13 +419,14 @@ class CopiaSeguridadService {
               (v) => v.index == valoracionIndex,
               orElse: () => ValoracionOutfit.gusto,
             );
-            await _db.into(_db.valoraciones).insert(Valoraciones.insert(
-              id: Value((mapa['id'] as num?)?.toInt()),
-              fecha: Value(
-                  DateTime.tryParse(mapa['fecha'] as String?) ??
-                      DateTime.now()),
-              idsPrendas: Value(idsPrendas),
-              valoracion: Value(valoracion),
+            await _db.into(_db.valoraciones).insert(ValoracionesCompanion.insert(
+              id: Value((mapa['id'] as num?)?.toInt() ?? 0),
+              fecha: mapa['fecha'] is String
+                  ? DateTime.tryParse(mapa['fecha'] as String) ??
+                      DateTime.now()
+                  : DateTime.now(),
+              idsPrendas: idsPrendas,
+              valoracion: valoracion,
             ));
           }
         }
@@ -449,9 +458,9 @@ class CopiaSeguridadService {
       final todas = await _db.select(_db.items).get();
       for (final prenda in todas) {
         final nuevaFoto = _rutaAdoptada(
-            prenda.fotoPath, fotosExtraidas, fotosDefinitivas);
+            prenda.fotoPath, fotosDefinitivas);
         final nuevoThumb = _rutaAdoptada(
-            prenda.thumbPath, fotosExtraidas, fotosDefinitivas);
+            prenda.thumbPath, fotosDefinitivas);
         if (nuevaFoto != prenda.fotoPath || nuevoThumb != prenda.thumbPath) {
           cambiaron.add(prenda.copyWith(
             fotoPath: Value(nuevaFoto),
@@ -539,9 +548,9 @@ class CopiaSeguridadService {
       s.length > 40 ? '${s.substring(0, 40)}…' : s;
 
   ItemsCompanion _prendaDeJson(
-      Map<String, dynamic> mapa, Map<String, String> fotosTemp) {
-    final fotoNueva = _rutaRestaurada(mapa['fotoPath'], fotosTemp);
-    final thumbNueva = _rutaRestaurada(mapa['thumbPath'], fotosTemp);
+      Map<String, dynamic> mapa, Map<String, String> fotosDefinitivas) {
+    final fotoNueva = _rutaAdoptada(mapa['fotoPath'], fotosDefinitivas);
+    final thumbNueva = _rutaAdoptada(mapa['thumbPath'], fotosDefinitivas);
     return ItemsCompanion.insert(
       id: Value((mapa['id'] as num).toInt()),
       nombre: (mapa['nombre'] as String?)?.trim() ?? 'Prenda',
@@ -579,14 +588,23 @@ class CopiaSeguridadService {
   }
 
   /// Resuelve la ruta definitiva de una foto: si la ruta guardada apunta
-  /// a un archivo temporal de la restauración, devuelve su ubicación
-  /// definitiva; si no, la deja como está.
-  String? _rutaAdoptada(String? actual,
-      Map<String, String> fotosTemp, Map<String, String> fotosDefinitivas) {
+  /// a un archivo de la restauración, devuelve su ubicación definitiva;
+  /// si no, la deja como está.
+  String? _rutaAdoptada(String? actual, Map<String, String> fotosDefinitivas) {
     if (actual == null) return null;
-    for (final entrada in fotosTemp.keys) {
-      if (fotosTemp[entrada] == actual) {
-        return fotosDefinitivas[entrada] ?? actual;
+    // Primero intenta coincidir por la ruta lógica completa (ruta absoluta
+    // original en el dispositivo de exportación).
+    if (fotosDefinitivas.containsKey(actual)) {
+      return fotosDefinitivas[actual];
+    }
+    // Si no, intenta coincidir solo por el nombre de archivo (basename),
+    // útil para copias en formato v1 donde la ruta guardada puede ser
+    // absoluta pero la entrada del ZIP solo tiene el nombre.
+    final basename = p.basename(actual);
+    for (final entrada in fotosDefinitivas.entries) {
+      if (p.basename(entrada.key) == basename ||
+          p.basename(entrada.value) == basename) {
+        return entrada.value;
       }
     }
     return actual;
@@ -644,13 +662,6 @@ class CopiaSeguridadService {
     final carpeta = Directory(p.join(base.path, 'fotos'));
     if (!carpeta.existsSync()) await carpeta.create(recursive: true);
     return carpeta.path;
-  }
-
-  String? _rutaRestaurada(Object? original, Map<String, String> mapa) {
-    if (original is! String || original.isEmpty) return null;
-    // La clave de fotosExtraidas es la ruta lógica (ruta absoluta original),
-    // no el nombre de archivo. Buscar directamente por esa ruta.
-    return mapa[original];
   }
 
   Map<String, dynamic> _prendaAJson(Prenda prenda) => {

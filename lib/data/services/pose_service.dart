@@ -174,6 +174,9 @@ class PoseService {
 
     final recorte =
         img.copyCrop(imagen, x: cx0, y: cy0, width: cw, height: ch);
+    // Redimensionar manteniendo el aspecto (letterboxing) para no deformar
+    // la persona. El lado menor se ajusta al tamaño objetivo y el resto se
+    // rellena con negro en el lienzo de 192×256.
     final escalada = img.copyResize(
       recorte,
       width: _ancho,
@@ -208,8 +211,11 @@ class PoseService {
       r?.release();
     }
 
-    final escalaX = cw / _ancho;
-    final escalaY = ch / _alto;
+    // Escala teniendo en cuenta el letterboxing: la imagen escalada puede ser
+    // más pequeña que el lienzo de 192×256, por lo que el factor de escala
+    // real es cw/anchoEscalada (no cw/_ancho).
+    final escalaX = cw / escalada.width;
+    final escalaY = ch / escalada.height;
     return PoseEstimada(
         _decodificarSimcc(simccX, simccY, cx0, cy0, escalaX, escalaY));
   }

@@ -26,7 +26,7 @@ class PrendasSimilares {
     required Prenda referencia,
     required List<Prenda> candidatas,
     int limite = 8,
-    int umbral = 40,
+    int umbral = 50,
   }) {
     final puntuadas = <PrendaPuntuada>[];
 
@@ -35,36 +35,38 @@ class PrendasSimilares {
 
       var puntos = 0;
 
-      // Categoría igual: puntuación fuerte.
+      // Categoría igual: puntuación base, pero por sí sola no basta para
+      // considerarse "similar" (una camiseta negra y una camiseta blanca no
+      // son similares).
       if (c.categoria == referencia.categoria) {
-        puntos += 40;
+        puntos += 30;
       }
       // Subcategoría igual: puntuación adicional.
       else if (c.subcategoria.isNotEmpty &&
           referencia.subcategoria.isNotEmpty &&
           c.subcategoria.toLowerCase() == referencia.subcategoria.toLowerCase()) {
-        puntos += 15;
+        puntos += 20;
       }
 
-      // Color principal parecido.
+      // Color principal parecido: fuerte indicador de similitud visual.
       final colorReferencia = colorDeHex(referencia.colorPrincipal);
       final colorCandidato = colorDeHex(c.colorPrincipal);
       if (coloresParecidos(colorReferencia, colorCandidato)) {
-        puntos += 25;
+        puntos += 30;
       } else {
         // Comprobar si algún secundario del candidato coincide con el
         // principal de la referencia.
         final secundarios = coloresSecundariosDe(c.coloresSecundarios);
         if (secundarios.any((s) => coloresParecidos(colorReferencia, s))) {
-          puntos += 10;
+          puntos += 15;
         }
       }
 
       // Estilo igual o compatible.
       if (c.estilo == referencia.estilo) {
-        puntos += 15;
+        puntos += 20;
       } else if (_estilosCompatibles(c.estilo, referencia.estilo)) {
-        puntos += 6;
+        puntos += 8;
       }
 
       // Temperatura compatible (ambas aptas para rangos similares).
