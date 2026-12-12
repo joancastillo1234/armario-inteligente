@@ -153,6 +153,12 @@ class AtributosLocales {
         poner('formalidad', 3);
         poner('usos', ['Casual', 'Oficina']);
 
+      case Categoria.sombreros:
+        poner('material', 'Lana fieltro');
+        poner('estilo', Estilo.clasico);
+        poner('formalidad', 3);
+        poner('usos', ['Oficina', 'Formal', 'Paseo']);
+
       case Categoria.gorras:
         poner('material', 'Algodón');
         poner('estilo', Estilo.callejero);

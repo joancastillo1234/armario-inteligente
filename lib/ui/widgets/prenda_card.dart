@@ -232,6 +232,7 @@ class PrendaCard extends StatelessWidget {
         Categoria.calzado => Icons.hiking,
         Categoria.relojes => Icons.watch,
         Categoria.cinturones => Icons.workspaces,
+        Categoria.sombreros => Icons.sailing,
         Categoria.gorras => Icons.sports_baseball,
         Categoria.bufandas => Icons.sailing,
         Categoria.guantes => Icons.back_hand,

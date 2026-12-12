@@ -141,7 +141,11 @@ class SeccionOutfitDiario extends ConsumerWidget {
               child: OutlinedButton.icon(
                 onPressed: () => notificador.otraCombinacion(),
                 icon: const Icon(Icons.shuffle),
-                label: const Text('Otra combinación'),
+                label: const Text(
+                  'Otra combinación',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ],

@@ -99,6 +99,17 @@ class ConjuntoSugerido {
 /// Aprendizaje local y explicable: el perfil de estilo y las valoraciones
 /// de outfits anteriores ajustan la puntuación con bonificaciones y
 /// penalizaciones moderadas, y las decisiones se explican.
+///
+/// Reglas de sastrería clásica aplicadas:
+/// - Reloj obligatorio en el 100 % de los outfits y todos los modos.
+/// - Cinturón bloqueado al color y acabado del zapato (nunca negro con
+///   marrón).
+/// - Sombrero de invierno en frío (normal/formal) o gorra en paseo/deporte
+///   y días soleados.
+/// - Abrigo obligatorio <= 14 °C o mínima <= 8 °C.
+/// - Camisa obligatoria bajo jersey de cuello pico o cárdigan en
+///   formal/normal.
+/// - Rotación: prioriza prendas con más días sin usar.
 class MotorOutfits {
   MotorOutfits({math.Random? aleatorio}) : _aleatorio = aleatorio ?? math.Random();
 
@@ -108,14 +119,8 @@ class MotorOutfits {
   static const int _maxCandidatosPorHueco = 8;
   static const int _maxCombinaciones = 600;
 
-  /// Genera el mejor outfit posible.
-  ///
-  /// - [combinacionesRecientes]: conjuntos exactos usados en el periodo de
-  ///   no-repetición configurado.
-  /// - [evitar]: conjuntos ya mostrados al usuario en esta sesión.
-  /// - [perfil]: preferencias de estilo del usuario (opcional).
-  /// - [combinacionesRechazadas]: conjuntos valorados con «No me gusta».
-  /// - [combinacionesGustadas]: conjuntos valorados con «Me gusta».
+  /// Genera el mejor outfit posible aplicando las reglas de sastrería
+  /// clásica.
   ConjuntoSugerido? generar({
     required List<Prenda> disponibles,
     required ContextoDia contexto,
@@ -129,8 +134,7 @@ class MotorOutfits {
     // 0. Las prendas marcadas como «no encaja con mi estilo» no entran.
     disponibles = disponibles.where((p) => !p.enDescarte).toList();
 
-    // 1. Repartir prendas por rol (la ropa deportiva se decide por
-    //    subcategoría).
+    // 1. Repartir prendas por rol.
     final porRol = <Rol, List<Prenda>>{};
     for (final p in disponibles) {
       var rol = p.categoria.rol;
@@ -166,7 +170,6 @@ class MotorOutfits {
     }
 
     final llueve = contexto.probLluvia >= 50;
-    final frio = contexto.tempMedia < 14;
     final calor = contexto.tempMedia >= 26;
 
     // 3. Pantalones: en calor, preferir bermudas si existen.
@@ -179,13 +182,14 @@ class MotorOutfits {
       explicaciones.add('Con este calor, priorizo bermudas.');
     }
 
-    // 4. Abrigo: obligatorio en frío, opcional en entretiempo.
+    // 4. Abrigo: OBLIGATORIO cuando tempActual <= 14 °C o mínima <= 8 °C.
     final abrigosDisponibles = porRol[Rol.abrigo] ?? const <Prenda>[];
-    final abrigoObligatorio = frio || contexto.tempActual < 12;
+    final abrigoObligatorio =
+        contexto.tempActual <= 14 || contexto.tempMin <= 8;
     final abrigoOpcional = !abrigoObligatorio && contexto.tempMedia < 20;
     if (abrigoObligatorio && abrigosDisponibles.isEmpty) {
-      explicaciones.add('Ojo: hace frío pero no tienes ningún abrigo '
-          'disponible en el armario.');
+      explicaciones.add('Ojo: hace frío pero no tienes ningún abrigo o '
+          'chaqueta disponible en el armario.');
     }
 
     // 5. Candidatos por hueco, ordenados por puntuación individual.
@@ -217,10 +221,10 @@ class MotorOutfits {
           // opción y la puntuación decide si merece la pena.
           if ((abrigoObligatorio || abrigoOpcional) && abrC.isNotEmpty) {
             for (final a in abrC) {
-              candidatos.add(_Comb(t, b, z, a));
+              candidatos.add(_Comb([t], b, z, a));
             }
           } else {
-            candidatos.add(_Comb(t, b, z, null));
+            candidatos.add(_Comb([t], b, z, null));
           }
         }
       }
@@ -228,15 +232,14 @@ class MotorOutfits {
     }
     if (candidatos.isEmpty && abrC.isNotEmpty) {
       for (final a in abrC) {
-        candidatos.add(_Comb(topC.first, botC.first, zapC.first, a));
+        candidatos.add(_Comb([topC.first], botC.first, zapC.first, a));
       }
     }
     if (candidatos.isEmpty) {
-      candidatos.add(_Comb(topC.first, botC.first, zapC.first, null));
+      candidatos.add(_Comb([topC.first], botC.first, zapC.first, null));
     }
 
-    // 7. Puntuar y elegir. La formalidad objetivo combina la ocasión con
-    //    el nivel habitual del usuario, si lo definió.
+    // 7. Puntuar y elegir.
     var objetivo = contexto.ocasion.formalidadObjetivo;
     if (perfil?.formalidadHabitual != null) {
       objetivo = ((objetivo + perfil!.formalidadHabitual!) / 2).round();
@@ -259,8 +262,7 @@ class MotorOutfits {
     conPuntuacion.sort((a, b) => b.$2.compareTo(a.$2));
     if (conPuntuacion.isEmpty) return null;
 
-    // Variedad: si hay casi empate (diferencia menor de 3 puntos), elegir
-    // al azar entre las mejores; si hay un ganador claro, elegirlo siempre.
+    // Variedad: si hay casi empate, elegir al azar entre las mejores.
     final limite = conPuntuacion.first.$2 - 3;
     final empatadas = conPuntuacion.where((c) => c.$2 >= limite).take(5).toList();
     final elegida = empatadas.length > 1
@@ -276,40 +278,104 @@ class MotorOutfits {
       explicaciones.add('Combinación elegida priorizando las prendas que '
           'hace más tiempo que no usas.');
     }
-    // Explicaciones derivadas de la puntuación real de la elegida.
     explicaciones.addAll(razones.take(4));
 
-    // 8. Reloj, cinturón y complementos opcionales.
+    // 8. Accesorios obligatorios y reglas de sastrería clásica.
     final extra = <Rol, List<Prenda>>{};
-    final formalidadConjunto = comb.formalidadMedia;
+    final esFormal = contexto.ocasion == Ocasion.formal ||
+        contexto.ocasion == Ocasion.normal;
+    final modoPaseo = contexto.ocasion == Ocasion.paseo;
+    final modoDeporte = contexto.ocasion == Ocasion.deporte;
+    final frioCuerpo =
+        contexto.sensacion <= 13 || contexto.tempMin <= 8;
+    final soleadoCaluroso = contexto.tempMax >= 24 && !llueve;
 
-    if (relojes.isNotEmpty && formalidadConjunto >= 3) {
-      extra[Rol.reloj] = [relojes.first];
-    }
-    if (cinturones.isNotEmpty && formalidadConjunto >= 3) {
-      extra[Rol.cinturon] = [cinturones.first];
+    // --- RELOJ: OBLIGATORIO en el 100 % de los outfits, todos los modos.
+    final relojesFiltrados = _relojesApta(
+        relojes, contexto, llueve, esFormal, modoPaseo, modoDeporte);
+    if (relojesFiltrados.isNotEmpty) {
+      // Armonizar color de correa con el calzado: prioriza coincidencia.
+      relojesFiltrados.sort((a, b) {
+        final ma = _coherenciaAccesorioZapato(a, comb.shoes);
+        final mb = _coherenciaAccesorioZapato(b, comb.shoes);
+        return mb.compareTo(ma);
+      });
+      extra[Rol.reloj] = [relojesFiltrados.first];
+      explicaciones.add(
+          'Reloj incluido: imprescindible en cualquier estilo de sastrería.');
     }
 
-    final elegidos = <Prenda>[];
-    final caluroso = contexto.tempMax >= 24;
-    final frioExtremo = contexto.tempMax < 8;
-    final despejado = !llueve;
-    for (final p in complementos) {
-      final c = p.categoria;
-      if (caluroso && c == Categoria.gorras && despejado) elegidos.add(p);
-      if (frioExtremo &&
-          (c == Categoria.bufandas || c == Categoria.guantes)) {
-        elegidos.add(p);
-      }
-      if (c == Categoria.gafas && despejado && contexto.tempMax >= 18) {
-        elegidos.add(p);
-      }
-      if (elegidos.length >= 2) break;
+    // --- CINTURÓN: BLOQUEADO al color y acabado del zapato.
+    final cinturonValido = _cinturonParaZapato(cinturones, comb.shoes);
+    if (cinturonValido != null) {
+      extra[Rol.cinturon] = [cinturonValido];
+      explicaciones.add(
+          'Cinturón a juego del calzado: mismo color y acabado.');
     }
-    if (elegidos.isNotEmpty) extra[Rol.complemento] = elegidos;
+
+    // --- SOMBRERO / GORRA según clima y modo.
+    final complementosSeleccionados = <Prenda>[];
+    if (frioCuerpo && esFormal) {
+      final sombreros = complementos
+          .where((p) =>
+              p.categoria == Categoria.sombreros && _aptaTemperatura(p, contexto))
+          .toList();
+      if (sombreros.isNotEmpty) {
+        final referencia = (comb.abrigo ?? comb.bottom);
+        sombreros.sort((a, b) {
+          final ma = _armoniaConSecundarios(
+              colorDeHex(a.colorPrincipal), a.coloresSecundarios,
+              colorDeHex(referencia.colorPrincipal),
+              referencia.coloresSecundarios);
+          final mb = _armoniaConSecundarios(
+              colorDeHex(b.colorPrincipal), b.coloresSecundarios,
+              colorDeHex(referencia.colorPrincipal),
+              referencia.coloresSecundarios);
+          return mb.compareTo(ma);
+        });
+        complementosSeleccionados.add(sombreros.first);
+        explicaciones.add(
+            'Sombrero de invierno: armoniza con el abrigo o el pantalón.');
+      }
+    } else if ((modoPaseo || modoDeporte || soleadoCaluroso) && !frioCuerpo) {
+      final gorras = complementos
+          .where((p) =>
+              p.categoria == Categoria.gorras && _aptaTemperatura(p, contexto))
+          .toList();
+      if (gorras.isNotEmpty) {
+        complementosSeleccionados.add(gorras.first);
+        explicaciones.add('Gorra adecuada al conjunto y al día soleado.');
+      }
+    }
+    if (complementosSeleccionados.isNotEmpty) {
+      extra[Rol.complemento] = complementosSeleccionados;
+    }
+
+    // --- CAMISA debajo de jersey de cuello pico o cárdigan (formal/normal).
+    final topExterno = comb.top.last;
+    final necesitaCamisa = esFormal &&
+        (_esJerseyCuelloPico(topExterno) || _esCardigan(topExterno));
+    List<Prenda> parteSuperiorFinal = List<Prenda>.from(comb.top);
+    if (necesitaCamisa) {
+      final camisas = porRol[Rol.parteSuperior]
+          ?.where((p) =>
+              p.categoria == Categoria.camisas &&
+              p.id != topExterno.id &&
+              _aptaTemperatura(p, contexto) &&
+              _aptaLluvia(p))
+          .toList() ??
+          const <Prenda>[];
+      if (camisas.isNotEmpty) {
+        // La camisa va por dentro (última de la lista = más interna), tras
+        // el jersey/cárdigan exterior.
+        parteSuperiorFinal = [...comb.top, camisas.first];
+        explicaciones.add(
+            'Camisa debajo del jersey: nunca el cuello pico sobre la piel.');
+      }
+    }
 
     final resultado = <Rol, List<Prenda>>{
-      Rol.parteSuperior: [comb.top],
+      Rol.parteSuperior: parteSuperiorFinal,
       Rol.parteInferior: [comb.bottom],
       Rol.calzado: [comb.shoes],
       if (comb.abrigo != null) Rol.abrigo: [comb.abrigo!],
@@ -324,12 +390,86 @@ class MotorOutfits {
     );
   }
 
+  // ------------------------------------------------------------------
+  // Reglas de sastrería clásica: helpers
+  // ------------------------------------------------------------------
+
+  /// Relojes aptos, filtrados por estilo según el modo de ocasión.
+  List<Prenda> _relojesApta(List<Prenda> relojes, ContextoDia c, bool llueve,
+      bool esFormal, bool modoPaseo, bool modoDeporte) {
+    return relojes.where((p) {
+      if (!_aptaTemperatura(p, c) || !_aptaLluvia(p)) return false;
+      final estiloOk = esFormal
+          ? p.estilo == Estilo.clasico ||
+              (p.material ?? '').toLowerCase().contains('piel') ||
+              (p.material ?? '').toLowerCase().contains('acero')
+          : modoPaseo || modoDeporte
+              ? p.estilo == Estilo.deportivo ||
+                  (p.material ?? '').toLowerCase().contains('caucho') ||
+                  (p.material ?? '').toLowerCase().contains('silicona')
+              : true;
+      return estiloOk;
+    }).toList();
+  }
+
+  /// Coherencia entre un accesorio (correa de reloj o cinturón) y el
+  /// calzado: mismo color y acabado.
+  double _coherenciaAccesorioZapato(Prenda accesorio, Prenda zapato) {
+    final colorAcc = colorDeHex(accesorio.colorPrincipal);
+    final colorZap = colorDeHex(zapato.colorPrincipal);
+    double puntaje = 0;
+    if (coloresParecidos(colorAcc, colorZap)) puntaje += 10;
+    if (esColorNeutro(colorAcc) && esColorNeutro(colorZap)) {
+      final (_, _, la) = hslDeColor(colorAcc);
+      final (_, _, lb) = hslDeColor(colorZap);
+      if ((la - lb).abs() < 0.25) puntaje += 8;
+    }
+    final matAcc = (accesorio.material ?? '').toLowerCase();
+    final matZap = (zapato.material ?? '').toLowerCase();
+    final anteAcc = matAcc.contains('ante') || matAcc.contains('serraje');
+    final anteZap = matZap.contains('ante') || matZap.contains('serraje');
+    if (anteAcc == anteZap) puntaje += 6;
+    return puntaje;
+  }
+
+  /// Cinturón que coincida obligatoriamente con el color y acabado del
+  /// zapato. Devuelve null si no hay ninguno válido (nunca negro con
+  /// marrón).
+  Prenda? _cinturonParaZapato(List<Prenda> cinturones, Prenda zapato) {
+    final colorZap = colorDeHex(zapato.colorPrincipal);
+    final matZap = (zapato.material ?? '').toLowerCase();
+    final anteZap = matZap.contains('ante') || matZap.contains('serraje');
+
+    final validos = cinturones.where((c) {
+      final colorC = colorDeHex(c.colorPrincipal);
+      final coincideColor = coloresParecidos(colorC, colorZap) ||
+          (esColorNeutro(colorC) && esColorNeutro(colorZap) &&
+              (hslDeColor(colorC).$3 - hslDeColor(colorZap).$3).abs() < 0.25);
+      final matC = (c.material ?? '').toLowerCase();
+      final anteC = matC.contains('ante') || matC.contains('serraje');
+      final coincideAcabado = anteC == anteZap;
+      return coincideColor && coincideAcabado;
+    }).toList();
+
+    if (validos.isEmpty) return null;
+    validos.sort((a, b) => _puntosRotacion(b).compareTo(_puntosRotacion(a)));
+    return validos.first;
+  }
+
+  bool _esJerseyCuelloPico(Prenda p) =>
+      p.categoria == Categoria.jerseys &&
+      (p.cuello?.toLowerCase().contains('pico') == true ||
+          p.cuello?.toLowerCase().contains('v-neck') == true ||
+          p.cuello?.toLowerCase().contains('v neck') == true);
+
+  bool _esCardigan(Prenda p) =>
+      p.categoria == Categoria.jerseys &&
+      (p.nombre.toLowerCase().contains('cárdigan') ||
+          p.nombre.toLowerCase().contains('cardigan') ||
+          p.subcategoria.toLowerCase().contains('cárdigan') ||
+          p.subcategoria.toLowerCase().contains('cardigan'));
+
   /// Armonía entre dos prendas incluyendo sus colores secundarios.
-  ///
-  /// Si los colores principales combinan bien, se queda esa puntuación.
-  /// Si chocan, comprueba los secundarios: una prenda con un acento que
-  /// combine con la otra no se castiga tanto. Sin secundarios es
-  /// idéntica a [puntuacionArmoniaColor].
   double _armoniaConSecundarios(
     Color principalA,
     String secundariosCsvA,
@@ -350,33 +490,28 @@ class MotorOutfits {
 
     var mejorSecundario = double.negativeInfinity;
     for (final sa in secundariosA) {
-      mejorSecundario =
-          math.max(mejorSecundario, puntuacionArmoniaColor(sa, principalB));
+      mejorSecundario = math.max(mejorSecundario, puntuacionArmoniaColor(sa, principalB));
       for (final sb in secundariosB) {
-        mejorSecundario =
-            math.max(mejorSecundario, puntuacionArmoniaColor(sa, sb));
+        mejorSecundario = math.max(mejorSecundario, puntuacionArmoniaColor(sa, sb));
       }
     }
     for (final sb in secundariosB) {
-      mejorSecundario =
-          math.max(mejorSecundario, puntuacionArmoniaColor(principalA, sb));
+      mejorSecundario = math.max(mejorSecundario, puntuacionArmoniaColor(principalA, sb));
     }
 
     if (mejorSecundario == double.negativeInfinity) return base;
-    // Mitiga el choque proporcionalmente a lo bien que combinan los acentos.
     return base * 0.5 + mejorSecundario * 0.5;
   }
 
   /// Ordena prendas de un hueco por idoneidad individual y limita el número.
   List<Prenda> _ordenados(List<Prenda>? prendas, ContextoDia c, bool llueve) {
     if (prendas == null || prendas.isEmpty) return const [];
-    final puntuadas = <(Prenda, double)>[];
+    List<(Prenda, double)> puntuadas = [];
     for (final p in prendas) {
       if (!_aptaTemperatura(p, c)) continue;
       if (llueve && !_aptaLluvia(p)) continue;
       puntuadas.add((p, _puntosRotacion(p)));
     }
-    // Mezcla aleatoria para variedad entre puntuaciones iguales.
     puntuadas.shuffle(_aleatorio);
     puntuadas.sort((a, b) => b.$2.compareTo(a.$2));
     return puntuadas.map((e) => e.$1).toList();
@@ -426,7 +561,7 @@ class MotorOutfits {
   /// Penalización/bonificación por formalidad frente a la ocasión.
   double _puntosFormalidad(Prenda p, int objetivo) {
     final diff = (p.formalidad - objetivo).abs();
-    if (diff > 2) return -60; // incoherente: casi descartada
+    if (diff > 2) return -60;
     return -diff * 6;
   }
 
@@ -453,8 +588,9 @@ class MotorOutfits {
     Set<Set<int>> combinacionesRechazadas = const {},
     Set<Set<int>> combinacionesGustadas = const {},
   }) {
-    final prendas = [
-      combinacion.top,
+    // Todas las prendas puntuables, incluidas las capas de parte superior.
+    final prendas = <Prenda>[
+      ...combinacion.top,
       combinacion.bottom,
       combinacion.shoes,
       if (combinacion.abrigo != null) combinacion.abrigo!,
@@ -472,13 +608,12 @@ class MotorOutfits {
         puntos -= 10;
       }
 
-      // Prenda favorita del usuario: bonificación directa, con o sin
-      // perfil configurado.
+      // Prenda favorita del usuario.
       if (p.favorita) {
         puntos += 12;
       }
 
-      // Preferencias del perfil (explicables y moderadas).
+      // Preferencias del perfil.
       if (perfil != null) {
         final colorP = colorDeHex(p.colorPrincipal);
         if (perfil.coloresEvitar
@@ -524,7 +659,7 @@ class MotorOutfits {
       }
     }
 
-    // Valoraciones anteriores del usuario: aprendizaje local explicable.
+    // Valoraciones anteriores del usuario.
     if (combinacionesRechazadas.any((r) =>
         r.length == combinacion.ids.length &&
         r.containsAll(combinacion.ids))) {
@@ -538,36 +673,37 @@ class MotorOutfits {
       razones.add('Parecida a una combinación que te gustó.');
     }
 
-    // Compatibilidad de estilos entre la parte superior y el calzado y el
-    // abrigo.
+    // Compatibilidad de estilos entre la parte superior (prenda externa),
+    // el calzado y el abrigo.
+    final topExterno = combinacion.top.last;
     for (final par in [
-      (combinacion.top.estilo, combinacion.shoes.estilo),
+      (topExterno.estilo, combinacion.shoes.estilo),
       if (combinacion.abrigo != null)
-        (combinacion.top.estilo, combinacion.abrigo!.estilo),
+        (topExterno.estilo, combinacion.abrigo!.estilo),
       if (combinacion.abrigo != null)
         (combinacion.shoes.estilo, combinacion.abrigo!.estilo),
     ]) {
       puntos += _estiloPuntos[par] ?? 0;
     }
 
-    // Armonía de colores.
+    // Armonía de colores: parte superior externa con pantalón y abrigo.
     puntos += _armoniaConSecundarios(
-        colorDeHex(combinacion.top.colorPrincipal),
-        combinacion.top.coloresSecundarios,
+        colorDeHex(topExterno.colorPrincipal),
+        topExterno.coloresSecundarios,
         colorDeHex(combinacion.bottom.colorPrincipal),
         combinacion.bottom.coloresSecundarios);
     puntos += bonificacionContrasteVertical(
-        colorDeHex(combinacion.top.colorPrincipal),
+        colorDeHex(topExterno.colorPrincipal),
         colorDeHex(combinacion.bottom.colorPrincipal));
     if (combinacion.abrigo != null) {
       puntos += _armoniaConSecundarios(
           colorDeHex(combinacion.abrigo!.colorPrincipal),
           combinacion.abrigo!.coloresSecundarios,
-          colorDeHex(combinacion.top.colorPrincipal),
-          combinacion.top.coloresSecundarios);
+          colorDeHex(topExterno.colorPrincipal),
+          topExterno.coloresSecundarios);
     }
 
-    // Complemento por lluvia: calzado impermeable o botas ayudan.
+    // Complemento por lluvia.
     if (contexto.probLluvia >= 50) {
       final sub = combinacion.shoes.subcategoria.toLowerCase();
       if (sub.contains('impermeable') ||
@@ -576,8 +712,6 @@ class MotorOutfits {
         puntos += 8;
       }
     }
-
-    // Abrigo impermeable con lluvia.
     if (contexto.probLluvia >= 50 && combinacion.abrigo != null) {
       final sub = combinacion.abrigo!.subcategoria.toLowerCase();
       if (sub.contains('impermeable') || sub.contains('chubasquero')) {
@@ -592,13 +726,9 @@ class MotorOutfits {
             r.length == ids.length && r.containsAll(ids));
     var parcial = false;
     if (repetida) {
-      // Penalización fuerte pero no excluyente: si no hay alternativa
-      // mejor, se aceptará como repetición parcial.
       puntos -= 80;
       parcial = true;
     }
-
-    // Bonus si el conjunto exacto nunca se ha usado.
     if (!repetida && combinacionesRecientes.isNotEmpty) {
       final nueva =
           !combinacionesRecientes.any((r) => r.containsAll(ids));
@@ -610,23 +740,31 @@ class MotorOutfits {
 }
 
 /// Combinación interna de prendas principales.
+///
+/// [top] es una lista para permitir capas (por ejemplo, camisa bajo un
+/// jersey de cuello pico). La última prenda de la lista es la más externa
+/// (la visible).
 class _Comb {
   _Comb(this.top, this.bottom, this.shoes, this.abrigo);
 
-  final Prenda top;
+  final List<Prenda> top;
   final Prenda bottom;
   final Prenda shoes;
   final Prenda? abrigo;
 
   Set<int> get ids => {
-        top.id,
+        ...top.map((p) => p.id),
         bottom.id,
         shoes.id,
         if (abrigo != null) abrigo!.id,
       };
 
   double get formalidadMedia {
-    final lista = [top.formalidad, bottom.formalidad, shoes.formalidad];
+    final lista = <double>[
+      ...top.map((p) => p.formalidad.toDouble()),
+      bottom.formalidad.toDouble(),
+      shoes.formalidad.toDouble(),
+    ];
     return lista.reduce((a, b) => a + b) / lista.length;
   }
 }

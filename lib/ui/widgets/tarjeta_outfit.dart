@@ -38,16 +38,28 @@ class TarjetaOutfit extends StatelessWidget {
     final esquema = Theme.of(context).colorScheme;
     final tokens = context.tokens;
     final oscuro = Theme.of(context).brightness == Brightness.dark;
-    final principales = [
+
+    // Orden visual de sastrería clásica, de arriba a abajo:
+    // Sombrero/Gorra → Abrigo → Americana/Cárdigan → Jersey → Camisa →
+    // Pantalón → Zapatos → Cinturón → Reloj.
+    final sombrerosYGorras = <Prenda>[
+      ...?porRol[Rol.complemento]?.where((p) =>
+          p.categoria == Categoria.sombreros ||
+          p.categoria == Categoria.gorras),
+    ];
+    final principales = <Prenda>[
+      ...sombrerosYGorras,
+      ...?porRol[Rol.abrigo],
+      // parteSuperior ya llega ordenada del motor: prenda externa primero
+      // (ej. Jersey), luego la interna (ej. Camisa debajo).
       ...?porRol[Rol.parteSuperior],
       ...?porRol[Rol.parteInferior],
       ...?porRol[Rol.calzado],
-      ...?porRol[Rol.abrigo],
     ];
-    final accesorios = [
-      ...?porRol[Rol.reloj],
+    // Cinturón antes que el reloj, a juego del calzado.
+    final accesorios = <Prenda>[
       ...?porRol[Rol.cinturon],
-      ...?porRol[Rol.complemento],
+      ...?porRol[Rol.reloj],
     ];
 
     return Container(

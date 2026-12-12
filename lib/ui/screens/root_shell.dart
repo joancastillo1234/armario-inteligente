@@ -96,27 +96,27 @@ class _RootShellState extends ConsumerState<RootShell> {
         const NavigationRailDestination(
           icon: Icon(Icons.home_outlined),
           selectedIcon: Icon(Icons.home),
-          label: Text('Inicio'),
+          label: Text('Inicio', maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         const NavigationRailDestination(
           icon: Icon(Icons.checkroom_outlined),
           selectedIcon: Icon(Icons.checkroom),
-          label: Text('Armario'),
+          label: Text('Armario', maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         NavigationRailDestination(
           icon: _iconoConjuntos(false),
           selectedIcon: _iconoConjuntos(true),
-          label: const Text('Conjuntos'),
+          label: const Text('Conjuntos', maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         const NavigationRailDestination(
           icon: Icon(Icons.calendar_month_outlined),
           selectedIcon: Icon(Icons.calendar_month),
-          label: Text('Calendario'),
+          label: Text('Calendario', maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         const NavigationRailDestination(
           icon: Icon(Icons.person_outline),
           selectedIcon: Icon(Icons.person),
-          label: Text('Perfil'),
+          label: Text('Perfil', maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ];
 
