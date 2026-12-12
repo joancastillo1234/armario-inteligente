@@ -835,12 +835,14 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 if (ruta != null && !_iaCargando)
                   OutlinedButton.icon(
                     onPressed: () async {
+                      // El clasificador local SIEMPRE corre primero: sin
+                      // conexión, sin clave.
+                      await _analizarLocal();
+                      // Si el usuario configuró su propia IA, se intenta como
+                      // complemento opcional (nunca bloquea).
                       final config = ref.read(configIAProvider).value;
                       if (config != null && config.valida) {
                         await _analizarConIA();
-                        if (_sugerencia == null) await _analizarLocal();
-                      } else {
-                        await _analizarLocal();
                       }
                     },
                     icon: const Icon(Icons.auto_awesome, size: 18),
@@ -910,14 +912,15 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         });
       }
       await _detectarColoresDeFoto();
-      // IA del usuario si está configurada; si no, clasificador local
-      // integrado (sin conexión ni clave).
+      // El clasificador local SIEMPRE corre primero: sin conexión, sin clave,
+      // gratis. Es el análisis base para todo el mundo, con o sin IA
+      // configurada.
+      await _analizarLocal();
+      // Si el usuario configuró su propia IA, se intenta como complemento
+      // opcional (nunca bloquea: si falla, el local ya dejó la ficha completa).
       final config = ref.read(configIAProvider).value;
       if (config != null && config.valida) {
         await _analizarConIA(auto: true);
-        if (_sugerencia == null) await _analizarLocal();
-      } else {
-        await _analizarLocal();
       }
     } catch (e) {
       if (mounted) {
@@ -1175,13 +1178,20 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       if (!mounted) return;
       setState(() {
         _iaCargando = false;
-        _errorIA = '${e.titulo}: ${e.mensaje}';
+        // La IA externa es solo un complemento: si el clasificador local ya
+        // dio resultado (_sugerencia != null), no molestamos al usuario con
+        // un error de conexión del proveedor. La ficha ya está completa.
+        if (_sugerencia == null && !auto) {
+          _errorIA = '${e.titulo}: ${e.mensaje}';
+        }
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _iaCargando = false;
-        _errorIA = 'Error inesperado: $e';
+        if (_sugerencia == null && !auto) {
+          _errorIA = 'Error inesperado: $e';
+        }
       });
     }
   }
