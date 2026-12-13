@@ -17,7 +17,7 @@ abstract final class BuildInfo {
 
   static const String version = String.fromEnvironment(
     'BUILD_VERSION',
-    defaultValue: '0.4.0+3010',
+    defaultValue: '0.5.0+3011',
   );
 
   static const String fecha = String.fromEnvironment(
