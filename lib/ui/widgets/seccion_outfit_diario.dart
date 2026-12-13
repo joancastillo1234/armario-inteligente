@@ -79,8 +79,9 @@ class SeccionOutfitDiario extends ConsumerWidget {
       );
     }
 
-    // No hay prendas suficientes.
+    // No hay prendas suficientes: explica exactamente qué falta.
     if (estado.sugerido == null) {
+      final faltan = estado.diagnostico;
       return Card(
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -89,10 +90,21 @@ class SeccionOutfitDiario extends ConsumerWidget {
               const Icon(Icons.checkroom, size: 44),
               const SizedBox(height: 12),
               const Text(
-                'Necesitas al menos una prenda de la parte superior, una '
-                'inferior y calzado disponibles para crear outfits.',
+                'Todavía no puedo cerrar un conjunto',
                 textAlign: TextAlign.center,
+                style: TextStyle(fontWeight: FontWeight.w700),
               ),
+              const SizedBox(height: 8),
+              for (final requisito in faltan)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    '· ${requisito.mensaje}'
+                    '${requisito.detalle == null ? '' : '. ${requisito.detalle}'}',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
             ],
           ),
         ),
@@ -118,6 +130,7 @@ class SeccionOutfitDiario extends ConsumerWidget {
         TarjetaOutfit(
           porRol: sugerido.porRol,
           explicaciones: sugerido.explicaciones,
+          pendientes: sugerido.pendientes,
           titulo: 'Perfecto para hoy',
           subtitulo: sugerido.explicaciones.isEmpty
               ? 'Elegido según el tiempo y tu rotación'

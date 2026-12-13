@@ -19,6 +19,9 @@ abstract final class AppTheme {
   /// Champagne tostado: versión con contraste AA sobre fondos claros.
   static const Color champagneOscuro = Color(0xFF96632F);
 
+  /// Latón: acento editorial para destacados (cifras, líneas, iconos).
+  static const Color laton = Color(0xFF9C7A3C);
+
   /// Confirmaciones y datos verificados.
   static const Color exito = Color(0xFF4CAF7D);
 
@@ -36,36 +39,39 @@ abstract final class AppTheme {
 
     final texto = ThemeData(brightness: brillo).textTheme;
 
-    // Noir cálido: negro con temperatura, sin azul.
-    final fondo = oscuro ? const Color(0xFF100E0C) : const Color(0xFFF8F4EF);
-    final superficie = oscuro ? const Color(0xFF1A1714) : Colors.white;
+    // Editorial cálido: marfil/piedra en claro; tinta con temperatura en
+    // oscuro (nunca negro puro ni azul).
+    final fondo = oscuro ? const Color(0xFF161310) : const Color(0xFFF5F1EA);
+    final superficie = oscuro ? const Color(0xFF1E1B16) : const Color(0xFFFDFBF7);
     final esquemaAjustado = esquema.copyWith(
-      primary: oscuro ? champagne : champagneOscuro,
+      primary: oscuro ? champagne : laton,
       onPrimary: oscuro ? const Color(0xFF2A1B08) : Colors.white,
       primaryContainer:
-          oscuro ? const Color(0xFF4A3620) : const Color(0xFFF4E3CE),
+          oscuro ? const Color(0xFF4A3620) : const Color(0xFFF1E4CE),
       onPrimaryContainer:
-          oscuro ? const Color(0xFFF6E4CD) : const Color(0xFF37270F),
+          oscuro ? const Color(0xFFF6E4CD) : const Color(0xFF3A2A12),
       secondary: esquema.secondary,
       surface: superficie,
       surfaceContainerLowest: superficie,
-      surfaceContainerLow: oscuro ? const Color(0xFF201C18) : Colors.white,
+      surfaceContainerLow: oscuro ? const Color(0xFF242019) : const Color(0xFFF9F6F0),
       surfaceContainer:
-          oscuro ? const Color(0xFF262119) : const Color(0xFFF3EDE5),
+          oscuro ? const Color(0xFF2B271F) : const Color(0xFFEFE9DF),
       surfaceContainerHigh:
-          oscuro ? const Color(0xFF2D2720) : const Color(0xFFEFE7DC),
-      onSurface: oscuro ? const Color(0xFFEFE8DF) : const Color(0xFF1D1A16),
+          oscuro ? const Color(0xFF332E25) : const Color(0xFFEAE2D4),
+      onSurface: oscuro ? const Color(0xFFF1EAE0) : const Color(0xFF241F1A),
       onSurfaceVariant:
-          oscuro ? const Color(0xFFC9BFB2) : const Color(0xFF5C554B),
-      outline: oscuro ? const Color(0xFF8C8377) : const Color(0xFF837A6D),
+          oscuro ? const Color(0xFFC9BFB2) : const Color(0xFF5D554A),
+      outline: oscuro ? const Color(0xFF8C8377) : const Color(0xFF83796C),
     );
 
-    // Voz de marca para titulares y cifras.
-    TextStyle? marca(TextStyle? estilo, {FontWeight? peso}) => estilo
-        ?.copyWith(
+    // Voz de marca para titulares y cifras (tipo editorial display).
+    TextStyle? marca(TextStyle? estilo, {FontWeight? peso, double? tamano}) =>
+        estilo?.copyWith(
           fontFamily: 'Outfit',
           fontWeight: peso ?? FontWeight.w600,
-          letterSpacing: -0.3,
+          letterSpacing: -0.6,
+          height: 1.05,
+          fontSize: tamano ?? estilo.fontSize,
           color: esquemaAjustado.onSurface,
         );
 
@@ -76,27 +82,33 @@ abstract final class AppTheme {
       fontFamily: 'Inter',
       extensions: [tokens],
       textTheme: texto.copyWith(
-        displayLarge: marca(texto.displayLarge, peso: FontWeight.w700),
-        displayMedium: marca(texto.displayMedium, peso: FontWeight.w700),
-        displaySmall: marca(texto.displaySmall, peso: FontWeight.w700),
-        headlineLarge: marca(texto.headlineLarge, peso: FontWeight.w700),
-        headlineMedium: marca(texto.headlineMedium),
-        headlineSmall: marca(texto.headlineSmall, peso: FontWeight.w700),
-        titleLarge: marca(texto.titleLarge, peso: FontWeight.w700),
-        titleMedium: marca(texto.titleMedium),
+        displayLarge: marca(texto.displayLarge, peso: FontWeight.w700,
+            tamano: 56),
+        displayMedium: marca(texto.displayMedium, peso: FontWeight.w700,
+            tamano: 44),
+        displaySmall: marca(texto.displaySmall, peso: FontWeight.w700,
+            tamano: 38),
+        headlineLarge: marca(texto.headlineLarge, peso: FontWeight.w700,
+            tamano: 30),
+        headlineMedium: marca(texto.headlineMedium, tamano: 26),
+        headlineSmall: marca(texto.headlineSmall, peso: FontWeight.w700,
+            tamano: 22),
+        titleLarge: marca(texto.titleLarge, peso: FontWeight.w700, tamano: 19),
+        titleMedium: marca(texto.titleMedium, tamano: 16),
         titleSmall: marca(texto.titleSmall)
             ?.copyWith(letterSpacing: 0, color: esquemaAjustado.onSurface),
-        bodyLarge: texto.bodyLarge?.copyWith(height: 1.45),
-        bodyMedium: texto.bodyMedium?.copyWith(height: 1.45),
-        bodySmall: texto.bodySmall?.copyWith(height: 1.35),
+        bodyLarge: texto.bodyLarge?.copyWith(height: 1.5),
+        bodyMedium: texto.bodyMedium?.copyWith(height: 1.5),
+        bodySmall: texto.bodySmall?.copyWith(height: 1.4),
         labelLarge: texto.labelLarge?.copyWith(
           fontFamily: 'Outfit',
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.2,
+          letterSpacing: 0.3,
         ),
         labelMedium: texto.labelMedium?.copyWith(
           fontFamily: 'Outfit',
           fontWeight: FontWeight.w500,
+          letterSpacing: 0.2,
         ),
       ),
       appBarTheme: AppBarTheme(

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
+import '../../data/services/analisis_prenda_service.dart';
 import '../../data/services/clasificador_local.dart';
 import '../../data/services/reconocimiento_service.dart';
 import '../../domain/models/enums.dart';
@@ -66,6 +67,10 @@ class _Pendiente {
   double? confianzaIA;
   List<HipotesisPrenda> alternativas = const [];
   bool colorEditadoManual = false;
+
+  /// Verdadero cuando el usuario escribió el nombre a mano; en ese caso el
+  /// análisis nunca lo sobreescribe.
+  bool nombreEditadoManual = false;
 
   EstadoPendiente estado = EstadoPendiente.esperando;
   String? error;
@@ -410,7 +415,10 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                   enabled: !item.estado.ocupado,
                   decoration: const InputDecoration(
                       labelText: 'Nombre', isDense: true),
-                  onChanged: (v) => item.nombre = v,
+                  onChanged: (v) {
+                    item.nombre = v;
+                    item.nombreEditadoManual = true;
+                  },
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -696,7 +704,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
     if (mounted) setState(() => _procesando = false);
   }
 
-  /// Prepara y analiza UNA fotografía con el clasificador local (ONNX),
+  /// Prepara y analiza UNA fotografía con el pipeline único local (ONNX),
   /// actualizando su estado en pantalla.
   Future<void> _procesarItem(_Pendiente item) async {
     void refrescar() {
@@ -711,37 +719,22 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
       final r = await servicio.preparar(item.rutaOrigen, nombre: item.nombre);
       item.fotoPath = r.foto;
       item.thumbPath = r.miniatura;
-
-      // 2. Color local (separando el fondo cuando se puede).
-      final analisis = await servicio.analizarColoresArchivo(r.foto);
-      if (analisis != null && !item.colorEditadoManual) {
-        item.principal = colorDeHex(analisis.$1);
-        item.secundarios
-          ..clear()
-          ..addAll(analisis.$2.map(colorDeHex).take(3));
-      }
       item.estado = EstadoPendiente.analizandoIA;
       refrescar();
 
-      // 3. Clasificador local integrado (ONNX).
-      final clasificador = await ClasificadorLocal.cargar();
-      if (clasificador == null) {
-        item.estado = EstadoPendiente.error;
-        item.error = ClasificadorLocal.mensajeEstado ??
-            'El modelo local no está disponible.';
-        refrescar();
-        return;
+      // 2. Pipeline único: segmentación + paleta + corte + CLIP + nombre.
+      final bytes = await servicio.leerBytes(r.foto);
+      final pipeline =
+          await AnalisisPrendaService(servicio).analizar(bytes);
+      final colores = pipeline.colores;
+      if (!item.colorEditadoManual) {
+        item.principal = colorDeHex(colores.$1);
+        item.secundarios
+          ..clear()
+          ..addAll(colores.$2.map(colorDeHex).take(3));
       }
-      // Clasificar el recorte de la prenda si hay recuadro disponible.
-      var bytes = await File(r.foto).readAsBytes();
-      try {
-        final analisis = await servicio.analizarColoresArchivo(r.foto);
-        if (analisis != null && analisis.recto != null) {
-          bytes = await servicio.recortarSegunRecto(bytes, analisis.recto!);
-        }
-      } catch (_) {}
-      final resultado = await clasificador.analizar(bytes);
-      switch (resultado) {
+
+      switch (pipeline.reconocimiento) {
         case final AnalisisLocalOk ok:
           final sugerencia = SugerenciaReconocimiento()
             ..esLocal = true
@@ -753,11 +746,11 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
           _aplicarSugerencia(item, sugerencia);
           item.confianzaIA = ok.confianza;
           item.alternativas = ok.alternativas;
-          // Nombre compuesto: tipo de prenda + color detectado.
-          final colorNombre = nombreDeColor(item.principal);
-          item.nombre = colorNombre == null
-              ? _mayuscula(ok.nombre)
-              : _mayuscula('${ok.nombre} ${colorNombre.toLowerCase()}'.trim());
+          // Nombre combinado: solo si la detección es fiable y el usuario
+          // no lo ha editado a mano.
+          if (!item.nombreEditadoManual && pipeline.nombreSugerido != null) {
+            item.nombre = _mayuscula(pipeline.nombreSugerido!);
+          }
           item.error = ok.confianza < ClasificadorLocal.umbralFiable
               ? 'Confianza baja (${(ok.confianza * 100).round()}%): '
                   'revisa el tipo antes de guardar.'
@@ -773,6 +766,18 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
               (error.detalle == null ? '' : ' (${error.detalle})');
           refrescar();
           return;
+        case null:
+          item.estado = EstadoPendiente.error;
+          item.error = 'El modelo local no está disponible: '
+              'revisa la instalación de la app.';
+          refrescar();
+          return;
+      }
+      // Atributos inferidos por reglas, solo donde el usuario no escribió.
+      _aplicarAtributos(item, pipeline.atributos);
+      if (!colores.fondoSeparado) {
+        item.error = 'No pude separar la prenda del fondo: '
+            'revisa el color y el tipo detectados.';
       }
       item.estado = EstadoPendiente.listo;
       refrescar();
@@ -781,6 +786,28 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
       item.error = 'No se pudo procesar la imagen: $e';
       refrescar();
     }
+  }
+
+  /// Rellena los atributos inferidos por reglas locales, sin pisar lo que
+  /// el usuario haya corregido a mano.
+  void _aplicarAtributos(_Pendiente item, Map<String, Object> atributos) {
+    void poner(String clave, void Function(Object) aplicar) {
+      final valor = atributos[clave];
+      if (valor == null) return;
+      aplicar(valor);
+    }
+
+    poner('material', (v) => item.material = v as String);
+    poner('manga', (v) => item.manga = v as String);
+    poner('cuello', (v) => item.cuello = v as String);
+    poner('corte', (v) => item.corte = v as String);
+    poner('ajuste', (v) => item.ajuste = v as String);
+    poner('longitud', (v) => item.longitud = v as String);
+    poner('cierre', (v) => item.cierre = v as String);
+    poner('estampado', (v) => item.estampado = v as String);
+    poner('textura', (v) => item.textura = v as String);
+    poner('estilo', (v) => item.estilo = v as Estilo);
+    poner('formalidad', (v) => item.formalidad = (v as int).toDouble());
   }
 
   /// Aplica una sugerencia IA a la ficha pendiente, campo a campo.

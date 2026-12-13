@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/models/enums.dart';
+import '../../domain/outfit/capas.dart';
+import '../../domain/outfit/motor_outfits.dart';
 import 'dialogo_paleta.dart';
 
 /// Tarjeta de outfit al estilo de la referencia premium: banda con
@@ -22,6 +24,7 @@ class TarjetaOutfit extends StatelessWidget {
     this.chip,
     this.etiquetaEstilo,
     this.porcentajeEstilo,
+    this.pendientes = const [],
   });
 
   final Map<Rol, List<Prenda>> porRol;
@@ -41,34 +44,30 @@ class TarjetaOutfit extends StatelessWidget {
   /// Porcentaje del estilo (p. ej. «92 %»).
   final String? porcentajeEstilo;
 
+  /// Requisitos de sastrería que el conjunto no cumple. Si hay alguno, la
+  /// tarjeta se presenta como incompleta en lugar de fingir un look cerrado.
+  final List<RequisitoPendiente> pendientes;
+
   @override
   Widget build(BuildContext context) {
     final esquema = Theme.of(context).colorScheme;
     final tokens = context.tokens;
     final oscuro = Theme.of(context).brightness == Brightness.dark;
 
-    // Orden visual de sastrería clásica, de arriba a abajo:
-    // Sombrero/Gorra → Abrigo → Americana/Cárdigan → Jersey → Camisa →
-    // Pantalón → Zapatos → Cinturón → Reloj.
-    final sombrerosYGorras = <Prenda>[
-      ...?porRol[Rol.complemento]?.where((p) =>
-          p.categoria == Categoria.sombreros ||
-          p.categoria == Categoria.gorras),
-    ];
-    final principales = <Prenda>[
-      ...sombrerosYGorras,
-      ...?porRol[Rol.abrigo],
-      // parteSuperior ya llega ordenada del motor: prenda externa primero
-      // (ej. Jersey), luego la interna (ej. Camisa debajo).
-      ...?porRol[Rol.parteSuperior],
-      ...?porRol[Rol.parteInferior],
-      ...?porRol[Rol.calzado],
-    ];
-    // Cinturón antes que el reloj, a juego del calzado.
-    final accesorios = <Prenda>[
-      ...?porRol[Rol.cinturon],
-      ...?porRol[Rol.reloj],
-    ];
+    // Orden visual compartido con el motor: sombrero/gorra → abrigo →
+    // americana/chaqueta → cárdigan → jersey → camisa → pantalón → zapatos →
+    // cinturón → reloj.
+    final visual = ordenVisualOutfit(porRol);
+    final principales = visual
+        .where((p) =>
+            p.categoria != Categoria.cinturones &&
+            p.categoria != Categoria.relojes)
+        .toList();
+    final accesorios = visual
+        .where((p) =>
+            p.categoria == Categoria.cinturones ||
+            p.categoria == Categoria.relojes)
+        .toList();
 
     return Container(
       decoration: BoxDecoration(
@@ -280,6 +279,54 @@ class TarjetaOutfit extends StatelessWidget {
                       ),
                     ),
                 ],
+              ),
+            ],
+            if (pendientes.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: (oscuro ? const Color(0xFF4A2E1A) : const Color(0xFFF3E6D2)),
+                  borderRadius: BorderRadius.circular(tokens.radioCampo),
+                  border: Border.all(
+                    color: AppTheme.champagneOscuro.withValues(alpha: 0.45),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.error_outline,
+                            size: 16, color: AppTheme.champagneOscuro),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Conjunto incompleto',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.4,
+                            color: esquema.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    for (final pendiente in pendientes)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 3),
+                        child: Text(
+                          '· ${pendiente.mensaje}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            height: 1.35,
+                            color: esquema.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
             if (explicaciones.isNotEmpty) ...[

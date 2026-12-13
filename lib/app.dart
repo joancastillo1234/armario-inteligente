@@ -19,6 +19,13 @@ class TevistoApp extends StatelessWidget {
       darkTheme: AppTheme.oscura,
       themeMode: ThemeMode.system,
       locale: const Locale('es', 'ES'),
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        // El diseño editorial tolera hasta un 20 % de escalado de texto sin
+        // romper pestañas ni botones («Calendario», «Otra combinación»).
+        minScaleFactor: 0.9,
+        maxScaleFactor: 1.2,
+        child: child!,
+      ),
       localizationsDelegates: [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

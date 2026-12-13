@@ -10,9 +10,39 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../core/utils/colores.dart';
 
+/// Una muestra de color de la paleta de una prenda.
+///
+/// [porcentaje] es la proporción de píxeles de la prenda que representa
+/// (0-1) y [confianza] baja cuando la muestra es pequeña o el fondo no se
+/// pudo separar. [nombre] es el nombre humano del tono.
+class MuestraColor {
+  const MuestraColor({
+    required this.hex,
+    required this.nombre,
+    required this.porcentaje,
+    required this.confianza,
+  });
+
+  final String hex;
+  final String nombre;
+  final double porcentaje;
+  final double confianza;
+
+  Color get color => colorDeHex(hex);
+
+  Map<String, Object> aJson() => {
+        'hex': hex,
+        'nombre': nombre,
+        'porcentaje': double.parse(porcentaje.toStringAsFixed(3)),
+        'confianza': double.parse(confianza.toStringAsFixed(2)),
+      };
+}
+
 /// Resultado del análisis de colores de una fotografía.
 ///
 /// - [principal] y [secundarios] son '#RRGGBB'.
+/// - [paleta] añade nombre, presencia y confianza de cada tono, en orden de
+///   importancia. Es lo que muestra la interfaz.
 /// - [fondoSeparado] indica si se pudo aislar la prenda del fondo; si es
 ///   falso el análisis usó la imagen entera (conviene revisar a mano).
 /// - [cubrimiento] es la proporción de píxeles que se consideraron prenda.
@@ -24,6 +54,7 @@ typedef AnalisisColores = (
   bool fondoSeparado,
   double cubrimiento,
   (double, double, double, double)? recto,
+  List<MuestraColor> paleta,
 });
 
 /// Optimiza, guarda y analiza las fotografías del armario.
@@ -118,16 +149,19 @@ class ImageService {
   /// 2. Se estima el color del fondo a partir de los píxeles del borde.
   /// 3. Se marcan como fondo los píxeles conectados a los bordes con color
   ///    parecido al fondo estimado (relleno desde los bordes).
-  /// 4. Los píxeles restantes (la prenda) se agrupan con k-means para
-  ///    obtener el color principal y los secundarios reales.
+  /// 4. Los píxeles restantes (la prenda) se agrupan con k-means; se fusionan
+  ///    tonos casi idénticos y se descartan sombras, brillos y ruido.
+  /// 5. Se devuelve una paleta adaptativa con presencia y confianza por tono.
   AnalisisColores analizarColores(Uint8List bytes) {
     final imagen = img.decodeImage(bytes);
     if (imagen == null) {
       return (
         '#9E9E9E',
         const <String>[],
-        fondoSeparado: false, recto: null,
+        fondoSeparado: false,
+        recto: null,
         cubrimiento: 0,
+        paleta: const [],
       );
     }
     final muestra = img.copyResize(
@@ -262,24 +296,58 @@ class ImageService {
         })
         .toList();
     final base = utiles.isEmpty ? muestraFinal : utiles;
-    final grupos = _agrupar(base, 4, 10);
 
+    var grupos = _agruparConPeso(base, 6, 12);
+    grupos = _fusionarParecidos(grupos);
+    grupos = _quitarSombrasYBrillos(grupos);
     if (grupos.isEmpty) {
       return (
         '#9E9E9E',
         const <String>[],
-        fondoSeparado: false, recto: null,
+        fondoSeparado: false,
+        recto: null,
         cubrimiento: cubrimiento,
+        paleta: const [],
       );
     }
 
-    final principal = hexDeColor(
-        Color.fromARGB(255, grupos.first.$1, grupos.first.$2, grupos.first.$3));
+    final total = grupos.fold<int>(0, (suma, g) => suma + g.$4);
+    final paleta = <MuestraColor>[];
+    for (final g in grupos.take(6)) {
+      final presencia = g.$4 / total;
+      // Menos del 4 % es ruido de borde o un detalle irrelevante.
+      if (presencia < 0.04 && paleta.length >= 2) continue;
+      final color = Color.fromARGB(255, g.$1, g.$2, g.$3);
+      final confianza = separable
+          ? (0.35 + 0.65 * math.min(1, presencia / 0.28)).clamp(0.0, 1.0)
+          : 0.3;
+      paleta.add(MuestraColor(
+        hex: hexDeColor(color),
+        nombre: nombreHumanoDeColor(color),
+        porcentaje: presencia,
+        confianza: confianza,
+      ));
+      if (paleta.length >= 4) break;
+    }
+    if (paleta.isEmpty) {
+      final g = grupos.first;
+      paleta.add(MuestraColor(
+        hex: hexDeColor(Color.fromARGB(255, g.$1, g.$2, g.$3)),
+        nombre: nombreHumanoDeColor(Color.fromARGB(255, g.$1, g.$2, g.$3)),
+        porcentaje: 1,
+        confianza: separable ? 0.4 : 0.25,
+      ));
+    }
+
+    final principal = paleta.first.hex;
     final secundarios = <String>[];
-    for (final g in grupos.skip(1)) {
-      final hex = hexDeColor(Color.fromARGB(255, g.$1, g.$2, g.$3));
-      if (hex == principal) continue;
-      secundarios.add(hex);
+    for (final m in paleta.skip(1)) {
+      final distancia = distanciaPerceptual(
+        colorDeHex(m.hex),
+        colorDeHex(principal),
+      );
+      if (distancia < 12) continue;
+      if (!secundarios.contains(m.hex)) secundarios.add(m.hex);
       if (secundarios.length >= 3) break;
     }
 
@@ -289,7 +357,13 @@ class ImageService {
       fondoSeparado: separable,
       cubrimiento: cubrimiento,
       recto: recto,
+      paleta: paleta,
     );
+  }
+
+  /// Igual que [analizarColores] pero fuera del hilo de interfaz.
+  Future<AnalisisColores> analizarColoresEnAislado(Uint8List bytes) {
+    return Isolate.run(() => ImageService().analizarColores(bytes));
   }
 
   List<(int, int, int)> bordeParaTodo(List<Uint8List> rgb, int w, int h) {
@@ -302,10 +376,14 @@ class ImageService {
     return todo;
   }
 
+  Future<Uint8List> leerBytes(String ruta) async {
+    return File(ruta).readAsBytes();
+  }
+
   Future<AnalisisColores?> analizarColoresArchivo(String ruta) async {
     try {
       final bytes = await File(ruta).readAsBytes();
-      return analizarColores(bytes);
+      return await analizarColoresEnAislado(bytes);
     } catch (_) {
       return null;
     }
@@ -389,6 +467,126 @@ class ImageService {
       lista[idx].$3.toDouble(),
     );
   }
+
+  /// Igual que [_agrupar] pero conserva cuántos píxeles hay en cada grupo,
+  /// necesario para calcular la presencia de cada tono en la paleta.
+  List<(int, int, int, int)> _agruparConPeso(
+    List<(int, int, int)> pixeles,
+    int k,
+    int iteraciones,
+  ) {
+    if (pixeles.isEmpty) return const [];
+    final ordenados = pixeles.toList()
+      ..sort((a, b) => (a.$1 + a.$2 + a.$3).compareTo(b.$1 + b.$2 + b.$3));
+    final centros = <(double, double, double)>[
+      for (int i = 0; i < k; i++) _puntoInicial(ordenados, k, i),
+    ];
+    final asignaciones = List.filled(pixeles.length, 0);
+    for (int it = 0; it < iteraciones; it++) {
+      for (int i = 0; i < pixeles.length; i++) {
+        final px = pixeles[i];
+        var mejor = 0;
+        var mejorD = double.infinity;
+        for (int c = 0; c < centros.length; c++) {
+          final d = _distancia(px.$1, px.$2, px.$3,
+              centros[c].$1.toInt(), centros[c].$2.toInt(), centros[c].$3.toInt());
+          if (d < mejorD) {
+            mejorD = d;
+            mejor = c;
+          }
+        }
+        asignaciones[i] = mejor;
+      }
+      final suma = List.generate(k, (_) => <double>[0, 0, 0]);
+      final conteo = List.filled(k, 0);
+      for (int i = 0; i < pixeles.length; i++) {
+        final px = pixeles[i];
+        final s = suma[asignaciones[i]];
+        s[0] += px.$1;
+        s[1] += px.$2;
+        s[2] += px.$3;
+        conteo[asignaciones[i]]++;
+      }
+      for (int c = 0; c < k; c++) {
+        if (conteo[c] == 0) continue;
+        centros[c] = (
+          suma[c][0] / conteo[c],
+          suma[c][1] / conteo[c],
+          suma[c][2] / conteo[c],
+        );
+      }
+    }
+    final conteo = List.filled(k, 0);
+    for (final a in asignaciones) {
+      conteo[a]++;
+    }
+    final resultado = <(int, int, int, int)>[];
+    for (int c = 0; c < k; c++) {
+      if (conteo[c] == 0) continue;
+      resultado.add((
+        centros[c].$1.round().clamp(0, 255),
+        centros[c].$2.round().clamp(0, 255),
+        centros[c].$3.round().clamp(0, 255),
+        conteo[c],
+      ));
+    }
+    resultado.sort((a, b) => b.$4.compareTo(a.$4));
+    return resultado;
+  }
+
+  /// Fusiona grupos que el ojo no distingue (ΔE < 12), sumando su peso.
+  List<(int, int, int, int)> _fusionarParecidos(
+    List<(int, int, int, int)> grupos,
+  ) {
+    final salida = <(int, int, int, int)>[];
+    for (final g in grupos) {
+      var fusionado = false;
+      for (var i = 0; i < salida.length; i++) {
+        final s = salida[i];
+        if (_distancia(g.$1, g.$2, g.$3, s.$1, s.$2, s.$3) < 0.055) {
+          final peso = s.$4 + g.$4;
+          salida[i] = (
+            ((s.$1 * s.$4 + g.$1 * g.$4) / peso).round(),
+            ((s.$2 * s.$4 + g.$2 * g.$4) / peso).round(),
+            ((s.$3 * s.$4 + g.$3 * g.$4) / peso).round(),
+            peso,
+          );
+          fusionado = true;
+          break;
+        }
+      }
+      if (!fusionado) salida.add(g);
+    }
+    salida.sort((a, b) => b.$4.compareTo(a.$4));
+    return salida;
+  }
+
+  /// Descarta sombras y brillos especulares que no son color de la prenda.
+  ///
+  /// Solo se elimina un grupo oscuro si es pequeño y claramente más oscuro
+  /// que el color dominante (una prenda negra tiene el grupo oscuro como
+  /// principal y por tanto se conserva).
+  List<(int, int, int, int)> _quitarSombrasYBrillos(
+    List<(int, int, int, int)> grupos,
+  ) {
+    if (grupos.length <= 1) return grupos;
+    final total = grupos.fold<int>(0, (s, g) => s + g.$4);
+    final dominante = grupos.first;
+    final lDominante = _luminancia(dominante.$1, dominante.$2, dominante.$3);
+    final salida = <(int, int, int, int)>[];
+    for (final g in grupos) {
+      final presencia = g.$4 / total;
+      final l = _luminancia(g.$1, g.$2, g.$3);
+      final sombra = l < 16 && presencia < 0.14 && lDominante > 48;
+      final brillo = l > 93 && presencia < 0.10 && lDominante < 72;
+      if (sombra || brillo) continue;
+      salida.add(g);
+    }
+    return salida.isEmpty ? [dominante] : salida;
+  }
+
+  double _luminancia(int r, int g, int b) =>
+      (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 * 100;
 
   /// k-means simple en RGB normalizado. Devuelve los centroides ordenados
   /// por tamaño de grupo (mayor primero).

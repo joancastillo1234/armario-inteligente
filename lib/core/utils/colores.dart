@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Utilidades de color: conversión hex ↔ Color y paleta base para elegir.
@@ -110,6 +112,354 @@ const paletaBase = <(String nombre, int valor)>[
 ];
 
 Color colorDePaleta(int valor) => Color(valor | 0xFF000000);
+
+// ---------------------------------------------------------------------------
+// Color perceptual y familias de color
+// ---------------------------------------------------------------------------
+
+/// Familias cromáticas con nombre humano, pensadas para describir prendas y
+/// decidir compatibilidades (cinturón-calzado, armonía, nombres automáticos).
+enum FamiliaColor {
+  negro,
+  gris,
+  blanco,
+  marino,
+  azul,
+  marron,
+  chocolate,
+  conac,
+  cuero,
+  camel,
+  beige,
+  burdeos,
+  rojo,
+  verde,
+  oliva,
+  amarillo,
+  rosa,
+  morado,
+  turquesa,
+  plata,
+  dorado,
+  otro;
+
+  String get etiqueta => switch (this) {
+        FamiliaColor.negro => 'negro',
+        FamiliaColor.gris => 'gris',
+        FamiliaColor.blanco => 'blanco',
+        FamiliaColor.marino => 'azul marino',
+        FamiliaColor.azul => 'azul',
+        FamiliaColor.marron => 'marrón',
+        FamiliaColor.chocolate => 'chocolate',
+        FamiliaColor.conac => 'coñac',
+        FamiliaColor.cuero => 'cuero natural',
+        FamiliaColor.camel => 'camel',
+        FamiliaColor.beige => 'beige',
+        FamiliaColor.burdeos => 'burdeos',
+        FamiliaColor.rojo => 'rojo',
+        FamiliaColor.verde => 'verde',
+        FamiliaColor.oliva => 'verde oliva',
+        FamiliaColor.amarillo => 'amarillo',
+        FamiliaColor.rosa => 'rosa',
+        FamiliaColor.morado => 'morado',
+        FamiliaColor.turquesa => 'turquesa',
+        FamiliaColor.plata => 'gris claro',
+        FamiliaColor.dorado => 'dorado',
+        FamiliaColor.otro => 'tono poco habitual',
+      };
+
+  /// Familias de cuero cálido que pueden convivir con matices pequeños.
+  bool get esCueroCalido =>
+      this == FamiliaColor.marron ||
+      this == FamiliaColor.chocolate ||
+      this == FamiliaColor.conac ||
+      this == FamiliaColor.cuero ||
+      this == FamiliaColor.camel;
+
+  /// Familia oscura neutra (para permitir negro con gris, nunca con marrón).
+  bool get esNeutroOscuro => this == FamiliaColor.negro || this == FamiliaColor.gris;
+}
+
+/// Referencias de color para clasificar por proximidad perceptual.
+const _referenciasColor = <FamiliaColor, int>{
+  FamiliaColor.negro: 0xFF121212,
+  FamiliaColor.gris: 0xFF6E6E6E,
+  FamiliaColor.blanco: 0xFFF7F6F2,
+  FamiliaColor.marino: 0xFF1B2A4A,
+  FamiliaColor.azul: 0xFF2F5F9E,
+  FamiliaColor.marron: 0xFF4A3020,
+  FamiliaColor.chocolate: 0xFF3A2318,
+  FamiliaColor.conac: 0xFF8A4A22,
+  FamiliaColor.cuero: 0xFFB08050,
+  FamiliaColor.camel: 0xFFC09A62,
+  FamiliaColor.beige: 0xFFD9C9AE,
+  FamiliaColor.burdeos: 0xFF5E1F2A,
+  FamiliaColor.rojo: 0xFFA62D2D,
+  FamiliaColor.verde: 0xFF2F4A34,
+  FamiliaColor.oliva: 0xFF6A6A3C,
+  FamiliaColor.amarillo: 0xFFC9A227,
+  FamiliaColor.rosa: 0xFFD3A0A8,
+  FamiliaColor.morado: 0xFF5B3A72,
+  FamiliaColor.turquesa: 0xFF2E7C86,
+  FamiliaColor.plata: 0xFFB9BCBE,
+  FamiliaColor.dorado: 0xFFB98B3C,
+};
+
+/// Convierte sRGB a CIELAB (iluminante D65).
+(double, double, double) labDeColor(Color c) {
+  double lineal(int v) {
+    final s = v / 255.0;
+    return s <= 0.04045 ? s / 12.92 : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
+  }
+
+  final r = lineal((c.toARGB32() >> 16) & 0xFF);
+  final g = lineal((c.toARGB32() >> 8) & 0xFF);
+  final b = lineal(c.toARGB32() & 0xFF);
+
+  final x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+  final y = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 1.00000;
+  final z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+
+  double f(double t) =>
+      t > 0.008856 ? math.pow(t, 1 / 3).toDouble() : (7.787 * t + 16 / 116);
+
+  final fx = f(x);
+  final fy = f(y);
+  final fz = f(z);
+  return (116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz));
+}
+
+/// Distancia perceptual CIE76 entre dos colores (0 = idénticos).
+///
+/// Es suficientemente fiel para distinguir negro de marrón oscuro o dos
+/// cueros parecidos, y mucho más estable que comparar componentes RGB.
+double distanciaPerceptual(Color a, Color b) {
+  final (l1, a1, b1) = labDeColor(a);
+  final (l2, a2, b2) = labDeColor(b);
+  final dl = l1 - l2;
+  final da = a1 - a2;
+  final db = b1 - b2;
+  return math.sqrt(dl * dl + da * da + db * db);
+}
+
+/// Familia cromática más cercana en espacio perceptual.
+FamiliaColor familiaDeColor(Color c) {
+  final (l, a, b) = labDeColor(c);
+  final saturacion = math.sqrt(a * a + b * b);
+  if (l < 14) return FamiliaColor.negro;
+  if (l > 93 && saturacion < 12) return FamiliaColor.blanco;
+  if (saturacion < 8) return FamiliaColor.gris;
+
+  var mejor = FamiliaColor.otro;
+  var distancia = double.infinity;
+  for (final entrada in _referenciasColor.entries) {
+    var d = distanciaPerceptual(c, colorDePaleta(entrada.value));
+    // El blanco y el negro no deben robar prendas oscuras con matiz.
+    if (entrada.key == FamiliaColor.blanco && l < 85) d += 30;
+    if (entrada.key == FamiliaColor.negro && l > 22) d += 25;
+    if (d < distancia) {
+      distancia = d;
+      mejor = entrada.key;
+    }
+  }
+  return distancia > 42 ? FamiliaColor.otro : mejor;
+}
+
+/// Nombre humano del color: familia + matiz de luminosidad cuando aporta.
+String nombreHumanoDeColor(Color c) {
+  final familia = familiaDeColor(c);
+  final (_, _, l) = labDeColor(c);
+  if (familia == FamiliaColor.gris) {
+    if (l < 32) return 'gris antracita';
+    if (l > 72) return 'gris perla';
+    return 'gris';
+  }
+  if (familia == FamiliaColor.marron && l < 22) return 'marrón oscuro';
+  if (familia == FamiliaColor.azul && l > 62) return 'azul claro';
+  if (familia == FamiliaColor.verde && l < 26) return 'verde oscuro';
+  if (familia == FamiliaColor.beige && l > 88) return 'marfil';
+  return familia.etiqueta;
+}
+
+/// Acabado material de una prenda, tal y como se puede observar o declarar.
+enum Acabado {
+  pielLisa,
+  ante,
+  serraje,
+  textil,
+  metal,
+  otro,
+  desconocido;
+
+  String get etiqueta => switch (this) {
+        Acabado.pielLisa => 'piel lisa',
+        Acabado.ante => 'ante',
+        Acabado.serraje => 'serraje',
+        Acabado.textil => 'textil',
+        Acabado.metal => 'metal',
+        Acabado.otro => 'otro acabado',
+        Acabado.desconocido => 'sin dato',
+      };
+
+  bool get esPielOSerraje => this == pielLisa || this == ante || this == serraje;
+}
+
+/// Deduce el acabado del texto de material declarado o detectado.
+Acabado acabadoDeMaterial(String? material) {
+  if (material == null || material.trim().isEmpty) return Acabado.desconocido;
+  final m = material.toLowerCase();
+  if (m.contains('serraje') || m.contains('nobuk') || m.contains('nubuck')) {
+    return Acabado.serraje;
+  }
+  if (m.contains('ante') || m.contains('suede') || m.contains('gamuza')) {
+    return Acabado.ante;
+  }
+  if (m.contains('piel') ||
+      m.contains('cuero') ||
+      m.contains('leather') ||
+      m.contains('charol')) {
+    return Acabado.pielLisa;
+  }
+  if (m.contains('acero') ||
+      m.contains('metal') ||
+      m.contains('titanio') ||
+      m.contains('oro') ||
+      m.contains('plata')) {
+    return Acabado.metal;
+  }
+  if (m.contains('lona') ||
+      m.contains('textil') ||
+      m.contains('algodón') ||
+      m.contains('algodon') ||
+      m.contains('lino') ||
+      m.contains('denim') ||
+      m.contains('mezclilla') ||
+      m.contains('punto') ||
+      m.contains('lana') ||
+      m.contains('seda') ||
+      m.contains('nailon') ||
+      m.contains('poliester') ||
+      m.contains('poliéster')) {
+    return Acabado.textil;
+  }
+  return Acabado.otro;
+}
+
+/// Ante y serraje se consideran el mismo acabado a efectos de conjuntar.
+bool acabadosCompatibles(Acabado a, Acabado b) {
+  if (a == Acabado.desconocido || b == Acabado.desconocido) return true;
+  if (a == b) return true;
+  final aSuede = a == Acabado.ante || a == Acabado.serraje;
+  final bSuede = b == Acabado.ante || b == Acabado.serraje;
+  return aSuede && bSuede;
+}
+
+/// Resultado de comparar un accesorio de cuero (cinturón, correa) con el
+/// calzado.
+class CompatibilidadCuero {
+  const CompatibilidadCuero({
+    required this.valido,
+    required this.puntos,
+    required this.motivo,
+  });
+
+  final bool valido;
+  final double puntos;
+  final String motivo;
+}
+
+/// Regla clásica de sastrería: el cinturón y el zapato deben compartir
+/// familia de color y acabado. Nunca negro con marrón ni piel lisa con ante.
+///
+/// [exigirAcabado] permite relajar la exigencia cuando el material no se
+/// conoce; en ese caso se permite pero se puntúa peor.
+CompatibilidadCuero compatibilidadCuero({
+  required Color accesorio,
+  required String? materialAccesorio,
+  required Color zapato,
+  required String? materialZapato,
+  bool exigirAcabado = true,
+}) {
+  final familiaA = familiaDeColor(accesorio);
+  final familiaZ = familiaDeColor(zapato);
+  final delta = distanciaPerceptual(accesorio, zapato);
+  final acabadoA = acabadoDeMaterial(materialAccesorio);
+  final acabadoZ = acabadoDeMaterial(materialZapato);
+
+  if (!acabadosCompatibles(acabadoA, acabadoZ) && exigirAcabado) {
+    return CompatibilidadCuero(
+      valido: false,
+      puntos: -80,
+      motivo: 'acabado ${acabadoA.etiqueta} frente a ${acabadoZ.etiqueta}',
+    );
+  }
+
+  final mismoAcabado = acabadoA == acabadoZ && acabadoA != Acabado.desconocido;
+
+  if (familiaA == FamiliaColor.negro) {
+    if (!familiaZ.esNeutroOscuro) {
+      return const CompatibilidadCuero(
+        valido: false,
+        puntos: -80,
+        motivo: 'negro con un tono cálido',
+      );
+    }
+    return CompatibilidadCuero(
+      valido: true,
+      puntos: 14 + (mismoAcabado ? 6 : 0) + (delta < 12 ? 3 : 0),
+      motivo: 'negro a juego',
+    );
+  }
+
+  if (familiaA.esCueroCalido) {
+    if (!familiaZ.esCueroCalido) {
+      return const CompatibilidadCuero(
+        valido: false,
+        puntos: -80,
+        motivo: 'cuero cálido con un tono frío o negro',
+      );
+    }
+    if (familiaA != familiaZ && delta > 16) {
+      return CompatibilidadCuero(
+        valido: false,
+        puntos: -60,
+        motivo: '${familiaA.etiqueta} frente a ${familiaZ.etiqueta}',
+      );
+    }
+    return CompatibilidadCuero(
+      valido: true,
+      puntos: 12 + (mismoAcabado ? 8 : 0) + (familiaA == familiaZ ? 4 : 0),
+      motivo: mismoAcabado ? 'mismo cuero y acabado' : 'cueros próximos',
+    );
+  }
+
+  if (familiaZ == FamiliaColor.negro) {
+    return const CompatibilidadCuero(
+      valido: false,
+      puntos: -80,
+      motivo: 'tono cálido con zapato negro',
+    );
+  }
+  if (familiaA == familiaZ && delta <= 30) {
+    return CompatibilidadCuero(
+      valido: true,
+      puntos: 10 + (mismoAcabado ? 6 : 0),
+      motivo: 'misma familia de color',
+    );
+  }
+  if (delta <= 14) {
+    return const CompatibilidadCuero(
+      valido: true,
+      puntos: 6,
+      motivo: 'tonos muy próximos',
+    );
+  }
+  return const CompatibilidadCuero(
+    valido: false,
+    puntos: -40,
+    motivo: 'colores poco relacionados',
+  );
+}
 
 /// Componentes HSL de un color (h 0-360, s y l 0-1).
 (double h, double s, double l) hslDeColor(Color c) {

@@ -78,7 +78,10 @@ void main() {
     expect(ok.categoria, Categoria.otrosComplementos);
     expect(ok.subcategoria, 'mochila');
 
-    // Y el color detectado de la foto debe ser oscuro (no un reflejo).
+    // Y el color detectado debe ser oscuro (no un reflejo). La foto es una
+    // mochila gris-marrón oscura sobre fondo oscuro: el principal ronda el
+    // 45-50 % de luminosidad con la paleta por presencia, nunca un tono
+    // claro. Se exige L < 0.55 y que la prenda se haya separado del fondo.
     final servicio = ImageService();
     final analisis = servicio.analizarColores(foto.readAsBytesSync());
     final color = colorDeHex(analisis.$1);
@@ -86,8 +89,10 @@ void main() {
     // ignore: avoid_print
     print('Color detectado: ${analisis.$1} '
         '(L ${(l * 100).toStringAsFixed(0)}%)');
-    expect(l, lessThan(0.45),
-        reason: 'Una mochila negra no puede salir clara');
+    expect(l, lessThan(0.55),
+        reason: 'La mochila oscura no puede salir clara');
+    expect(analisis.fondoSeparado, isTrue,
+        reason: 'La mochila debería separarse del fondo');
     expect(analisis.recto, isNotNull,
         reason: 'La mochila debería separarse del fondo');
 

@@ -107,17 +107,27 @@ class AnalisisLocalOk extends ResultadoAnalisisLocal {
     required this.confianza,
     required this.alternativas,
     required this.latencia,
+    this.margen = 1,
   });
 
   final Categoria categoria;
   final String subcategoria;
   final String nombre;
   final double confianza;
+
+  /// Diferencia de probabilidad con la segunda hipótesis. Una probabilidad
+  /// alta pero empatada con otra etiqueta no es una detección fiable.
+  final double margen;
   final List<HipotesisPrenda> alternativas;
   final Duration latencia;
 
   /// La sugerencia es una detección visual del modelo (origen A).
   bool get esDeteccionVisual => true;
+
+  /// Verdadero cuando hay confianza y además ventaja clara sobre la
+  /// alternativa; solo entonces la interfaz la presenta como «detectado».
+  bool get fiable =>
+      confianza >= ClasificadorLocal.umbralFiable && margen >= 0.05;
 }
 
 /// El modelo ejecutó correctamente pero ninguna clase supera el umbral.
@@ -468,6 +478,9 @@ class ClasificadorLocal {
       subcategoria: mejor.subcategoria,
       nombre: _capitalizar(mejor.subcategoria),
       confianza: mejor.probabilidad,
+      margen: alternativas.length > 1
+          ? mejor.probabilidad - alternativas[1].probabilidad
+          : mejor.probabilidad,
       alternativas: alternativas,
       latencia: reloj.elapsed,
     );
@@ -475,54 +488,13 @@ class ClasificadorLocal {
 
   /// Preprocesa la imagen como CLIP: lado corto a 224, recorte central y
   /// normalización por media/desviación de CLIP en NCHW.
+  ///
+  /// El decodificado y el reescalado son la parte más costosa después de la
+  /// inferencia, así que se ejecutan en un isolate para no bloquear la
+  /// interfaz en teléfonos modestos.
   Future<List<double>?> _incrustar(Uint8List bytes) async {
-    final imagen = img.decodeImage(bytes);
-    if (imagen == null) return null;
-
-    // El lado menor pasa a 224 conservando el aspecto.
-    final alto = imagen.height;
-    final ancho = imagen.width;
-    int nuevoAlto;
-    int nuevoAncho;
-    if (alto > ancho) {
-      nuevoAncho = _lado;
-      nuevoAlto = (nuevoAncho * alto / ancho).round();
-    } else {
-      nuevoAlto = _lado;
-      nuevoAncho = (nuevoAlto * ancho / alto).round();
-    }
-    final reescalada = img.copyResize(
-      imagen,
-      width: nuevoAncho,
-      height: nuevoAlto,
-      interpolation: img.Interpolation.cubic,
-    );
-    final x0 = (nuevoAncho - _lado) ~/ 2;
-    final y0 = (nuevoAlto - _lado) ~/ 2;
-    final recorte = img.copyCrop(
-      reescalada,
-      x: x0,
-      y: y0,
-      width: _lado,
-      height: _lado,
-    );
-
-    const media = [0.48145466, 0.4578275, 0.40821073];
-    const desviacion = [0.26862954, 0.26130258, 0.27577711];
-    // ONNX espera NCHW: primero el plano R completo, luego G y luego B.
-    // Intercalar RGB aquí (como en un modelo NHWC) rompe el embedding.
-    const plano = _lado * _lado;
-    final datos = Float32List(3 * plano);
-    for (int y = 0; y < _lado; y++) {
-      for (int x = 0; x < _lado; x++) {
-        final px = recorte.getPixel(x, y);
-        final i = y * _lado + x;
-        datos[i] = (px.r / 255.0 - media[0]) / desviacion[0];
-        datos[plano + i] = (px.g / 255.0 - media[1]) / desviacion[1];
-        datos[2 * plano + i] = (px.b / 255.0 - media[2]) / desviacion[2];
-      }
-    }
-
+    final datos = await Isolate.run(() => _tensorClip(bytes));
+    if (datos == null) return null;
     return _ejecutarEnAislado(datos);
   }
 
@@ -617,3 +589,52 @@ class EtiquetaPrenda {
     );
   }
 }
+
+/// Preprocesado puro de CLIP, ejecutable en un isolate.
+/// Devuelve el tensor NCHW normalizado o null si la imagen no se puede leer.
+Float32List? _tensorClip(Uint8List bytes) {
+  const lado = 224;
+  final imagen = img.decodeImage(bytes);
+  if (imagen == null) return null;
+
+  final alto = imagen.height;
+  final ancho = imagen.width;
+  final int nuevoAlto;
+  final int nuevoAncho;
+  if (alto > ancho) {
+    nuevoAncho = lado;
+    nuevoAlto = (nuevoAncho * alto / ancho).round();
+  } else {
+    nuevoAlto = lado;
+    nuevoAncho = (nuevoAlto * ancho / alto).round();
+  }
+  final reescalada = img.copyResize(
+    imagen,
+    width: nuevoAncho,
+    height: nuevoAlto,
+    interpolation: img.Interpolation.cubic,
+  );
+  final recorte = img.copyCrop(
+    reescalada,
+    x: (nuevoAncho - lado) ~/ 2,
+    y: (nuevoAlto - lado) ~/ 2,
+    width: lado,
+    height: lado,
+  );
+
+  const media = [0.48145466, 0.4578275, 0.40821073];
+  const desviacion = [0.26862954, 0.26130258, 0.27577711];
+  const plano = lado * lado;
+  final datos = Float32List(3 * plano);
+  for (var y = 0; y < lado; y++) {
+    for (var x = 0; x < lado; x++) {
+      final px = recorte.getPixel(x, y);
+      final i = y * lado + x;
+      datos[i] = (px.r / 255.0 - media[0]) / desviacion[0];
+      datos[plano + i] = (px.g / 255.0 - media[1]) / desviacion[1];
+      datos[2 * plano + i] = (px.b / 255.0 - media[2]) / desviacion[2];
+    }
+  }
+  return datos;
+}
+

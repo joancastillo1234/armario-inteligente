@@ -90,8 +90,8 @@ enum Categoria {
 
   /// Rol que desempeña la categoría dentro de un outfit.
   ///
-  /// La ropa deportiva se decide por subcategoría en el motor de outfits
-  /// (pantalón/malla → parte inferior; resto → parte superior).
+  /// La ropa deportiva se decide por subcategoría: pantalón, malla o short
+  /// van a la parte inferior; el resto, a la superior.
   Rol get rol => switch (this) {
         Categoria.camisetas ||
         Categoria.camisas ||
@@ -109,6 +109,19 @@ enum Categoria {
         Categoria.gorras => Rol.complemento,
         _ => Rol.complemento,
       };
+
+  /// Rol con la subcategoría en cuenta (necesario para ropa deportiva).
+  Rol rolPara(Ocasion ocasion, {String subcategoria = ''}) {
+    if (this != Categoria.ropaDeportiva) return rol;
+    final s = subcategoria.toLowerCase();
+    final esInferior = s.contains('pantalon') ||
+        s.contains('pantalón') ||
+        s.contains('malla') ||
+        s.contains('legging') ||
+        s.contains('culotte') ||
+        s.contains('short');
+    return esInferior ? Rol.parteInferior : Rol.parteSuperior;
+  }
 }
 
 /// Papel que juega un artículo dentro de un conjunto (outfit).

@@ -14,6 +14,7 @@ class EstadoOutfitDiario {
     this.aceptadoHoy,
     this.sinDatosMeteo = false,
     this.sinPrendasSuficientes = false,
+    this.diagnostico = const [],
   });
 
   final ConjuntoSugerido? sugerido;
@@ -22,6 +23,9 @@ class EstadoOutfitDiario {
   /// Sin conexión ni datos guardados: se usa la estación como referencia.
   final bool sinDatosMeteo;
   final bool sinPrendasSuficientes;
+
+  /// Qué falta en el armario cuando no se puede componer un conjunto.
+  final List<RequisitoPendiente> diagnostico;
 }
 
 final outfitDiarioProvider =
@@ -160,6 +164,12 @@ class OutfitDiarioNotificador extends AsyncNotifier<EstadoOutfitDiario> {
       aceptadoHoy: aceptadoHoy,
       sinDatosMeteo: contexto.sinDatosMeteo,
       sinPrendasSuficientes: sugerido == null,
+      diagnostico: sugerido == null
+          ? motor.diagnosticarArmario(
+              disponibles: disponibles,
+              contexto: contexto,
+            )
+          : const [],
     );
   }
 }

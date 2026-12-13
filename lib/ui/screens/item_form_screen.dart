@@ -1,6 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
-
 import 'package:drift/drift.dart' show Value;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,8 +7,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
+import '../../data/services/analisis_prenda_service.dart';
 import '../../data/services/atributos_locales.dart';
 import '../../data/services/clasificador_local.dart';
+import '../../data/services/image_service.dart';
 import '../../data/services/reconocimiento_service.dart';
 import '../../domain/models/enums.dart';
 import '../../providers/app_providers.dart';
@@ -85,6 +85,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   bool _guardando = false;
   bool _analizandoColores = false;
 
+  /// Nombre escrito por el usuario: el análisis jamás lo sobreescribe.
+  bool _nombreEditadoManual = false;
+
+  /// Última paleta detectada, para mostrarla con presencia y confianza.
+  List<MuestraColor> _paletaMuestras = const [];
+
+  /// Último resultado del pipeline, para poder regenerar el nombre sin
+  /// volver a ejecutar el modelo.
+  ResultadoAnalisisPrenda? _ultimoPipeline;
+
   // ---- IA ---------------------------------------------------------------
   bool _iaCargando = false;
   SugerenciaReconocimiento? _sugerencia;
@@ -106,7 +116,14 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     super.initState();
     _tempMin.text = _categoria.tempMinDefecto.toStringAsFixed(0);
     _tempMax.text = _categoria.tempMaxDefecto.toStringAsFixed(0);
+    _nombre.addListener(_marcarNombreManual);
     _cargar();
+  }
+
+  /// Cualquier edición del campo nombre marca que es del usuario; el
+  /// análisis posterior no debe pisarla.
+  void _marcarNombreManual() {
+    if (_nombre.text.trim().isNotEmpty) _nombreEditadoManual = true;
   }
 
   @override
@@ -209,6 +226,17 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                             ? 'Escribe un nombre'
                             : null,
                       ),
+                      if (_ultimoPipeline?.nombreSugerido != null) ...[
+                        const SizedBox(height: 6),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: _regenerarNombre,
+                            icon: const Icon(Icons.refresh, size: 18),
+                            label: const Text('Regenerar nombre'),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       DropdownButtonFormField<Categoria>(
                         initialValue: _categoria,
@@ -270,8 +298,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                                                       forzar: true),
                                               child: const Text(
                                                   'Detectar de la foto'),
-                                            ),
-                                  ],
+                                            ),                                  ],
                                 ),
                               ],
                             ),
@@ -279,6 +306,37 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                         ],
                       ),
                       const SizedBox(height: 14),
+                      if (_paletaMuestras.isNotEmpty) ...[
+                        Text('Paleta detectada',
+                            style: Theme.of(context).textTheme.labelMedium),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final m in _paletaMuestras)
+                              Tooltip(
+                                message:
+                                    '${m.nombre} · ${(m.porcentaje * 100).round()}% · '
+                                    'confianza ${(m.confianza * 100).round()}%',
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    CirculoColor(color: m.color, tamano: 34),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${(m.porcentaje * 100).round()}%',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                      ],
                       Text('Colores secundarios',
                           style: Theme.of(context).textTheme.labelMedium),
                       const SizedBox(height: 6),
@@ -611,10 +669,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       };
 
   Widget _marcadorIA(String campo) {
-    if (!_camposIA.contains(campo)) return const SizedBox.shrink();
+    if (!_camposIA.contains(campo) && !_camposReglaLocal.contains(campo)) {
+      return const SizedBox.shrink();
+    }
+    final regla = _camposReglaLocal.contains(campo) &&
+        !_camposIA.contains(campo);
     return Tooltip(
-      message: 'Sugerido por la IA',
-      child: const Icon(Icons.auto_awesome, size: 16),
+      message: regla
+          ? 'Inferido por reglas locales (editable)'
+          : 'Detectado por el modelo en el dispositivo (editable)',
+      child: Icon(
+        regla ? Icons.auto_fix_high : Icons.auto_awesome,
+        size: 16,
+      ),
     );
   }
 
@@ -760,7 +827,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                     onPressed: () async {
                       // Solo clasificador local (ONNX): sin conexión,
                       // sin clave, sin proveedor externo.
-                      await _analizarLocal();
+                      await _analizarPrenda();
                     },
                     icon: const Icon(Icons.auto_awesome, size: 18),
                     label: const Text('Volver a analizar'),
@@ -838,11 +905,11 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       return;
     }
 
-    // Análisis local real. Si el modelo no puede cargarse o la inferencia
-    // falla, el aviso tipado de `_bannerAnalisis` lo explica y permite
-    // reintentar; nunca se simula un resultado.
-    await _detectarColoresDeFoto();
-    await _analizarLocal();
+    // Análisis local real, con el pipeline único (segmentación + paleta +
+    // recorte + CLIP + nombre). Si el modelo no puede cargarse o la
+    // inferencia falla, el aviso tipado de `_bannerAnalisis` lo explica y
+    // permite reintentar; nunca se simula un resultado.
+    await _analizarPrenda();
 
     if (mounted) setState(() => _guardando = false);
   }
@@ -869,89 +936,84 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     await servicio.borrar(_fotoNueva, _thumbNueva);
   }
 
-  // --------------------------- Colores locales ----------------------------
+  // ------------------------------ Análisis --------------------------------
 
-  /// Detección local de colores. No sobreescribe un color corregido a
-  /// mano por el usuario, salvo que lo pida explícitamente desde el botón.
+  /// Detección local de colores (solo paleta, sin re-clasificar el tipo).
+  /// No sobreescribe un color corregido a mano, salvo que se pida con
+  /// [forzar].
   Future<void> _detectarColoresDeFoto({bool forzar = false}) async {
     final ruta = _rutaEfectivaFoto;
     if (ruta == null) return;
     setState(() => _analizandoColores = true);
-    final servicio = ref.read(imageServiceProvider);
-    final analisis = await servicio.analizarColoresArchivo(ruta);
-    if (!mounted) return;
-    setState(() {
-      _analizandoColores = false;
-      if (analisis != null && (forzar || !_colorEditadoManual)) {
-        _colorPrincipal = colorDeHex(analisis.$1);
-        _secundarios
-          ..clear()
-          ..addAll(analisis.$2.map(colorDeHex).where(
-                (c) => c != _colorPrincipal,
-              ));
-        if (!analisis.fondoSeparado) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(
-                'No pude separar la prenda del fondo: revisa el color '
-                'detectado.'),
-          ));
+    try {
+      final servicio = ref.read(imageServiceProvider);
+      final bytes = await servicio.leerBytes(ruta);
+      final analisis = await servicio.analizarColoresEnAislado(bytes);
+      if (!mounted) return;
+      setState(() {
+        _analizandoColores = false;
+        if (forzar || !_colorEditadoManual) {
+          _colorPrincipal = colorDeHex(analisis.$1);
+          _secundarios
+            ..clear()
+            ..addAll(analisis.$2.map(colorDeHex).take(3));
+          _paletaMuestras = analisis.paleta;
+          if (!analisis.fondoSeparado) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text(
+                  'No pude separar la prenda del fondo: revisa el color '
+                  'detectado.'),
+            ));
+          }
         }
-      }
-    });
+      });
+    } catch (_) {
+      if (mounted) setState(() => _analizandoColores = false);
+    }
   }
 
-  // -------------------------------- IA ------------------------------------
-
-  /// Análisis LOCAL con el modelo integrado (sin conexión, sin clave).
+  /// Pipeline único de análisis de la fotografía actual.
   ///
-  /// Reconoce el tipo de prenda; los colores vienen del detector local y
-  /// el nombre se compone con el color detectado. Nunca sobreescribe lo
-  /// que el usuario haya editado a mano. Si el detector separó la prenda
-  /// del fondo, el modelo clasifica SOLO el recorte de la prenda.
-  Future<void> _analizarLocal() async {
+  /// Lee la imagen una sola vez y, en aislados: separa la prenda del fondo,
+  /// calcula la paleta con presencia y confianza, recorta la prenda,
+  /// clasifica el recorte con el modelo local, infiere atributos por reglas
+  /// y compone un nombre solo con lo fiable. Nunca sobreescribe lo que el
+  /// usuario haya editado a mano.
+  Future<void> _analizarPrenda() async {
     final ruta = _rutaEfectivaFoto;
     if (ruta == null) return;
     setState(() {
       _iaCargando = true;
       _resultadoAnalisis = null;
       _sugerencia = null;
+      _analizandoColores = true;
     });
     // Deja que Flutter pinte el estado de carga antes de la inferencia.
     await Future<void>.delayed(const Duration(milliseconds: 16));
     try {
-      final clasificador = await ClasificadorLocal.cargar();
-      if (clasificador == null) {
-        if (!mounted) return;
-        setState(() {
-          _resultadoAnalisis = AnalisisLocalError(
-            tipo: TipoErrorAnalisis.modeloNoDisponible,
-            mensaje: ClasificadorLocal.mensajeEstado ??
-                'El modelo local no está disponible.',
-            detalle:
-                'El APK debe incluir assets/models/clip_prendas.onnx y sus etiquetas.',
-          );
-        });
-        return;
-      }
-      final bytes = await File(ruta).readAsBytes();
-
-      // Clasificar el recorte de la prenda si hay recuadro disponible.
-      Uint8List bytesParaClasificar = bytes;
       final servicio = ref.read(imageServiceProvider);
-      final analisis = await servicio.analizarColoresArchivo(ruta);
-      if (analisis != null && analisis.recto != null) {
-        try {
-          bytesParaClasificar =
-              await servicio.recortarSegunRecto(bytes, analisis.recto!);
-        } catch (_) {
-          // El recorte es opcional: si falla se clasifica la foto completa.
-        }
-      }
-
-      final resultado = await clasificador.analizar(bytesParaClasificar);
+      final bytes = await servicio.leerBytes(ruta);
+      final pipeline = await AnalisisPrendaService(servicio).analizar(bytes);
       if (!mounted) return;
       setState(() {
-        _resultadoAnalisis = resultado;
+        _ultimoPipeline = pipeline;
+        _resultadoAnalisis = pipeline.reconocimiento;
+        _paletaMuestras = pipeline.colores.paleta;
+        if (!_colorEditadoManual) {
+          _colorPrincipal = colorDeHex(pipeline.colores.$1);
+          _secundarios
+            ..clear()
+            ..addAll(pipeline.colores.$2.map(colorDeHex).take(3));
+          if (!pipeline.colores.fondoSeparado) {
+            _analizandoColores = false;
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text(
+                  'No pude separar la prenda del fondo: revisa el color '
+                  'detectado.'),
+            ));
+          }
+        }
+        final resultado = pipeline.reconocimiento;
         if (resultado is AnalisisLocalOk) {
           final sugerencia = SugerenciaReconocimiento()
             ..esLocal = true
@@ -961,24 +1023,20 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             ..confianza = resultado.confianza
             ..alternativas = resultado.alternativas;
           _sugerencia = sugerencia;
-          // Nombre compuesto: tipo + color detectado, solo si el usuario no
-          // escribió uno y el nombre parece legible (no un hash).
-          if (_nombre.text.trim().isEmpty) {
-            final sugeridoNombre = sugerencia.nombre ?? '';
-            if (!_esNombreHash(sugeridoNombre)) {
-              final colorNombre = nombreDeColor(_colorPrincipal);
-              _nombre.text = colorNombre == null
-                  ? sugeridoNombre
-                  : '$sugeridoNombre ${colorNombre.toLowerCase()}'.trim();
-              if (_nombre.text.isNotEmpty) _camposIA.add('nombre');
-            }
+          // Nombre compuesto por el pipeline: tipo + color, solo con
+          // detección fiable y nunca sobre un nombre escrito a mano.
+          if (!_nombreEditadoManual && pipeline.nombreSugerido != null) {
+            _nombre.text = _mayusculaPrimera(pipeline.nombreSugerido!);
+            _camposIA.add('nombre');
           }
           _aplicarSugerenciaLocal(sugerencia);
+          _aplicarAtributosPipeline(pipeline.atributos);
         } else {
           // Sin coincidencia o error: no se conserva una confianza antigua
           // que ya no corresponde a esta foto.
           _sugerencia = null;
         }
+        _analizandoColores = false;
       });
     } catch (e) {
       if (!mounted) return;
@@ -988,10 +1046,64 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           mensaje: 'El análisis local no pudo completarse.',
           detalle: '$e',
         );
+        _analizandoColores = false;
       });
     } finally {
       if (mounted) setState(() => _iaCargando = false);
     }
+  }
+
+  /// Regenera el nombre a partir del último pipeline, sin volver a ejecutar
+  /// el modelo. Solo se ofrece cuando hay base fiable.
+  void _regenerarNombre() {
+    final pipeline = _ultimoPipeline;
+    if (pipeline == null || pipeline.nombreSugerido == null) return;
+    setState(() {
+      _nombreEditadoManual = false;
+      _nombre.text = _mayusculaPrimera(pipeline.nombreSugerido!);
+      _camposIA.add('nombre');
+    });
+  }
+
+  /// Aplica los atributos inferidos por reglas locales, sin pisar campos
+  /// que el usuario ya haya corregido.
+  void _aplicarAtributosPipeline(Map<String, Object> atributos) {
+    void poner(String clave, void Function(Object) aplicar) {
+      final valor = atributos[clave];
+      if (valor == null) return;
+      aplicar(valor);
+    }
+
+    void texto(String clave, TextEditingController control) {
+      poner(clave, (v) {
+        if (control.text.trim().isEmpty) {
+          control.text = v as String;
+          _camposReglaLocal.add(clave);
+        }
+      });
+    }
+
+    texto('material', _material);
+    texto('manga', _manga);
+    texto('cuello', _cuello);
+    texto('corte', _corte);
+    texto('ajuste', _ajuste);
+    texto('longitud', _longitud);
+    texto('cierre', _cierre);
+    texto('estampado', _estampado);
+    texto('textura', _textura);
+    poner('estilo', (v) {
+      if (!_camposReglaLocal.contains('estilo')) {
+        _estilo = v as Estilo;
+        _camposReglaLocal.add('estilo');
+      }
+    });
+    poner('formalidad', (v) {
+      if (!_camposReglaLocal.contains('formalidad')) {
+        _formalidad = (v as int).toDouble();
+        _camposReglaLocal.add('formalidad');
+      }
+    });
   }
 
   /// Aviso explícito del resultado del análisis local: éxito con confianza,
@@ -1032,7 +1144,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
     switch (r) {
       case final AnalisisLocalOk ok:
-        final fiable = ok.confianza >= ClasificadorLocal.umbralFiable;
+        final fiable = ok.fiable;
         return [
           contenedor(
             fondo: fiable
@@ -1132,7 +1244,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
-                    onPressed: _analizarLocal,
+                    onPressed: _analizarPrenda,
                     icon: const Icon(Icons.refresh, size: 16),
                     label: const Text('Reintentar'),
                   ),
@@ -1171,7 +1283,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 Row(
                   children: [
                     TextButton.icon(
-                      onPressed: error.reintentable ? _analizarLocal : null,
+                      onPressed: error.reintentable ? _analizarPrenda : null,
                       icon: const Icon(Icons.refresh, size: 16),
                       label: const Text('Reintentar'),
                     ),

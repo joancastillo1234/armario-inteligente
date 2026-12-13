@@ -37,13 +37,32 @@ class AtributosLocales {
         poner('usos', ['Casual', 'Paseo', 'Deporte']);
 
       case Categoria.camisas:
-        poner('material', 'Algodón');
+        poner('material', sub.contains('lino') ? 'Lino' : 'Algodón');
         poner('cuello', 'Camisero');
         poner('manga', 'Larga');
         poner('cierre', 'Botones');
         poner('longitud', 'A la cadera');
-        poner('estilo', Estilo.clasico);
-        poner('formalidad', 3);
+        if (sub.contains('oxford')) {
+          poner('textura', 'Piqué o oxford');
+          poner('estilo', Estilo.clasico);
+          poner('formalidad', 3);
+        } else if (sub.contains('vestir')) {
+          poner('textura', 'Tejido liso');
+          poner('estilo', Estilo.formal);
+          poner('formalidad', 4);
+        } else if (sub.contains('cuadros')) {
+          poner('estampado', 'Cuadros');
+          poner('estilo', Estilo.casual);
+          poner('formalidad', 2);
+        } else if (sub.contains('lino')) {
+          poner('textura', 'Lino');
+          poner('estilo', Estilo.casual);
+          poner('formalidad', 2);
+        } else {
+          poner('textura', 'Tejido liso');
+          poner('estilo', Estilo.clasico);
+          poner('formalidad', 3);
+        }
         poner('usos', ['Oficina', 'Formal', 'Casual']);
 
       case Categoria.polos:
@@ -57,14 +76,27 @@ class AtributosLocales {
       case Categoria.jerseys:
         poner('material', 'Lana mezcla');
         poner('manga', 'Larga');
-        poner('cuello', sub.contains('capucha')
-            ? 'Capucha'
-            : sub.contains('cardigan')
-                ? 'Abierto'
-                : 'Redondo');
         poner('textura', 'Punto');
-        poner('estilo', Estilo.clasico);
-        poner('formalidad', 3);
+        if (sub.contains('cardigan') || sub.contains('cárdigan')) {
+          poner('cuello', 'Abierto');
+          poner('cierre', 'Botones');
+          poner('estilo', Estilo.clasico);
+          poner('formalidad', 3);
+        } else if (sub.contains('cuello pico') || sub.contains('v-neck') ||
+            sub.contains('pico')) {
+          poner('cuello', 'Pico');
+          poner('estilo', Estilo.clasico);
+          poner('formalidad', 3);
+        } else if (sub.contains('cuello vuelto') || sub.contains('tortuga') ||
+            sub.contains('turtleneck')) {
+          poner('cuello', 'Vuelto');
+          poner('estilo', Estilo.clasico);
+          poner('formalidad', 3);
+        } else {
+          poner('cuello', 'Redondo');
+          poner('estilo', Estilo.clasico);
+          poner('formalidad', 3);
+        }
         poner('usos', ['Oficina', 'Casual']);
 
       case Categoria.sudaderas:
@@ -77,9 +109,35 @@ class AtributosLocales {
         poner('usos', ['Casual', 'Deporte', 'Paseo']);
 
       case Categoria.chaquetas:
-        poner('estilo', sub.contains('vaquera') ? Estilo.casual : Estilo.casual);
-        poner('formalidad', 2);
-        poner('usos', ['Casual', 'Paseo']);
+        if (sub.contains('americana')) {
+          poner('material', 'Lana o mezcla');
+          poner('cierre', 'Botones');
+          poner('estilo', Estilo.formal);
+          poner('formalidad', 4);
+          poner('usos', ['Oficina', 'Formal']);
+        } else if (sub.contains('cuero')) {
+          poner('material', 'Cuero');
+          poner('cierre', 'Cremallera');
+          poner('estilo', Estilo.callejero);
+          poner('formalidad', 2);
+          poner('usos', ['Casual', 'Paseo']);
+        } else if (sub.contains('vaquera') || sub.contains('denim')) {
+          poner('material', 'Denim');
+          poner('cierre', 'Botones');
+          poner('estilo', Estilo.casual);
+          poner('formalidad', 2);
+          poner('usos', ['Casual', 'Paseo']);
+        } else if (sub.contains('bomber')) {
+          poner('material', 'Nailon o poliéster');
+          poner('cierre', 'Cremallera');
+          poner('estilo', Estilo.callejero);
+          poner('formalidad', 2);
+          poner('usos', ['Casual', 'Paseo']);
+        } else {
+          poner('estilo', Estilo.casual);
+          poner('formalidad', 2);
+          poner('usos', ['Casual', 'Paseo']);
+        }
         if (sub.contains('impermeable') || sub.contains('chubasquero')) {
           poner('material', 'Poliéster técnico');
         }
@@ -87,16 +145,37 @@ class AtributosLocales {
       case Categoria.abrigos:
         poner('material', 'Lana');
         poner('manga', 'Larga');
-        poner('estilo', Estilo.formal);
-        poner('formalidad', 4);
-        poner('usos', ['Oficina', 'Formal']);
+        if (sub.contains('gabardina') || sub.contains('trench')) {
+          poner('cierre', 'Botones');
+          poner('estilo', Estilo.formal);
+          poner('formalidad', 4);
+          poner('usos', ['Oficina', 'Formal', 'Paseo']);
+        } else if (sub.contains('plumífero') || sub.contains('pluma')) {
+          poner('material', 'Poliéster acolchado');
+          poner('estilo', Estilo.casual);
+          poner('formalidad', 2);
+          poner('usos', ['Casual', 'Paseo']);
+        } else if (sub.contains('parka')) {
+          poner('material', 'Poliéster técnico');
+          poner('estilo', Estilo.casual);
+          poner('formalidad', 2);
+          poner('usos', ['Casual', 'Paseo']);
+        } else {
+          poner('estilo', Estilo.formal);
+          poner('formalidad', 4);
+          poner('usos', ['Oficina', 'Formal']);
+        }
 
       case Categoria.pantalones:
         if (sub.contains('vaquero') || sub.contains('denim')) {
           poner('material', 'Denim');
           poner('estilo', Estilo.casual);
           poner('formalidad', 2);
-        } else if (sub.contains('traje') || sub.contains('chino')) {
+        } else if (sub.contains('vestir') || sub.contains('traje')) {
+          poner('material', 'Lana o mezcla');
+          poner('estilo', Estilo.formal);
+          poner('formalidad', 4);
+        } else if (sub.contains('chino')) {
           poner('material', 'Algodón');
           poner('estilo', Estilo.formal);
           poner('formalidad', 4);
@@ -131,10 +210,15 @@ class AtributosLocales {
           poner('estilo', Estilo.deportivo);
           poner('formalidad', 1);
           poner('usos', ['Casual', 'Deporte', 'Paseo']);
-        } else if (sub.contains('mocasin') || sub.contains('blucher')) {
+        } else if (sub.contains('mocasin') || sub.contains('loafer')) {
           poner('material', 'Cuero');
           poner('estilo', Estilo.clasico);
           poner('formalidad', 3);
+          poner('usos', ['Oficina', 'Formal', 'Paseo']);
+        } else if (sub.contains('vestir') || sub.contains('oxford')) {
+          poner('material', 'Cuero');
+          poner('estilo', Estilo.formal);
+          poner('formalidad', 4);
           poner('usos', ['Oficina', 'Formal']);
         } else {
           poner('formalidad', 2);
@@ -154,10 +238,17 @@ class AtributosLocales {
         poner('usos', ['Casual', 'Oficina']);
 
       case Categoria.sombreros:
-        poner('material', 'Lana fieltro');
-        poner('estilo', Estilo.clasico);
-        poner('formalidad', 3);
-        poner('usos', ['Oficina', 'Formal', 'Paseo']);
+        if (sub.contains('gorro') || sub.contains('beanie')) {
+          poner('material', 'Punto o lana');
+          poner('estilo', Estilo.casual);
+          poner('formalidad', 1);
+          poner('usos', ['Casual', 'Paseo']);
+        } else {
+          poner('material', 'Lana fieltro');
+          poner('estilo', Estilo.clasico);
+          poner('formalidad', 3);
+          poner('usos', ['Oficina', 'Formal', 'Paseo']);
+        }
 
       case Categoria.gorras:
         poner('material', 'Algodón');

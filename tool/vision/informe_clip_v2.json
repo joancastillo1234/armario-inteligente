@@ -1,0 +1,1712 @@
+{
+  "n": 60,
+  "top1_categoria": 0.8,
+  "top3_categoria": 0.8333333333333334,
+  "top1_subcategoria": 0.7166666666666667,
+  "top3_subcategoria": 0.8,
+  "confianza_media": 0.6398871241758267,
+  "confianza_min": 0.09158719331026077,
+  "confianza_max": 0.9998482465744019,
+  "por_grupo": {
+    "bolso": [
+      2,
+      3
+    ],
+    "botas": [
+      2,
+      3
+    ],
+    "bufanda": [
+      1,
+      3
+    ],
+    "camisa": [
+      3,
+      3
+    ],
+    "camiseta": [
+      3,
+      3
+    ],
+    "chaqueta_cuero": [
+      3,
+      3
+    ],
+    "chaqueta_denim": [
+      3,
+      3
+    ],
+    "chaqueta_moto": [
+      3,
+      3
+    ],
+    "falda": [
+      1,
+      3
+    ],
+    "gafas": [
+      2,
+      3
+    ],
+    "gorro": [
+      3,
+      3
+    ],
+    "guantes": [
+      3,
+      3
+    ],
+    "jersey": [
+      2,
+      3
+    ],
+    "mochila": [
+      3,
+      3
+    ],
+    "pantalon": [
+      2,
+      3
+    ],
+    "reloj": [
+      2,
+      3
+    ],
+    "sudadera": [
+      1,
+      3
+    ],
+    "vaqueros": [
+      0,
+      3
+    ],
+    "vestido": [
+      2,
+      3
+    ],
+    "zapatillas": [
+      2,
+      3
+    ]
+  },
+  "por_etiqueta_predicha": {
+    "abrigo": [
+      0,
+      1
+    ],
+    "abrigo de paño": [
+      0,
+      1
+    ],
+    "bermuda": [
+      0,
+      1
+    ],
+    "bolso": [
+      2,
+      2
+    ],
+    "botas": [
+      2,
+      2
+    ],
+    "bufanda": [
+      1,
+      2
+    ],
+    "camisa": [
+      0,
+      1
+    ],
+    "camisa de vestir": [
+      1,
+      1
+    ],
+    "camisa oxford": [
+      2,
+      2
+    ],
+    "camiseta": [
+      3,
+      3
+    ],
+    "chaqueta de cuero": [
+      6,
+      6
+    ],
+    "chaqueta vaquera": [
+      3,
+      4
+    ],
+    "falda": [
+      1,
+      3
+    ],
+    "gafas": [
+      2,
+      2
+    ],
+    "gorra": [
+      1,
+      1
+    ],
+    "gorro de lana": [
+      2,
+      3
+    ],
+    "guantes": [
+      3,
+      3
+    ],
+    "jersey de cuello redondo": [
+      2,
+      2
+    ],
+    "mochila": [
+      3,
+      4
+    ],
+    "pantalón": [
+      1,
+      2
+    ],
+    "pantalón chino": [
+      0,
+      1
+    ],
+    "pantalón de vestir": [
+      1,
+      1
+    ],
+    "plumífero": [
+      0,
+      1
+    ],
+    "reloj": [
+      2,
+      2
+    ],
+    "sandalias": [
+      0,
+      1
+    ],
+    "sudadera": [
+      1,
+      1
+    ],
+    "vestido": [
+      2,
+      3
+    ],
+    "zapatillas": [
+      2,
+      3
+    ],
+    "zapatos de vestir": [
+      0,
+      1
+    ]
+  },
+  "detalle": [
+    {
+      "slug": "chaqueta_moto",
+      "pred": "chaqueta de cuero",
+      "categoria": "chaquetas",
+      "ok": true,
+      "prob": 0.7601239085197449,
+      "margen": 0.5883166790008545,
+      "top3": [
+        {
+          "etiqueta": "chaqueta de cuero",
+          "categoria": "chaquetas",
+          "prob": 0.7601
+        },
+        {
+          "etiqueta": "chaqueta bomber",
+          "categoria": "chaquetas",
+          "prob": 0.1718
+        },
+        {
+          "etiqueta": "chaqueta vaquera",
+          "categoria": "chaquetas",
+          "prob": 0.0201
+        }
+      ]
+    },
+    {
+      "slug": "chaqueta_moto",
+      "pred": "chaqueta de cuero",
+      "categoria": "chaquetas",
+      "ok": true,
+      "prob": 0.9627861976623535,
+      "margen": 0.9514561295509338,
+      "top3": [
+        {
+          "etiqueta": "chaqueta de cuero",
+          "categoria": "chaquetas",
+          "prob": 0.9628
+        },
+        {
+          "etiqueta": "botas",
+          "categoria": "calzado",
+          "prob": 0.0113
+        },
+        {
+          "etiqueta": "chaqueta bomber",
+          "categoria": "chaquetas",
+          "prob": 0.0048
+        }
+      ]
+    },
+    {
+      "slug": "chaqueta_moto",
+      "pred": "chaqueta de cuero",
+      "categoria": "chaquetas",
+      "ok": true,
+      "prob": 0.7731221318244934,
+      "margen": 0.6160627603530884,
+      "top3": [
+        {
+          "etiqueta": "chaqueta de cuero",
+          "categoria": "chaquetas",
+          "prob": 0.7731
+        },
+        {
+          "etiqueta": "chaqueta bomber",
+          "categoria": "chaquetas",
+          "prob": 0.1571
+        },
+        {
+          "etiqueta": "chaqueta",
+          "categoria": "chaquetas",
+          "prob": 0.0459
+        }
+      ]
+    },
+    {
+      "slug": "chaqueta_denim",
+      "pred": "chaqueta vaquera",
+      "categoria": "chaquetas",
+      "ok": true,
+      "prob": 0.44156935811042786,
+      "margen": 0.18658316135406494,
+      "top3": [
+        {
+          "etiqueta": "chaqueta vaquera",
+          "categoria": "chaquetas",
+          "prob": 0.4416
+        },
+        {
+          "etiqueta": "camisa oxford",
+          "categoria": "camisas",
+          "prob": 0.255
+        },
+        {
+          "etiqueta": "camisa",
+          "categoria": "camisas",
+          "prob": 0.126
+        }
+      ]
+    },
+    {
+      "slug": "chaqueta_denim",
+      "pred": "chaqueta vaquera",
+      "categoria": "chaquetas",
+      "ok": true,
+      "prob": 0.7693375945091248,
+      "margen": 0.7197454571723938,
+      "top3": [
+        {
+          "etiqueta": "chaqueta vaquera",
+          "categoria": "chaquetas",
+          "prob": 0.7693
+        },
+        {
+          "etiqueta": "chaqueta",
+          "categoria": "chaquetas",
+          "prob": 0.0496
+        },
+        {
+          "etiqueta": "vaquero",
+          "categoria": "pantalones",
+          "prob": 0.038
+        }
+      ]
+    },
+    {
+      "slug": "chaqueta_denim",
+      "pred": "chaqueta vaquera",
+      "categoria": "chaquetas",
+      "ok": true,
+      "prob": 0.4832136332988739,
+      "margen": 0.2394978106021881,
+      "top3": [
+        {
+          "etiqueta": "chaqueta vaquera",
+          "categoria": "chaquetas",
+          "prob": 0.4832
+        },
+        {
+          "etiqueta": "chaqueta bomber",
+          "categoria": "chaquetas",
+          "prob": 0.2437
+        },
+        {
+          "etiqueta": "bermuda",
+          "categoria": "bermudas",
+          "prob": 0.0294
+        }
+      ]
+    },
+    {
+      "slug": "chaqueta_cuero",
+      "pred": "chaqueta de cuero",
+      "categoria": "chaquetas",
+      "ok": true,
+      "prob": 0.7601239085197449,
+      "margen": 0.5883166790008545,
+      "top3": [
+        {
+          "etiqueta": "chaqueta de cuero",
+          "categoria": "chaquetas",
+          "prob": 0.7601
+        },
+        {
+          "etiqueta": "chaqueta bomber",
+          "categoria": "chaquetas",
+          "prob": 0.1718
+        },
+        {
+          "etiqueta": "chaqueta vaquera",
+          "categoria": "chaquetas",
+          "prob": 0.0201
+        }
+      ]
+    },
+    {
+      "slug": "chaqueta_cuero",
+      "pred": "chaqueta de cuero",
+      "categoria": "chaquetas",
+      "ok": true,
+      "prob": 0.9627861976623535,
+      "margen": 0.9514561295509338,
+      "top3": [
+        {
+          "etiqueta": "chaqueta de cuero",
+          "categoria": "chaquetas",
+          "prob": 0.9628
+        },
+        {
+          "etiqueta": "botas",
+          "categoria": "calzado",
+          "prob": 0.0113
+        },
+        {
+          "etiqueta": "chaqueta bomber",
+          "categoria": "chaquetas",
+          "prob": 0.0048
+        }
+      ]
+    },
+    {
+      "slug": "chaqueta_cuero",
+      "pred": "chaqueta de cuero",
+      "categoria": "chaquetas",
+      "ok": true,
+      "prob": 0.7731221318244934,
+      "margen": 0.6160627603530884,
+      "top3": [
+        {
+          "etiqueta": "chaqueta de cuero",
+          "categoria": "chaquetas",
+          "prob": 0.7731
+        },
+        {
+          "etiqueta": "chaqueta bomber",
+          "categoria": "chaquetas",
+          "prob": 0.1571
+        },
+        {
+          "etiqueta": "chaqueta",
+          "categoria": "chaquetas",
+          "prob": 0.0459
+        }
+      ]
+    },
+    {
+      "slug": "camiseta",
+      "pred": "camiseta",
+      "categoria": "camisetas",
+      "ok": true,
+      "prob": 0.44584906101226807,
+      "margen": 0.17086121439933777,
+      "top3": [
+        {
+          "etiqueta": "camiseta",
+          "categoria": "camisetas",
+          "prob": 0.4458
+        },
+        {
+          "etiqueta": "camiseta de manga larga",
+          "categoria": "camisetas",
+          "prob": 0.275
+        },
+        {
+          "etiqueta": "camisa",
+          "categoria": "camisas",
+          "prob": 0.0807
+        }
+      ]
+    },
+    {
+      "slug": "camiseta",
+      "pred": "camiseta",
+      "categoria": "camisetas",
+      "ok": true,
+      "prob": 0.9747110605239868,
+      "margen": 0.9664936661720276,
+      "top3": [
+        {
+          "etiqueta": "camiseta",
+          "categoria": "camisetas",
+          "prob": 0.9747
+        },
+        {
+          "etiqueta": "polo",
+          "categoria": "polos",
+          "prob": 0.0082
+        },
+        {
+          "etiqueta": "camiseta de manga larga",
+          "categoria": "camisetas",
+          "prob": 0.0071
+        }
+      ]
+    },
+    {
+      "slug": "camiseta",
+      "pred": "camiseta",
+      "categoria": "camisetas",
+      "ok": true,
+      "prob": 0.5095475912094116,
+      "margen": 0.39238372445106506,
+      "top3": [
+        {
+          "etiqueta": "camiseta",
+          "categoria": "camisetas",
+          "prob": 0.5095
+        },
+        {
+          "etiqueta": "camiseta de manga larga",
+          "categoria": "camisetas",
+          "prob": 0.1172
+        },
+        {
+          "etiqueta": "jersey de cuello redondo",
+          "categoria": "jerseys",
+          "prob": 0.0823
+        }
+      ]
+    },
+    {
+      "slug": "camisa",
+      "pred": "camisa oxford",
+      "categoria": "camisas",
+      "ok": true,
+      "prob": 0.5551550984382629,
+      "margen": 0.35087352991104126,
+      "top3": [
+        {
+          "etiqueta": "camisa oxford",
+          "categoria": "camisas",
+          "prob": 0.5552
+        },
+        {
+          "etiqueta": "camisa de vestir",
+          "categoria": "camisas",
+          "prob": 0.2043
+        },
+        {
+          "etiqueta": "polo",
+          "categoria": "polos",
+          "prob": 0.1766
+        }
+      ]
+    },
+    {
+      "slug": "camisa",
+      "pred": "camisa oxford",
+      "categoria": "camisas",
+      "ok": true,
+      "prob": 0.6194869875907898,
+      "margen": 0.35448625683784485,
+      "top3": [
+        {
+          "etiqueta": "camisa oxford",
+          "categoria": "camisas",
+          "prob": 0.6195
+        },
+        {
+          "etiqueta": "camisa de vestir",
+          "categoria": "camisas",
+          "prob": 0.265
+        },
+        {
+          "etiqueta": "camisa de lino",
+          "categoria": "camisas",
+          "prob": 0.0525
+        }
+      ]
+    },
+    {
+      "slug": "camisa",
+      "pred": "camisa de vestir",
+      "categoria": "camisas",
+      "ok": true,
+      "prob": 0.6662764549255371,
+      "margen": 0.3975309729576111,
+      "top3": [
+        {
+          "etiqueta": "camisa de vestir",
+          "categoria": "camisas",
+          "prob": 0.6663
+        },
+        {
+          "etiqueta": "camisa oxford",
+          "categoria": "camisas",
+          "prob": 0.2687
+        },
+        {
+          "etiqueta": "camisa",
+          "categoria": "camisas",
+          "prob": 0.0326
+        }
+      ]
+    },
+    {
+      "slug": "jersey",
+      "pred": "jersey de cuello redondo",
+      "categoria": "jerseys",
+      "ok": true,
+      "prob": 0.44787320494651794,
+      "margen": 0.23485438525676727,
+      "top3": [
+        {
+          "etiqueta": "jersey de cuello redondo",
+          "categoria": "jerseys",
+          "prob": 0.4479
+        },
+        {
+          "etiqueta": "jersey",
+          "categoria": "jerseys",
+          "prob": 0.213
+        },
+        {
+          "etiqueta": "jersey de cuello pico",
+          "categoria": "jerseys",
+          "prob": 0.1504
+        }
+      ]
+    },
+    {
+      "slug": "jersey",
+      "pred": "jersey de cuello redondo",
+      "categoria": "jerseys",
+      "ok": true,
+      "prob": 0.5177847146987915,
+      "margen": 0.32866787910461426,
+      "top3": [
+        {
+          "etiqueta": "jersey de cuello redondo",
+          "categoria": "jerseys",
+          "prob": 0.5178
+        },
+        {
+          "etiqueta": "sudadera",
+          "categoria": "sudaderas",
+          "prob": 0.1891
+        },
+        {
+          "etiqueta": "jersey de cuello vuelto",
+          "categoria": "jerseys",
+          "prob": 0.135
+        }
+      ]
+    },
+    {
+      "slug": "jersey",
+      "pred": "plumífero",
+      "categoria": "abrigos",
+      "ok": false,
+      "prob": 0.3854161202907562,
+      "margen": 0.15454602241516113,
+      "top3": [
+        {
+          "etiqueta": "plumífero",
+          "categoria": "abrigos",
+          "prob": 0.3854
+        },
+        {
+          "etiqueta": "chaqueta bomber",
+          "categoria": "chaquetas",
+          "prob": 0.2309
+        },
+        {
+          "etiqueta": "chaqueta",
+          "categoria": "chaquetas",
+          "prob": 0.0752
+        }
+      ]
+    },
+    {
+      "slug": "sudadera",
+      "pred": "bermuda",
+      "categoria": "bermudas",
+      "ok": false,
+      "prob": 0.28461596369743347,
+      "margen": 0.1653798520565033,
+      "top3": [
+        {
+          "etiqueta": "bermuda",
+          "categoria": "bermudas",
+          "prob": 0.2846
+        },
+        {
+          "etiqueta": "abrigo",
+          "categoria": "abrigos",
+          "prob": 0.1192
+        },
+        {
+          "etiqueta": "abrigo de paño",
+          "categoria": "abrigos",
+          "prob": 0.0999
+        }
+      ]
+    },
+    {
+      "slug": "sudadera",
+      "pred": "abrigo",
+      "categoria": "abrigos",
+      "ok": false,
+      "prob": 0.2327398955821991,
+      "margen": 0.130802184343338,
+      "top3": [
+        {
+          "etiqueta": "abrigo",
+          "categoria": "abrigos",
+          "prob": 0.2327
+        },
+        {
+          "etiqueta": "abrigo de paño",
+          "categoria": "abrigos",
+          "prob": 0.1019
+        },
+        {
+          "etiqueta": "zapatillas",
+          "categoria": "calzado",
+          "prob": 0.0923
+        }
+      ]
+    },
+    {
+      "slug": "sudadera",
+      "pred": "sudadera",
+      "categoria": "sudaderas",
+      "ok": true,
+      "prob": 0.21235449612140656,
+      "margen": 0.06872005760669708,
+      "top3": [
+        {
+          "etiqueta": "sudadera",
+          "categoria": "sudaderas",
+          "prob": 0.2124
+        },
+        {
+          "etiqueta": "chaqueta bomber",
+          "categoria": "chaquetas",
+          "prob": 0.1436
+        },
+        {
+          "etiqueta": "chaqueta vaquera",
+          "categoria": "chaquetas",
+          "prob": 0.1005
+        }
+      ]
+    },
+    {
+      "slug": "pantalon",
+      "pred": "pantalón de vestir",
+      "categoria": "pantalones",
+      "ok": true,
+      "prob": 0.6217049360275269,
+      "margen": 0.37397393584251404,
+      "top3": [
+        {
+          "etiqueta": "pantalón de vestir",
+          "categoria": "pantalones",
+          "prob": 0.6217
+        },
+        {
+          "etiqueta": "pantalón chino",
+          "categoria": "pantalones",
+          "prob": 0.2477
+        },
+        {
+          "etiqueta": "pantalón",
+          "categoria": "pantalones",
+          "prob": 0.0551
+        }
+      ]
+    },
+    {
+      "slug": "pantalon",
+      "pred": "falda",
+      "categoria": "otrosComplementos",
+      "ok": false,
+      "prob": 0.4243525564670563,
+      "margen": 0.2626150846481323,
+      "top3": [
+        {
+          "etiqueta": "falda",
+          "categoria": "otrosComplementos",
+          "prob": 0.4244
+        },
+        {
+          "etiqueta": "vestido",
+          "categoria": "otrosComplementos",
+          "prob": 0.1617
+        },
+        {
+          "etiqueta": "gafas",
+          "categoria": "gafas",
+          "prob": 0.0494
+        }
+      ]
+    },
+    {
+      "slug": "pantalon",
+      "pred": "pantalón",
+      "categoria": "pantalones",
+      "ok": true,
+      "prob": 0.45793500542640686,
+      "margen": 0.11291965842247009,
+      "top3": [
+        {
+          "etiqueta": "pantalón",
+          "categoria": "pantalones",
+          "prob": 0.4579
+        },
+        {
+          "etiqueta": "pantalón chino",
+          "categoria": "pantalones",
+          "prob": 0.345
+        },
+        {
+          "etiqueta": "vaquero",
+          "categoria": "pantalones",
+          "prob": 0.0963
+        }
+      ]
+    },
+    {
+      "slug": "vaqueros",
+      "pred": "chaqueta vaquera",
+      "categoria": "chaquetas",
+      "ok": false,
+      "prob": 0.4678964614868164,
+      "margen": 0.009327292442321777,
+      "top3": [
+        {
+          "etiqueta": "chaqueta vaquera",
+          "categoria": "chaquetas",
+          "prob": 0.4679
+        },
+        {
+          "etiqueta": "vaquero",
+          "categoria": "pantalones",
+          "prob": 0.4586
+        },
+        {
+          "etiqueta": "polo",
+          "categoria": "polos",
+          "prob": 0.0231
+        }
+      ]
+    },
+    {
+      "slug": "vaqueros",
+      "pred": "zapatillas",
+      "categoria": "calzado",
+      "ok": false,
+      "prob": 0.1301313191652298,
+      "margen": 0.04214637726545334,
+      "top3": [
+        {
+          "etiqueta": "zapatillas",
+          "categoria": "calzado",
+          "prob": 0.1301
+        },
+        {
+          "etiqueta": "sandalias",
+          "categoria": "calzado",
+          "prob": 0.088
+        },
+        {
+          "etiqueta": "bermuda",
+          "categoria": "bermudas",
+          "prob": 0.077
+        }
+      ]
+    },
+    {
+      "slug": "vaqueros",
+      "pred": "pantalón chino",
+      "categoria": "pantalones",
+      "ok": false,
+      "prob": 0.6124638915061951,
+      "margen": 0.45396068692207336,
+      "top3": [
+        {
+          "etiqueta": "pantalón chino",
+          "categoria": "pantalones",
+          "prob": 0.6125
+        },
+        {
+          "etiqueta": "pantalón de vestir",
+          "categoria": "pantalones",
+          "prob": 0.1585
+        },
+        {
+          "etiqueta": "pantalón",
+          "categoria": "pantalones",
+          "prob": 0.1494
+        }
+      ]
+    },
+    {
+      "slug": "vestido",
+      "pred": "vestido",
+      "categoria": "otrosComplementos",
+      "ok": true,
+      "prob": 0.09158719331026077,
+      "margen": 0.014411389827728271,
+      "top3": [
+        {
+          "etiqueta": "vestido",
+          "categoria": "otrosComplementos",
+          "prob": 0.0916
+        },
+        {
+          "etiqueta": "jersey de cuello pico",
+          "categoria": "jerseys",
+          "prob": 0.0772
+        },
+        {
+          "etiqueta": "ropa deportiva",
+          "categoria": "ropaDeportiva",
+          "prob": 0.0591
+        }
+      ]
+    },
+    {
+      "slug": "vestido",
+      "pred": "mochila",
+      "categoria": "otrosComplementos",
+      "ok": false,
+      "prob": 0.17143677175045013,
+      "margen": 0.034378498792648315,
+      "top3": [
+        {
+          "etiqueta": "mochila",
+          "categoria": "otrosComplementos",
+          "prob": 0.1714
+        },
+        {
+          "etiqueta": "polo",
+          "categoria": "polos",
+          "prob": 0.1371
+        },
+        {
+          "etiqueta": "ropa deportiva",
+          "categoria": "ropaDeportiva",
+          "prob": 0.0891
+        }
+      ]
+    },
+    {
+      "slug": "vestido",
+      "pred": "vestido",
+      "categoria": "otrosComplementos",
+      "ok": true,
+      "prob": 0.9511260986328125,
+      "margen": 0.9418272376060486,
+      "top3": [
+        {
+          "etiqueta": "vestido",
+          "categoria": "otrosComplementos",
+          "prob": 0.9511
+        },
+        {
+          "etiqueta": "falda",
+          "categoria": "otrosComplementos",
+          "prob": 0.0093
+        },
+        {
+          "etiqueta": "abrigo de paño",
+          "categoria": "abrigos",
+          "prob": 0.0076
+        }
+      ]
+    },
+    {
+      "slug": "falda",
+      "pred": "falda",
+      "categoria": "otrosComplementos",
+      "ok": true,
+      "prob": 0.7834005951881409,
+      "margen": 0.7488818764686584,
+      "top3": [
+        {
+          "etiqueta": "falda",
+          "categoria": "otrosComplementos",
+          "prob": 0.7834
+        },
+        {
+          "etiqueta": "cárdigan",
+          "categoria": "jerseys",
+          "prob": 0.0345
+        },
+        {
+          "etiqueta": "vestido",
+          "categoria": "otrosComplementos",
+          "prob": 0.0283
+        }
+      ]
+    },
+    {
+      "slug": "falda",
+      "pred": "bufanda",
+      "categoria": "bufandas",
+      "ok": false,
+      "prob": 0.2938200533390045,
+      "margen": 0.20776493847370148,
+      "top3": [
+        {
+          "etiqueta": "bufanda",
+          "categoria": "bufandas",
+          "prob": 0.2938
+        },
+        {
+          "etiqueta": "pantalón deportivo",
+          "categoria": "ropaDeportiva",
+          "prob": 0.0861
+        },
+        {
+          "etiqueta": "camisa",
+          "categoria": "camisas",
+          "prob": 0.0781
+        }
+      ]
+    },
+    {
+      "slug": "falda",
+      "pred": "vestido",
+      "categoria": "otrosComplementos",
+      "ok": false,
+      "prob": 0.5193929076194763,
+      "margen": 0.4063516855239868,
+      "top3": [
+        {
+          "etiqueta": "vestido",
+          "categoria": "otrosComplementos",
+          "prob": 0.5194
+        },
+        {
+          "etiqueta": "falda",
+          "categoria": "otrosComplementos",
+          "prob": 0.113
+        },
+        {
+          "etiqueta": "bolso",
+          "categoria": "otrosComplementos",
+          "prob": 0.1069
+        }
+      ]
+    },
+    {
+      "slug": "zapatillas",
+      "pred": "zapatos de vestir",
+      "categoria": "calzado",
+      "ok": false,
+      "prob": 0.47871220111846924,
+      "margen": 0.006364315748214722,
+      "top3": [
+        {
+          "etiqueta": "zapatos de vestir",
+          "categoria": "calzado",
+          "prob": 0.4787
+        },
+        {
+          "etiqueta": "zapatillas",
+          "categoria": "calzado",
+          "prob": 0.4723
+        },
+        {
+          "etiqueta": "sandalias",
+          "categoria": "calzado",
+          "prob": 0.0165
+        }
+      ]
+    },
+    {
+      "slug": "zapatillas",
+      "pred": "zapatillas",
+      "categoria": "calzado",
+      "ok": true,
+      "prob": 0.9388956427574158,
+      "margen": 0.9086797833442688,
+      "top3": [
+        {
+          "etiqueta": "zapatillas",
+          "categoria": "calzado",
+          "prob": 0.9389
+        },
+        {
+          "etiqueta": "zapatos de vestir",
+          "categoria": "calzado",
+          "prob": 0.0302
+        },
+        {
+          "etiqueta": "ropa deportiva",
+          "categoria": "ropaDeportiva",
+          "prob": 0.0169
+        }
+      ]
+    },
+    {
+      "slug": "zapatillas",
+      "pred": "zapatillas",
+      "categoria": "calzado",
+      "ok": true,
+      "prob": 0.9359866380691528,
+      "margen": 0.9158267974853516,
+      "top3": [
+        {
+          "etiqueta": "zapatillas",
+          "categoria": "calzado",
+          "prob": 0.936
+        },
+        {
+          "etiqueta": "sandalias",
+          "categoria": "calzado",
+          "prob": 0.0202
+        },
+        {
+          "etiqueta": "pantalón",
+          "categoria": "pantalones",
+          "prob": 0.0076
+        }
+      ]
+    },
+    {
+      "slug": "botas",
+      "pred": "botas",
+      "categoria": "calzado",
+      "ok": true,
+      "prob": 0.898088276386261,
+      "margen": 0.8090996742248535,
+      "top3": [
+        {
+          "etiqueta": "botas",
+          "categoria": "calzado",
+          "prob": 0.8981
+        },
+        {
+          "etiqueta": "zapatos de vestir",
+          "categoria": "calzado",
+          "prob": 0.089
+        },
+        {
+          "etiqueta": "mocasines",
+          "categoria": "calzado",
+          "prob": 0.0053
+        }
+      ]
+    },
+    {
+      "slug": "botas",
+      "pred": "sandalias",
+      "categoria": "calzado",
+      "ok": false,
+      "prob": 0.19462794065475464,
+      "margen": 0.023804768919944763,
+      "top3": [
+        {
+          "etiqueta": "sandalias",
+          "categoria": "calzado",
+          "prob": 0.1946
+        },
+        {
+          "etiqueta": "botas",
+          "categoria": "calzado",
+          "prob": 0.1708
+        },
+        {
+          "etiqueta": "zapatillas",
+          "categoria": "calzado",
+          "prob": 0.0899
+        }
+      ]
+    },
+    {
+      "slug": "botas",
+      "pred": "botas",
+      "categoria": "calzado",
+      "ok": true,
+      "prob": 0.9578761458396912,
+      "margen": 0.9271379709243774,
+      "top3": [
+        {
+          "etiqueta": "botas",
+          "categoria": "calzado",
+          "prob": 0.9579
+        },
+        {
+          "etiqueta": "zapatos de vestir",
+          "categoria": "calzado",
+          "prob": 0.0307
+        },
+        {
+          "etiqueta": "bermuda",
+          "categoria": "bermudas",
+          "prob": 0.0026
+        }
+      ]
+    },
+    {
+      "slug": "mochila",
+      "pred": "mochila",
+      "categoria": "otrosComplementos",
+      "ok": true,
+      "prob": 0.9724584221839905,
+      "margen": 0.9601520299911499,
+      "top3": [
+        {
+          "etiqueta": "mochila",
+          "categoria": "otrosComplementos",
+          "prob": 0.9725
+        },
+        {
+          "etiqueta": "parka",
+          "categoria": "abrigos",
+          "prob": 0.0123
+        },
+        {
+          "etiqueta": "bolso",
+          "categoria": "otrosComplementos",
+          "prob": 0.0057
+        }
+      ]
+    },
+    {
+      "slug": "mochila",
+      "pred": "mochila",
+      "categoria": "otrosComplementos",
+      "ok": true,
+      "prob": 0.993954598903656,
+      "margen": 0.9918273091316223,
+      "top3": [
+        {
+          "etiqueta": "mochila",
+          "categoria": "otrosComplementos",
+          "prob": 0.994
+        },
+        {
+          "etiqueta": "bolso",
+          "categoria": "otrosComplementos",
+          "prob": 0.0021
+        },
+        {
+          "etiqueta": "plumífero",
+          "categoria": "abrigos",
+          "prob": 0.0013
+        }
+      ]
+    },
+    {
+      "slug": "mochila",
+      "pred": "mochila",
+      "categoria": "otrosComplementos",
+      "ok": true,
+      "prob": 0.8069123029708862,
+      "margen": 0.7883028388023376,
+      "top3": [
+        {
+          "etiqueta": "mochila",
+          "categoria": "otrosComplementos",
+          "prob": 0.8069
+        },
+        {
+          "etiqueta": "botas",
+          "categoria": "calzado",
+          "prob": 0.0186
+        },
+        {
+          "etiqueta": "plumífero",
+          "categoria": "abrigos",
+          "prob": 0.0152
+        }
+      ]
+    },
+    {
+      "slug": "bolso",
+      "pred": "bolso",
+      "categoria": "otrosComplementos",
+      "ok": true,
+      "prob": 0.9727122187614441,
+      "margen": 0.9480348229408264,
+      "top3": [
+        {
+          "etiqueta": "bolso",
+          "categoria": "otrosComplementos",
+          "prob": 0.9727
+        },
+        {
+          "etiqueta": "mochila",
+          "categoria": "otrosComplementos",
+          "prob": 0.0247
+        },
+        {
+          "etiqueta": "plumífero",
+          "categoria": "abrigos",
+          "prob": 0.0007
+        }
+      ]
+    },
+    {
+      "slug": "bolso",
+      "pred": "bolso",
+      "categoria": "otrosComplementos",
+      "ok": true,
+      "prob": 0.9469848871231079,
+      "margen": 0.9317401647567749,
+      "top3": [
+        {
+          "etiqueta": "bolso",
+          "categoria": "otrosComplementos",
+          "prob": 0.947
+        },
+        {
+          "etiqueta": "falda",
+          "categoria": "otrosComplementos",
+          "prob": 0.0152
+        },
+        {
+          "etiqueta": "mochila",
+          "categoria": "otrosComplementos",
+          "prob": 0.0056
+        }
+      ]
+    },
+    {
+      "slug": "bolso",
+      "pred": "gorro de lana",
+      "categoria": "sombreros",
+      "ok": false,
+      "prob": 0.5633691549301147,
+      "margen": 0.4099392890930176,
+      "top3": [
+        {
+          "etiqueta": "gorro de lana",
+          "categoria": "sombreros",
+          "prob": 0.5634
+        },
+        {
+          "etiqueta": "gorra",
+          "categoria": "gorras",
+          "prob": 0.1534
+        },
+        {
+          "etiqueta": "cárdigan",
+          "categoria": "jerseys",
+          "prob": 0.0562
+        }
+      ]
+    },
+    {
+      "slug": "gafas",
+      "pred": "gafas",
+      "categoria": "gafas",
+      "ok": true,
+      "prob": 0.9873017072677612,
+      "margen": 0.9840568900108337,
+      "top3": [
+        {
+          "etiqueta": "gafas",
+          "categoria": "gafas",
+          "prob": 0.9873
+        },
+        {
+          "etiqueta": "sandalias",
+          "categoria": "calzado",
+          "prob": 0.0032
+        },
+        {
+          "etiqueta": "mocasines",
+          "categoria": "calzado",
+          "prob": 0.0032
+        }
+      ]
+    },
+    {
+      "slug": "gafas",
+      "pred": "pantalón",
+      "categoria": "pantalones",
+      "ok": false,
+      "prob": 0.25483253598213196,
+      "margen": 0.14132773876190186,
+      "top3": [
+        {
+          "etiqueta": "pantalón",
+          "categoria": "pantalones",
+          "prob": 0.2548
+        },
+        {
+          "etiqueta": "pantalón chino",
+          "categoria": "pantalones",
+          "prob": 0.1135
+        },
+        {
+          "etiqueta": "vaquero",
+          "categoria": "pantalones",
+          "prob": 0.0751
+        }
+      ]
+    },
+    {
+      "slug": "gafas",
+      "pred": "gafas",
+      "categoria": "gafas",
+      "ok": true,
+      "prob": 0.3452247977256775,
+      "margen": 0.18232963979244232,
+      "top3": [
+        {
+          "etiqueta": "gafas",
+          "categoria": "gafas",
+          "prob": 0.3452
+        },
+        {
+          "etiqueta": "sandalias",
+          "categoria": "calzado",
+          "prob": 0.1629
+        },
+        {
+          "etiqueta": "zapatos de vestir",
+          "categoria": "calzado",
+          "prob": 0.1536
+        }
+      ]
+    },
+    {
+      "slug": "reloj",
+      "pred": "reloj",
+      "categoria": "relojes",
+      "ok": true,
+      "prob": 0.9998482465744019,
+      "margen": 0.9998222589492798,
+      "top3": [
+        {
+          "etiqueta": "reloj",
+          "categoria": "relojes",
+          "prob": 0.9998
+        },
+        {
+          "etiqueta": "americana",
+          "categoria": "chaquetas",
+          "prob": 0.0
+        },
+        {
+          "etiqueta": "camisa de vestir",
+          "categoria": "camisas",
+          "prob": 0.0
+        }
+      ]
+    },
+    {
+      "slug": "reloj",
+      "pred": "camisa",
+      "categoria": "camisas",
+      "ok": false,
+      "prob": 0.1738693118095398,
+      "margen": 0.03565044701099396,
+      "top3": [
+        {
+          "etiqueta": "camisa",
+          "categoria": "camisas",
+          "prob": 0.1739
+        },
+        {
+          "etiqueta": "camisa oxford",
+          "categoria": "camisas",
+          "prob": 0.1382
+        },
+        {
+          "etiqueta": "camisa de cuadros",
+          "categoria": "camisas",
+          "prob": 0.0762
+        }
+      ]
+    },
+    {
+      "slug": "reloj",
+      "pred": "reloj",
+      "categoria": "relojes",
+      "ok": true,
+      "prob": 0.9992116689682007,
+      "margen": 0.9985648393630981,
+      "top3": [
+        {
+          "etiqueta": "reloj",
+          "categoria": "relojes",
+          "prob": 0.9992
+        },
+        {
+          "etiqueta": "cinturón",
+          "categoria": "cinturones",
+          "prob": 0.0006
+        },
+        {
+          "etiqueta": "americana",
+          "categoria": "chaquetas",
+          "prob": 0.0
+        }
+      ]
+    },
+    {
+      "slug": "gorro",
+      "pred": "gorra",
+      "categoria": "gorras",
+      "ok": true,
+      "prob": 0.9778949618339539,
+      "margen": 0.9598131775856018,
+      "top3": [
+        {
+          "etiqueta": "gorra",
+          "categoria": "gorras",
+          "prob": 0.9779
+        },
+        {
+          "etiqueta": "sombrero",
+          "categoria": "sombreros",
+          "prob": 0.0181
+        },
+        {
+          "etiqueta": "gorro de lana",
+          "categoria": "sombreros",
+          "prob": 0.0037
+        }
+      ]
+    },
+    {
+      "slug": "gorro",
+      "pred": "gorro de lana",
+      "categoria": "sombreros",
+      "ok": true,
+      "prob": 0.935631275177002,
+      "margen": 0.8767209649085999,
+      "top3": [
+        {
+          "etiqueta": "gorro de lana",
+          "categoria": "sombreros",
+          "prob": 0.9356
+        },
+        {
+          "etiqueta": "gorra",
+          "categoria": "gorras",
+          "prob": 0.0589
+        },
+        {
+          "etiqueta": "jersey",
+          "categoria": "jerseys",
+          "prob": 0.0023
+        }
+      ]
+    },
+    {
+      "slug": "gorro",
+      "pred": "gorro de lana",
+      "categoria": "sombreros",
+      "ok": true,
+      "prob": 0.9643736481666565,
+      "margen": 0.9486889839172363,
+      "top3": [
+        {
+          "etiqueta": "gorro de lana",
+          "categoria": "sombreros",
+          "prob": 0.9644
+        },
+        {
+          "etiqueta": "bufanda",
+          "categoria": "bufandas",
+          "prob": 0.0157
+        },
+        {
+          "etiqueta": "jersey",
+          "categoria": "jerseys",
+          "prob": 0.0089
+        }
+      ]
+    },
+    {
+      "slug": "bufanda",
+      "pred": "abrigo de paño",
+      "categoria": "abrigos",
+      "ok": false,
+      "prob": 0.20562444627285004,
+      "margen": 0.030290499329566956,
+      "top3": [
+        {
+          "etiqueta": "abrigo de paño",
+          "categoria": "abrigos",
+          "prob": 0.2056
+        },
+        {
+          "etiqueta": "bufanda",
+          "categoria": "bufandas",
+          "prob": 0.1753
+        },
+        {
+          "etiqueta": "jersey",
+          "categoria": "jerseys",
+          "prob": 0.0923
+        }
+      ]
+    },
+    {
+      "slug": "bufanda",
+      "pred": "bufanda",
+      "categoria": "bufandas",
+      "ok": true,
+      "prob": 0.8662651181221008,
+      "margen": 0.7423567771911621,
+      "top3": [
+        {
+          "etiqueta": "bufanda",
+          "categoria": "bufandas",
+          "prob": 0.8663
+        },
+        {
+          "etiqueta": "camisa de cuadros",
+          "categoria": "camisas",
+          "prob": 0.1239
+        },
+        {
+          "etiqueta": "vestido",
+          "categoria": "otrosComplementos",
+          "prob": 0.0012
+        }
+      ]
+    },
+    {
+      "slug": "bufanda",
+      "pred": "falda",
+      "categoria": "otrosComplementos",
+      "ok": false,
+      "prob": 0.16464512050151825,
+      "margen": 0.02867908775806427,
+      "top3": [
+        {
+          "etiqueta": "falda",
+          "categoria": "otrosComplementos",
+          "prob": 0.1646
+        },
+        {
+          "etiqueta": "vestido",
+          "categoria": "otrosComplementos",
+          "prob": 0.136
+        },
+        {
+          "etiqueta": "abrigo de paño",
+          "categoria": "abrigos",
+          "prob": 0.0642
+        }
+      ]
+    },
+    {
+      "slug": "guantes",
+      "pred": "guantes",
+      "categoria": "guantes",
+      "ok": true,
+      "prob": 0.8424936532974243,
+      "margen": 0.8253225684165955,
+      "top3": [
+        {
+          "etiqueta": "guantes",
+          "categoria": "guantes",
+          "prob": 0.8425
+        },
+        {
+          "etiqueta": "pantalón",
+          "categoria": "pantalones",
+          "prob": 0.0172
+        },
+        {
+          "etiqueta": "bolso",
+          "categoria": "otrosComplementos",
+          "prob": 0.0117
+        }
+      ]
+    },
+    {
+      "slug": "guantes",
+      "pred": "guantes",
+      "categoria": "guantes",
+      "ok": true,
+      "prob": 0.9927082657814026,
+      "margen": 0.991405189037323,
+      "top3": [
+        {
+          "etiqueta": "guantes",
+          "categoria": "guantes",
+          "prob": 0.9927
+        },
+        {
+          "etiqueta": "jersey de cuello redondo",
+          "categoria": "jerseys",
+          "prob": 0.0013
+        },
+        {
+          "etiqueta": "jersey",
+          "categoria": "jerseys",
+          "prob": 0.0012
+        }
+      ]
+    },
+    {
+      "slug": "guantes",
+      "pred": "guantes",
+      "categoria": "guantes",
+      "ok": true,
+      "prob": 0.9594807624816895,
+      "margen": 0.9522943496704102,
+      "top3": [
+        {
+          "etiqueta": "guantes",
+          "categoria": "guantes",
+          "prob": 0.9595
+        },
+        {
+          "etiqueta": "pantalón chino",
+          "categoria": "pantalones",
+          "prob": 0.0072
+        },
+        {
+          "etiqueta": "camiseta de manga larga",
+          "categoria": "camisetas",
+          "prob": 0.0065
+        }
+      ]
+    }
+  ]
+}
