@@ -93,23 +93,12 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
   final List<_Pendiente> _pendientes = [];
   bool _procesando = false;
   bool _guardando = false;
-  bool _iaActiva = false;
   int _total = 0;
 
   @override
   void initState() {
     super.initState();
     _refrescarConteo();
-    _cargarConfigIA();
-  }
-
-  Future<void> _cargarConfigIA() async {
-    try {
-      final config = await ref.read(configIAProvider.future);
-      if (mounted) setState(() => _iaActiva = config.valida);
-    } catch (_) {
-      if (mounted) setState(() => _iaActiva = false);
-    }
   }
 
   Future<void> _refrescarConteo() async {
@@ -214,25 +203,17 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                   'Prendas en el armario: $_total de 1 000.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                if (_iaActiva)
-                  Text(
-                    'Cada foto se identificará automáticamente en tu '
-                    'dispositivo y, si tienes la IA configurada, con tu '
-                    'proveedor para más detalle.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  )
-                else
-                  Text(
-                    'Cada foto se identificará automáticamente en tu '
-                    'dispositivo, sin conexión ni clave API. Revisa cada '
-                    'ficha antes de guardar.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                Text(
+                  'Cada foto se identifica en tu dispositivo con el modelo '
+                  'local (ONNX), sin conexión ni clave API. Revisa cada '
+                  'ficha antes de guardar.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 if (_procesando && _pendientes.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
-                      'Analizandoâ€¦ $listas de ${_pendientes.length} listas '
+                      'Analizando… $listas de ${_pendientes.length} listas '
                       '(puedes ir editando las que ya están).',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
@@ -362,12 +343,13 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
         ),
         subtitle: Text(
           switch (item.estado) {
-            EstadoPendiente.esperando => 'En colaâ€¦',
-            EstadoPendiente.preparando => 'Preparando imagenâ€¦',
-            EstadoPendiente.analizandoIA => 'Identificando con IAâ€¦',
+            EstadoPendiente.esperando => 'En cola…',
+            EstadoPendiente.preparando => 'Preparando imagen…',
+            EstadoPendiente.analizandoIA => 'Analizando en el dispositivo…',
             EstadoPendiente.listo =>
               '${item.categoria.etiqueta}'
-              '${item.confianzaIA != null ? ' · IA ${(_confianza(item) * 100).round()}%' : ''}',
+              '${item.confianzaIA != null ? ' · local ${(_confianza(item) * 100).round()}%' : ''}'
+              '${item.error != null ? ' · revisar' : ''}',
             EstadoPendiente.error => item.error ?? 'Error al procesar',
           },
           maxLines: 2,
@@ -404,6 +386,25 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
             child: Column(
               children: [
+                if (item.error != null &&
+                    item.estado != EstadoPendiente.error) ...[
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: esquema.tertiaryContainer.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      item.error!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: esquema.onTertiaryContainer,
+                      ),
+                    ),
+                  ),
+                ],
                 TextFormField(
                   initialValue: item.nombre,
                   enabled: !item.estado.ocupado,
@@ -568,7 +569,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'Temperatura por defecto de la categoría: '
-                  '${item.categoria.tempMinDefecto.toStringAsFixed(0)}â€¦'
+                  '${item.categoria.tempMinDefecto.toStringAsFixed(0)}–'
                   '${item.categoria.tempMaxDefecto.toStringAsFixed(0)} °C '
                   '(se usará si dejas los campos vacíos).',
                   style: Theme.of(context).textTheme.bodySmall,
@@ -669,17 +670,8 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
     }
     final aceptadas = rutas.take(cupo).toList();
 
-    // Configuración de IA (una sola vez por lote).
-    ConfigIA? configIA;
-    if (_iaActiva) {
-      try {
-        configIA = await ref.read(configIAProvider.future);
-        if (configIA != null && !configIA.valida) configIA = null;
-      } catch (_) {
-        configIA = null;
-      }
-    }
-
+    // Solo clasificador local (ONNX): sin conexión, sin clave,
+    // sin proveedor externo.
     setState(() => _procesando = true);
 
     // Añadir todas las entradas en cola y procesarlas una a una para que
@@ -697,15 +689,16 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
     if (mounted) setState(() => _pendientes.addAll(nuevos));
 
     for (final item in nuevos) {
-      await _procesarItem(item, configIA);
+      await _procesarItem(item);
     }
 
     await _refrescarConteo();
     if (mounted) setState(() => _procesando = false);
   }
 
-  /// Prepara y analiza UNA fotografía, actualizando su estado en pantalla.
-  Future<void> _procesarItem(_Pendiente item, ConfigIA? configIA) async {
+  /// Prepara y analiza UNA fotografía con el clasificador local (ONNX),
+  /// actualizando su estado en pantalla.
+  Future<void> _procesarItem(_Pendiente item) async {
     void refrescar() {
       if (mounted) setState(() {});
     }
@@ -730,54 +723,58 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
       item.estado = EstadoPendiente.analizandoIA;
       refrescar();
 
-      // 3. IA del usuario si está configurada; si no (o si falla),
-      //    clasificador local integrado.
-      var identificada = false;
-      if (configIA != null) {
-        try {
-          final sugerencia = await ref.read(reconocimientoProvider).analizar(
-                rutaFoto: r.foto,
-                config: configIA,
-                nombrePista: item.nombre,
-              );
-          _aplicarSugerencia(item, sugerencia);
-          identificada = true;
-        } on ErrorIA {
-          identificada = false;
-        }
+      // 3. Clasificador local integrado (ONNX).
+      final clasificador = await ClasificadorLocal.cargar();
+      if (clasificador == null) {
+        item.estado = EstadoPendiente.error;
+        item.error = ClasificadorLocal.mensajeEstado ??
+            'El modelo local no está disponible.';
+        refrescar();
+        return;
       }
-      if (!identificada) {
-        final clasificador = await ClasificadorLocal.cargar();
-        if (clasificador != null) {
-          // Clasificar el recorte de la prenda si hay recuadro disponible.
-          var bytes = await File(r.foto).readAsBytes();
-          try {
-            final analisis = await servicio.analizarColoresArchivo(r.foto);
-            if (analisis != null && analisis.recto != null) {
-              bytes = await servicio.recortarSegunRecto(bytes, analisis.recto!);
-            }
-          } catch (_) {}
-          final sugerencia = await clasificador.analizar(bytes);
-          if (sugerencia != null) {
-            _aplicarSugerencia(item, sugerencia);
-            item.confianzaIA = sugerencia.confianza;
-            item.alternativas = sugerencia.alternativas;
-            // Nombre compuesto: tipo de prenda + color detectado.
-            final colorNombre = nombreDeColor(item.principal);
-            item.nombre = colorNombre == null
-                ? _mayuscula(sugerencia.nombre ?? item.nombre)
-                : _mayuscula(
-                    '${sugerencia.nombre ?? ''} ${colorNombre.toLowerCase()}'
-                        .trim());
-          }
+      // Clasificar el recorte de la prenda si hay recuadro disponible.
+      var bytes = await File(r.foto).readAsBytes();
+      try {
+        final analisis = await servicio.analizarColoresArchivo(r.foto);
+        if (analisis != null && analisis.recto != null) {
+          bytes = await servicio.recortarSegunRecto(bytes, analisis.recto!);
         }
+      } catch (_) {}
+      final resultado = await clasificador.analizar(bytes);
+      switch (resultado) {
+        case final AnalisisLocalOk ok:
+          final sugerencia = SugerenciaReconocimiento()
+            ..esLocal = true
+            ..categoria = ok.categoria
+            ..subcategoria = ok.subcategoria
+            ..nombre = ok.nombre
+            ..confianza = ok.confianza
+            ..alternativas = ok.alternativas;
+          _aplicarSugerencia(item, sugerencia);
+          item.confianzaIA = ok.confianza;
+          item.alternativas = ok.alternativas;
+          // Nombre compuesto: tipo de prenda + color detectado.
+          final colorNombre = nombreDeColor(item.principal);
+          item.nombre = colorNombre == null
+              ? _mayuscula(ok.nombre)
+              : _mayuscula('${ok.nombre} ${colorNombre.toLowerCase()}'.trim());
+          item.error = ok.confianza < ClasificadorLocal.umbralFiable
+              ? 'Confianza baja (${(ok.confianza * 100).round()}%): '
+                  'revisa el tipo antes de guardar.'
+              : null;
+        case final AnalisisLocalSinCoincidencia sin:
+          item.error = 'No identificada con seguridad '
+              '(${(sin.confianzaMaxima * 100).round()}% máx.). '
+              'Elige el tipo a mano.';
+          item.alternativas = sin.alternativas;
+        case final AnalisisLocalError error:
+          item.estado = EstadoPendiente.error;
+          item.error = error.mensaje +
+              (error.detalle == null ? '' : ' (${error.detalle})');
+          refrescar();
+          return;
       }
       item.estado = EstadoPendiente.listo;
-      item.error = null;
-      refrescar();
-    } on ErrorIA catch (e) {
-      item.estado = EstadoPendiente.error;
-      item.error = '${e.titulo}: ${e.mensaje}';
       refrescar();
     } catch (e) {
       item.estado = EstadoPendiente.error;
@@ -822,22 +819,13 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
     if (s.tempMax != null) item.tempMax = s.tempMax;
   }
 
-  /// Reintenta una fotografía que falló.
+  /// Reintenta una fotografía que falló, con el clasificador local (ONNX).
   Future<void> _reintentar(_Pendiente item) async {
     if (item.estado.ocupado) return;
-    ConfigIA? configIA;
-    if (_iaActiva) {
-      try {
-        configIA = await ref.read(configIAProvider.future);
-        if (configIA != null && !configIA.valida) configIA = null;
-      } catch (_) {
-        configIA = null;
-      }
-    }
     item.estado = EstadoPendiente.preparando;
     item.error = null;
     setState(() {});
-    await _procesarItem(item, configIA);
+    await _procesarItem(item);
   }
 
   // ------------------------------ Guardado --------------------------------

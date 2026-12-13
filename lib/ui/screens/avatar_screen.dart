@@ -22,33 +22,40 @@ class AvatarScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final estado = ref.watch(avatarProvider);
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: context.tokens.anchoContenido),
-        child: estado.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text('No se pudo cargar tu avatar: $e'),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mi avatar')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: context.tokens.anchoContenido),
+          child: estado.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text('No se pudo cargar tu avatar: $e'),
+            ),
+            data: (avatar) => avatar == null
+                ? _IntroduccionAvatar(
+                    alCrear: () async {
+                      await showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        showDragHandle: true,
+                        builder: (_) => const _HojaEditarAvatar(),
+                      );
+                    },
+                    alEstimar: () async {
+                      final altura = await _pedirAltura(context);
+                      if (altura != null && context.mounted) {
+                        await estimarDesdeFoto(
+                          context,
+                          ref,
+                          alturaActual: altura,
+                        );
+                      }
+                    },
+                  )
+                : _AvatarExistente(avatar: avatar),
           ),
-          data: (avatar) => avatar == null
-              ? _IntroduccionAvatar(
-                  alCrear: () async {
-                    await showModalBottomSheet<void>(
-                      context: context,
-                      isScrollControlled: true,
-                      showDragHandle: true,
-                      builder: (_) => const _HojaEditarAvatar(),
-                    );
-                  },
-                  alEstimar: () async {
-                    final altura = await _pedirAltura(context);
-                    if (altura != null && context.mounted) {
-                      await estimarDesdeFoto(context, ref, alturaActual: altura);
-                    }
-                  },
-                )
-              : _AvatarExistente(avatar: avatar),
         ),
       ),
     );
@@ -65,15 +72,19 @@ class AvatarScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-                'Necesito tu altura (cm) para convertir los píxeles de la '
-                'foto a centímetros reales.'),
+              'Necesito tu altura (cm) para convertir los píxeles de la '
+              'foto a centímetros reales.',
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: controlador,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
-                  labelText: 'Altura (cm)', hintText: '178'),
+                labelText: 'Altura (cm)',
+                hintText: '178',
+              ),
               autofocus: true,
             ),
           ],
@@ -85,8 +96,9 @@ class AvatarScreen extends ConsumerWidget {
           ),
           FilledButton(
             onPressed: () {
-              final v =
-                  double.tryParse(controlador.text.trim().replaceAll(',', '.'));
+              final v = double.tryParse(
+                controlador.text.trim().replaceAll(',', '.'),
+              );
               if (v != null && v >= 100 && v <= 250) {
                 Navigator.of(context).pop(v);
               }
@@ -123,8 +135,11 @@ Future<void> estimarDesdeFoto(
     );
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('No se pudo abrir la cámara o la galería.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo abrir la cámara o la galería.'),
+        ),
+      );
     }
     return;
   }
@@ -134,11 +149,13 @@ Future<void> estimarDesdeFoto(
     context: context,
     barrierDismissible: false,
     builder: (_) => const AlertDialog(
-      content: Row(children: [
-        CircularProgressIndicator(),
-        SizedBox(width: 16),
-        Expanded(child: Text('Analizando tu postura en el dispositivo…')),
-      ]),
+      content: Row(
+        children: [
+          CircularProgressIndicator(),
+          SizedBox(width: 16),
+          Expanded(child: Text('Analizando tu postura en el dispositivo…')),
+        ],
+      ),
     ),
   );
 
@@ -147,9 +164,11 @@ Future<void> estimarDesdeFoto(
   if (servicio == null) {
     if (context.mounted) Navigator.of(context).pop();
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text(
-              'El motor de pose no está disponible en este momento.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('El motor de pose no está disponible en este momento.'),
+        ),
+      );
     }
     return;
   }
@@ -159,15 +178,21 @@ Future<void> estimarDesdeFoto(
   if (altura == null || altura < 100 || altura > 250) {
     if (context.mounted) Navigator.of(context).pop();
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
           content: Text(
-              'Indica primero tu altura en cm para poder escalar la '
-              'estimación.')));
+            'Indica primero tu altura en cm para poder escalar la '
+            'estimación.',
+          ),
+        ),
+      );
     }
     return;
   }
 
-  final estimacion = pose == null ? null : MedidasDesdePose.calcular(pose, altura);
+  final estimacion = pose == null
+      ? null
+      : MedidasDesdePose.calcular(pose, altura);
   if (context.mounted) Navigator.of(context).pop();
 
   if (!context.mounted) return;
@@ -177,10 +202,11 @@ Future<void> estimarDesdeFoto(
       builder: (context) => AlertDialog(
         title: const Text('No se pudo estimar'),
         content: const Text(
-            'No detecté una persona de cuerpo entero de pie y de frente.\n\n'
-            'Consejos: colócate a 2-3 metros, cuerpo completo visible de '
-            'la cabeza a los pies, buena luz y brazos ligeramente '
-            'separados del torso.'),
+          'No detecté una persona de cuerpo entero de pie y de frente.\n\n'
+          'Consejos: colócate a 2-3 metros, cuerpo completo visible de '
+          'la cabeza a los pies, buena luz y brazos ligeramente '
+          'separados del torso.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -212,28 +238,67 @@ class _IntroduccionAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final esquema = Theme.of(context).colorScheme;
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const SizedBox(height: 8),
-        Icon(Icons.accessibility_new,
-            size: 64, color: Theme.of(context).colorScheme.primary),
-        const SizedBox(height: 16),
-        Text('Tu avatar de medidas',
-            style: Theme.of(context).textTheme.headlineSmall,
-            textAlign: TextAlign.center),
-        const SizedBox(height: 8),
-        Text(
-          'Guarda tus medidas corporales (altura, hombros, cintura, '
-          'cadera…) para que TEVISTO pueda orientarte con la talla al '
-          'probar prendas y compararlas con tu armario.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context)
-              .textTheme
-              .bodyMedium
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: oscuro
+                  ? const [Color(0xFF1B1512), Color(0xFF0F0D0B)]
+                  : const [Color(0xFFF6EFE5), Color(0xFFEADDC9)],
+            ),
+            border: Border.all(
+              color: AppTheme.champagne.withValues(alpha: 0.22),
+            ),
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: 92,
+                height: 92,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppTheme.champagne.withValues(alpha: 0.12),
+                  border: Border.all(
+                    color: AppTheme.champagne.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.accessibility_new,
+                  size: 44,
+                  color: AppTheme.champagne,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'Tu avatar de medidas',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontFamily: 'Outfit',
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Guarda tus medidas corporales (altura, hombros, cintura, '
+                'cadera…) para que TEVISTO pueda orientarte con la talla al '
+                'probar prendas y compararlas con tu armario.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: esquema.onSurfaceVariant, height: 1.45),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 18),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -241,42 +306,45 @@ class _IntroduccionAvatar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _puntoPrivacidad(
-                    context,
-                    Icons.privacy_tip_outlined,
-                    'Solo números',
-                    'No se guardan fotografías del cuerpo: únicamente las '
-                        'medidas en centímetros que confirmes.'),
+                  context,
+                  Icons.privacy_tip_outlined,
+                  'Solo números',
+                  'No se guardan fotografías del cuerpo: únicamente las '
+                      'medidas en centímetros que confirmes.',
+                ),
                 const SizedBox(height: 10),
                 _puntoPrivacidad(
-                    context,
-                    Icons.lock_outline,
-                    'En tu dispositivo',
-                    'Todo vive en tu base de datos local y NUNCA viaja en '
-                        'las copias de seguridad del armario.'),
+                  context,
+                  Icons.lock_outline,
+                  'En tu dispositivo',
+                  'Todo vive en tu base de datos local y NUNCA viaja en '
+                      'las copias de seguridad del armario.',
+                ),
                 const SizedBox(height: 10),
                 _puntoPrivacidad(
-                    context,
-                    Icons.delete_outline,
-                    'Borrado completo',
-                    'Puedes eliminar tu avatar cuando quieras, sin dejar '
-                        'copia.'),
+                  context,
+                  Icons.delete_outline,
+                  'Borrado completo',
+                  'Puedes eliminar tu avatar cuando quieras, sin dejar '
+                      'copia.',
+                ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
         FilledButton.icon(
           onPressed: alEstimar,
           icon: const Icon(Icons.photo_camera_outlined),
           label: const Text('Escanearme con una foto'),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
           'Tu foto se analiza en el dispositivo y NO se guarda: solo '
           'quedan los números que confirmes.',
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: esquema.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
@@ -290,7 +358,11 @@ class _IntroduccionAvatar extends StatelessWidget {
   }
 
   Widget _puntoPrivacidad(
-      BuildContext context, IconData icono, String titulo, String texto) {
+    BuildContext context,
+    IconData icono,
+    String titulo,
+    String texto,
+  ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -300,11 +372,11 @@ class _IntroduccionAvatar extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(titulo,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                titulo,
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
               Text(texto, style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
@@ -343,8 +415,10 @@ class _AvatarExistente extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Mi avatar',
-                              style: Theme.of(context).textTheme.headlineSmall),
+                          Text(
+                            'Tus medidas',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
                           Text(
                             'Actualizado el '
                             '${avatar.avatar.actualizado.day}/'
@@ -359,8 +433,11 @@ class _AvatarExistente extends ConsumerWidget {
                       tooltip: 'Escanearme de nuevo',
                       icon: const Icon(Icons.photo_camera_outlined),
                       onPressed: () async {
-                        await estimarDesdeFoto(context, ref,
-                            alturaActual: medidas.altura);
+                        await estimarDesdeFoto(
+                          context,
+                          ref,
+                          alturaActual: medidas.altura,
+                        );
                       },
                     ),
                     IconButton(
@@ -378,22 +455,22 @@ class _AvatarExistente extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                SizedBox(
-                  height: 320,
-                  child: SiluetaAvatar(medidas: medidas),
-                ),
+                SizedBox(height: 320, child: SiluetaAvatar(medidas: medidas)),
                 const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.verified_user_outlined,
-                        size: 14,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    Icon(
+                      Icons.verified_user_outlined,
+                      size: 14,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Previsualización de proporciones (estimada)',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -425,19 +502,23 @@ class _AvatarExistente extends ConsumerWidget {
     final origenesReales = avatar.origenes;
     final origenes = <String, OrigenMedida>{
       'Altura': origenesReales['altura'] ?? OrigenMedida.usuario,
-      'Pecho': origenesReales['pecho'] ??
+      'Pecho':
+          origenesReales['pecho'] ??
           (m.pecho != null ? OrigenMedida.usuario : OrigenMedida.inferida),
       'Cintura':
           origenesReales['cintura'] ??
-              (m.cintura != null ? OrigenMedida.usuario : OrigenMedida.inferida),
+          (m.cintura != null ? OrigenMedida.usuario : OrigenMedida.inferida),
       'Cadera':
           origenesReales['cadera'] ??
-              (m.cadera != null ? OrigenMedida.usuario : OrigenMedida.inferida),
-      'Hombros': origenesReales['hombros'] ??
+          (m.cadera != null ? OrigenMedida.usuario : OrigenMedida.inferida),
+      'Hombros':
+          origenesReales['hombros'] ??
           (m.hombros != null ? OrigenMedida.usuario : OrigenMedida.inferida),
-      'Manga': origenesReales['manga'] ??
+      'Manga':
+          origenesReales['manga'] ??
           (m.manga != null ? OrigenMedida.usuario : OrigenMedida.inferida),
-      'Pierna': origenesReales['pierna'] ??
+      'Pierna':
+          origenesReales['pierna'] ??
           (m.pierna != null ? OrigenMedida.usuario : OrigenMedida.inferida),
     };
 
@@ -447,8 +528,7 @@ class _AvatarExistente extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Medidas',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text('Medidas', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
             for (final e in origenes.entries)
               Padding(
@@ -457,27 +537,27 @@ class _AvatarExistente extends ConsumerWidget {
                   children: [
                     SizedBox(
                       width: 92,
-                      child: Text(e.key,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.w600)),
+                      child: Text(
+                        e.key,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
                     ),
                     Expanded(
                       child: Text(
-                        _valorDe(m, e.key) ??
-                            'No registrada',
+                        _valorDe(m, e.key) ?? 'No registrada',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: e.value == OrigenMedida.usuario
-                                ? Theme.of(context).colorScheme.onSurface
-                                : Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant),
+                          color: e.value == OrigenMedida.usuario
+                              ? Theme.of(context).colorScheme.onSurface
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                     Chip(
-                      label: Text(e.value.etiqueta,
-                          style: const TextStyle(fontSize: 11)),
+                      label: Text(
+                        e.value.etiqueta,
+                        style: const TextStyle(fontSize: 11),
+                      ),
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
                     ),
@@ -506,7 +586,10 @@ class _AvatarExistente extends ConsumerWidget {
   }
 
   Widget _tarjetaRecomendacion(
-      BuildContext context, String titulo, RecomendacionTalla? rec) {
+    BuildContext context,
+    String titulo,
+    RecomendacionTalla? rec,
+  ) {
     if (rec == null) return const SizedBox.shrink();
     final confianza = (rec.confianza * 100).round();
 
@@ -519,24 +602,30 @@ class _AvatarExistente extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(titulo,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  child: Text(
+                    titulo,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 Chip(
                   label: Text(
                     rec.talla,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: Theme.of(context).colorScheme.onPrimaryContainer),
+                      fontWeight: FontWeight.w800,
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    ),
                   ),
-                  backgroundColor:
-                      Theme.of(context).colorScheme.primaryContainer,
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .primaryContainer,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
                 if (rec.tallaAlternativa != null) ...[
                   const SizedBox(width: 8),
-                  Text('o ${rec.tallaAlternativa}',
-                      style: Theme.of(context).textTheme.bodyMedium),
+                  Text(
+                    'o ${rec.tallaAlternativa}',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ],
               ],
             ),
@@ -557,13 +646,12 @@ class _AvatarExistente extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Text('Confianza $confianza%',
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelSmall
-                        ?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant)),
+                Text(
+                  'Confianza $confianza%',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -579,14 +667,12 @@ class _AvatarExistente extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(e,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant)),
+                      child: Text(
+                        e,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -603,8 +689,9 @@ class _AvatarExistente extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('¿Eliminar tu avatar?'),
         content: const Text(
-            'Se borran TODAS tus medidas corporales de este dispositivo. '
-            'No se puede recuperar.'),
+          'Se borran TODAS tus medidas corporales de este dispositivo. '
+          'No se puede recuperar.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -651,7 +738,8 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
   @override
   void initState() {
     super.initState();
-    _origenes = widget.origenesIniciales ??
+    _origenes =
+        widget.origenesIniciales ??
         {
           'altura': OrigenMedida.usuario,
           'pecho': OrigenMedida.usuario,
@@ -663,20 +751,27 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
         };
     final iniciales = widget.medidasIniciales;
     if (iniciales != null) {
-      _controladores['altura'] =
-          TextEditingController(text: iniciales.altura.toStringAsFixed(0));
+      _controladores['altura'] = TextEditingController(
+        text: iniciales.altura.toStringAsFixed(0),
+      );
       _controladores['pecho'] = TextEditingController(
-          text: iniciales.pecho?.toStringAsFixed(0) ?? '');
+        text: iniciales.pecho?.toStringAsFixed(0) ?? '',
+      );
       _controladores['cintura'] = TextEditingController(
-          text: iniciales.cintura?.toStringAsFixed(0) ?? '');
+        text: iniciales.cintura?.toStringAsFixed(0) ?? '',
+      );
       _controladores['cadera'] = TextEditingController(
-          text: iniciales.cadera?.toStringAsFixed(0) ?? '');
+        text: iniciales.cadera?.toStringAsFixed(0) ?? '',
+      );
       _controladores['hombros'] = TextEditingController(
-          text: iniciales.hombros?.toStringAsFixed(0) ?? '');
+        text: iniciales.hombros?.toStringAsFixed(0) ?? '',
+      );
       _controladores['manga'] = TextEditingController(
-          text: iniciales.manga?.toStringAsFixed(0) ?? '');
+        text: iniciales.manga?.toStringAsFixed(0) ?? '',
+      );
       _controladores['pierna'] = TextEditingController(
-          text: iniciales.pierna?.toStringAsFixed(0) ?? '');
+        text: iniciales.pierna?.toStringAsFixed(0) ?? '',
+      );
       _consentimiento = false; // el usuario debe aceptar explícitamente antes
       // de guardar; la estimación no se almacena sin su consentimiento.
     } else {
@@ -701,10 +796,12 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
       _controladores['manga']?.text = m.manga?.toStringAsFixed(0) ?? '';
       _controladores['pierna']?.text = m.pierna?.toStringAsFixed(0) ?? '';
       _consentimiento = avatar.avatar.consentimiento;
-      _origenes = avatar.origenes.isEmpty ? _origenes : {
-        for (final e in avatar.origenes.entries) e.key: e.value,
-        'altura': _origenes['altura'] ?? OrigenMedida.usuario,
-      };
+      _origenes = avatar.origenes.isEmpty
+          ? _origenes
+          : {
+              for (final e in avatar.origenes.entries) e.key: e.value,
+              'altura': _origenes['altura'] ?? OrigenMedida.usuario,
+            };
     });
   }
 
@@ -729,31 +826,28 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Mis medidas',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text('Mis medidas', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
               'Introduce las que conozcas. Las medidas que tú registras '
               '(con cinta métrica) son las más fiables.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             if (widget.notas.isNotEmpty) ...[
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .surfaceContainerHigh
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh
                       .withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -763,8 +857,10 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
                     for (final n in widget.notas)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(n,
-                            style: Theme.of(context).textTheme.bodySmall),
+                        child: Text(
+                          n,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ),
                   ],
                 ),
@@ -776,8 +872,9 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: TextField(
                   controller: _controladores[campo],
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: InputDecoration(labelText: etiqueta),
                 ),
               ),
@@ -822,8 +919,11 @@ class _HojaEditarAvatarState extends ConsumerState<_HojaEditarAvatar> {
 
     final altura = valorDe('altura');
     if (altura == null || altura < 100 || altura > 250) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('La altura es obligatoria (entre 100 y 250 cm).')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('La altura es obligatoria (entre 100 y 250 cm).'),
+        ),
+      );
       return;
     }
 
@@ -927,31 +1027,53 @@ class _SiluetaPainter extends CustomPainter {
     final torso = Path()
       ..moveTo(centroX - hombrosPx / 2, yHombros)
       ..cubicTo(
-          centroX - pechoPx / 2, yHombros + alturaPx * 0.07,
-          centroX - cinturaPx / 2, yCintura - alturaPx * 0.06,
-          centroX - cinturaPx / 2, yCintura)
+        centroX - pechoPx / 2,
+        yHombros + alturaPx * 0.07,
+        centroX - cinturaPx / 2,
+        yCintura - alturaPx * 0.06,
+        centroX - cinturaPx / 2,
+        yCintura,
+      )
       ..cubicTo(
-          centroX - cinturaPx / 2, yCintura + alturaPx * 0.06,
-          centroX - caderaPx / 2, yCadera - alturaPx * 0.05,
-          centroX - caderaPx / 2, yCadera)
+        centroX - cinturaPx / 2,
+        yCintura + alturaPx * 0.06,
+        centroX - caderaPx / 2,
+        yCadera - alturaPx * 0.05,
+        centroX - caderaPx / 2,
+        yCadera,
+      )
       ..lineTo(centroX + caderaPx / 2, yCadera)
       ..cubicTo(
-          centroX + cinturaPx / 2, yCadera - alturaPx * 0.05,
-          centroX + cinturaPx / 2, yCintura + alturaPx * 0.06,
-          centroX + cinturaPx / 2, yCintura)
+        centroX + cinturaPx / 2,
+        yCadera - alturaPx * 0.05,
+        centroX + cinturaPx / 2,
+        yCintura + alturaPx * 0.06,
+        centroX + cinturaPx / 2,
+        yCintura,
+      )
       ..cubicTo(
-          centroX + cinturaPx / 2, yCintura - alturaPx * 0.06,
-          centroX + pechoPx / 2, yHombros + alturaPx * 0.07,
-          centroX + hombrosPx / 2, yHombros)
+        centroX + cinturaPx / 2,
+        yCintura - alturaPx * 0.06,
+        centroX + pechoPx / 2,
+        yHombros + alturaPx * 0.07,
+        centroX + hombrosPx / 2,
+        yHombros,
+      )
       ..close();
     canvas.drawPath(torso, pintura);
     canvas.drawPath(torso, borde);
 
     // Cabeza.
-    canvas.drawCircle(Offset(centroX, yCabeza + radioCabeza), radioCabeza,
-        pintura);
-    canvas.drawCircle(Offset(centroX, yCabeza + radioCabeza), radioCabeza,
-        borde);
+    canvas.drawCircle(
+      Offset(centroX, yCabeza + radioCabeza),
+      radioCabeza,
+      pintura,
+    );
+    canvas.drawCircle(
+      Offset(centroX, yCabeza + radioCabeza),
+      radioCabeza,
+      borde,
+    );
 
     // Piernas: dos formas trapezoidales.
     final pierna = Paint()..color = color.withValues(alpha: 0.22);
@@ -974,13 +1096,21 @@ class _SiluetaPainter extends CustomPainter {
       ..strokeWidth = alturaPx * 0.035
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
-        Offset(centroX - hombrosPx / 2, yHombros + 4),
-        Offset(centroX - hombrosPx / 2 - hombrosPx * 0.18, yRodilla - alturaPx * 0.08),
-        brazos);
+      Offset(centroX - hombrosPx / 2, yHombros + 4),
+      Offset(
+        centroX - hombrosPx / 2 - hombrosPx * 0.18,
+        yRodilla - alturaPx * 0.08,
+      ),
+      brazos,
+    );
     canvas.drawLine(
-        Offset(centroX + hombrosPx / 2, yHombros + 4),
-        Offset(centroX + hombrosPx / 2 + hombrosPx * 0.18, yRodilla - alturaPx * 0.08),
-        brazos);
+      Offset(centroX + hombrosPx / 2, yHombros + 4),
+      Offset(
+        centroX + hombrosPx / 2 + hombrosPx * 0.18,
+        yRodilla - alturaPx * 0.08,
+      ),
+      brazos,
+    );
 
     // Guías con las medidas.
     final texto = TextPainter(

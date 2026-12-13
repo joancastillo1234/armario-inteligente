@@ -87,8 +87,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
 
   // ---- IA ---------------------------------------------------------------
   bool _iaCargando = false;
-  String? _errorIA;
   SugerenciaReconocimiento? _sugerencia;
+  /// Resultado tipado del último análisis local (éxito, baja confianza o
+  /// error explicable). Nunca se oculta un fallo.
+  ResultadoAnalisisLocal? _resultadoAnalisis;
   /// Campos rellenados por modelos de visión (clasificador local ONNX o
   /// proveedor externo de IA). Se distinguen de los rellenados por reglas
   /// locales deterministas (_camposReglaLocal) y del usuario.
@@ -724,7 +726,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                         const SizedBox(width: 8),
                         Text(
                           _iaCargando
-                              ? 'Identificando con IA…'
+                              ? 'Analizando en el dispositivo…'
                               : 'Detectando colores…',
                           style: const TextStyle(fontSize: 12),
                         ),
@@ -734,105 +736,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 ),
             ],
           ),
-          // Aviso de resultado de IA o análisis local.
-          if (_sugerencia != null) ...[
-            Container(
-              width: double.infinity,
-              color: Theme.of(context)
-                  .colorScheme
-                  .primaryContainer
-                  .withValues(alpha: 0.55),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  Icon(_sugerencia!.esLocal
-                      ? Icons.phone_android
-                      : Icons.auto_awesome, size: 17),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _sugerencia!.esLocal
-                          ? 'Identificada en el dispositivo, sin conexión '
-                              '(confianza ${(_sugerencia!.confianza * 100).round()}%). '
-                              'Revisa y corrige lo que quieras.'
-                          : 'Identificada con IA (confianza '
-                              '${(_sugerencia!.confianza * 100).round()}%). '
-                              'Los campos marcados son sugerencias: revísalos y '
-                              'corrige lo que quieras antes de guardar.',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: _iaCargando
-                        ? null
-                        : () => _sugerencia!.esLocal
-                            ? _analizarLocal()
-                            : _analizarConIA(),
-                    child: const Text('Repetir'),
-                  ),
-                ],
-              ),
-            ),
-            // Hipótesis alternativas del clasificador local: un toque para
-            // cambiar si la principal no acierta.
-            if (_sugerencia!.esLocal &&
-                _sugerencia!.alternativas.length > 1)
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                color: Theme.of(context)
-                    .colorScheme
-                    .surfaceContainerHighest
-                    .withValues(alpha: 0.5),
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text('¿No es ${_sugerencia!.subcategoria ?? 'eso'}?',
-                        style: Theme.of(context).textTheme.labelSmall),
-                    for (final alternativa in _sugerencia!.alternativas.skip(1))
-                      ActionChip(
-                        label: Text(
-                            '${_mayuscula(alternativa.subcategoria.isNotEmpty ? alternativa.subcategoria : alternativa.categoria.etiqueta.toLowerCase())} '
-                            '(${(alternativa.probabilidad * 100).round()}%)',
-                            style: const TextStyle(fontSize: 11)),
-                        onPressed: () =>
-                            _elegirAlternativa(alternativa),
-                      ),
-                  ],
-                ),
-              ),
-          ],
-          if (_errorIA != null)
-            Container(
-              width: double.infinity,
-              color: Theme.of(context)
-                  .colorScheme
-                  .errorContainer
-                  .withValues(alpha: 0.55),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  Icon(Icons.error_outline,
-                      size: 17,
-                      color: Theme.of(context).colorScheme.onErrorContainer),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(_errorIA!,
-                        style: const TextStyle(fontSize: 12)),
-                  ),
-                  TextButton(
-                    onPressed:
-                        _iaCargando ? null : () => _analizarConIA(),
-                    child: const Text('Reintentar'),
-                  ),
-                ],
-              ),
-            ),
+          // Resultado del análisis local: éxito, confianza baja o error.
+          ..._bannerAnalisis(context),
           Padding(
             padding: const EdgeInsets.all(8),
             child: Wrap(
@@ -853,15 +758,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 if (ruta != null && !_iaCargando)
                   OutlinedButton.icon(
                     onPressed: () async {
-                      // El clasificador local SIEMPRE corre primero: sin
-                      // conexión, sin clave.
+                      // Solo clasificador local (ONNX): sin conexión,
+                      // sin clave, sin proveedor externo.
                       await _analizarLocal();
-                      // Si el usuario configuró su propia IA, se intenta como
-                      // complemento opcional (nunca bloquea).
-                      final config = ref.read(configIAProvider).value;
-                      if (config != null && config.valida) {
-                        await _analizarConIA();
-                      }
                     },
                     icon: const Icon(Icons.auto_awesome, size: 18),
                     label: const Text('Volver a analizar'),
@@ -939,17 +838,11 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       return;
     }
 
-    // Análisis: nunca bloquea ni muestra errores al usuario. Si el
-    // clasificador local no reconoce la prenda, el usuario rellena a mano.
-    // Si la IA externa falla (sin conexión, servidor caído), se ignora
-    // silenciosamente: nunca se muestra el error de "no hay conexión con el
-    // proveedor".
+    // Análisis local real. Si el modelo no puede cargarse o la inferencia
+    // falla, el aviso tipado de `_bannerAnalisis` lo explica y permite
+    // reintentar; nunca se simula un resultado.
     await _detectarColoresDeFoto();
     await _analizarLocal();
-    final config = ref.read(configIAProvider).value;
-    if (config != null && config.valida) {
-      await _analizarConIA(auto: true);
-    }
 
     if (mounted) setState(() => _guardando = false);
   }
@@ -965,7 +858,6 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       _thumbNueva = null;
       _fotoQuitada = _fotoOriginal != null;
       _sugerencia = null;
-      _errorIA = null;
     });
   }
 
@@ -1019,10 +911,28 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   Future<void> _analizarLocal() async {
     final ruta = _rutaEfectivaFoto;
     if (ruta == null) return;
-    setState(() => _iaCargando = true);
+    setState(() {
+      _iaCargando = true;
+      _resultadoAnalisis = null;
+      _sugerencia = null;
+    });
+    // Deja que Flutter pinte el estado de carga antes de la inferencia.
+    await Future<void>.delayed(const Duration(milliseconds: 16));
     try {
       final clasificador = await ClasificadorLocal.cargar();
-      if (clasificador == null) return;
+      if (clasificador == null) {
+        if (!mounted) return;
+        setState(() {
+          _resultadoAnalisis = AnalisisLocalError(
+            tipo: TipoErrorAnalisis.modeloNoDisponible,
+            mensaje: ClasificadorLocal.mensajeEstado ??
+                'El modelo local no está disponible.',
+            detalle:
+                'El APK debe incluir assets/models/clip_prendas.onnx y sus etiquetas.',
+          );
+        });
+        return;
+      }
       final bytes = await File(ruta).readAsBytes();
 
       // Clasificar el recorte de la prenda si hay recuadro disponible.
@@ -1033,38 +943,251 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         try {
           bytesParaClasificar =
               await servicio.recortarSegunRecto(bytes, analisis.recto!);
-        } catch (_) {}
+        } catch (_) {
+          // El recorte es opcional: si falla se clasifica la foto completa.
+        }
       }
 
-      final sugerencia = await clasificador.analizar(bytesParaClasificar);
+      final resultado = await clasificador.analizar(bytesParaClasificar);
       if (!mounted) return;
-      if (sugerencia == null) {
-        // El clasificador local no reconoció la prenda: no molestamos al
-        // usuario con mensajes. El formulario queda vacío para rellenar a
-        // mano.
-        return;
-      }
       setState(() {
-        _sugerencia = sugerencia;
-        // Nombre compuesto: tipo + color detectado, solo si el usuario no
-        // escribió uno y el nombre de la sugerencia parece legible (no un
-        // nombre de archivo tipo hash, UUID o identificador interno).
-        if (_nombre.text.trim().isEmpty) {
-          final sugeridoNombre = sugerencia.nombre ?? '';
-          if (!_esNombreHash(sugeridoNombre)) {
-            final colorNombre = nombreDeColor(_colorPrincipal);
-            _nombre.text = colorNombre == null
-                ? sugeridoNombre
-                : '$sugeridoNombre ${colorNombre.toLowerCase()}'.trim();
-            if (_nombre.text.isNotEmpty) _camposIA.add('nombre');
+        _resultadoAnalisis = resultado;
+        if (resultado is AnalisisLocalOk) {
+          final sugerencia = SugerenciaReconocimiento()
+            ..esLocal = true
+            ..categoria = resultado.categoria
+            ..subcategoria = resultado.subcategoria
+            ..nombre = resultado.nombre
+            ..confianza = resultado.confianza
+            ..alternativas = resultado.alternativas;
+          _sugerencia = sugerencia;
+          // Nombre compuesto: tipo + color detectado, solo si el usuario no
+          // escribió uno y el nombre parece legible (no un hash).
+          if (_nombre.text.trim().isEmpty) {
+            final sugeridoNombre = sugerencia.nombre ?? '';
+            if (!_esNombreHash(sugeridoNombre)) {
+              final colorNombre = nombreDeColor(_colorPrincipal);
+              _nombre.text = colorNombre == null
+                  ? sugeridoNombre
+                  : '$sugeridoNombre ${colorNombre.toLowerCase()}'.trim();
+              if (_nombre.text.isNotEmpty) _camposIA.add('nombre');
+            }
           }
+          _aplicarSugerenciaLocal(sugerencia);
+        } else {
+          // Sin coincidencia o error: no se conserva una confianza antigua
+          // que ya no corresponde a esta foto.
+          _sugerencia = null;
         }
-        _aplicarSugerenciaLocal(sugerencia);
       });
-    } catch (_) {
-      // El análisis local nunca bloquea: si falla, se continúa a mano.
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _resultadoAnalisis = AnalisisLocalError(
+          tipo: TipoErrorAnalisis.inferenciaFallida,
+          mensaje: 'El análisis local no pudo completarse.',
+          detalle: '$e',
+        );
+      });
     } finally {
       if (mounted) setState(() => _iaCargando = false);
+    }
+  }
+
+  /// Aviso explícito del resultado del análisis local: éxito con confianza,
+  /// sugerencia débil o error con posibilidad de reintentar. Nunca se oculta
+  /// un fallo ni se simula un acierto.
+  List<Widget> _bannerAnalisis(BuildContext context) {
+    final r = _resultadoAnalisis;
+    if (r == null || _iaCargando) return const [];
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+
+    Widget contenedor({
+      required Color fondo,
+      required Color texto,
+      required Widget hijo,
+    }) =>
+        Container(
+          width: double.infinity,
+          color: fondo,
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: texto),
+            child: IconTheme.merge(
+              data: IconThemeData(color: texto, size: 18),
+              child: hijo,
+            ),
+          ),
+        );
+
+    Widget chip(HipotesisPrenda h) => ActionChip(
+          visualDensity: VisualDensity.compact,
+          label: Text(
+            '${_mayuscula(h.subcategoria.isNotEmpty ? h.subcategoria : h.categoria.etiqueta.toLowerCase())}'
+            ' · ${(h.probabilidad * 100).round()}%',
+          ),
+          onPressed: () => _elegirAlternativa(h),
+        );
+
+    switch (r) {
+      case final AnalisisLocalOk ok:
+        final fiable = ok.confianza >= ClasificadorLocal.umbralFiable;
+        return [
+          contenedor(
+            fondo: fiable
+                ? cs.primaryContainer.withValues(alpha: 0.6)
+                : cs.tertiaryContainer.withValues(alpha: 0.75),
+            texto: fiable ? cs.onPrimaryContainer : cs.onTertiaryContainer,
+            hijo: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(fiable ? Icons.verified : Icons.help_outline),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        fiable
+                            ? 'Detectado en el dispositivo: '
+                                '${_mayuscula(ok.subcategoria)} · '
+                                '${(ok.confianza * 100).round()}%'
+                            : 'Sugerencia con confianza baja: '
+                                '${_mayuscula(ok.subcategoria)} · '
+                                '${(ok.confianza * 100).round()}%',
+                        style: tt.bodySmall
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    Text('${ok.latencia.inMilliseconds} ms',
+                        style: tt.labelSmall),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  fiable
+                      ? 'Origen A · modelo local, sin conexión. Revisa y '
+                          'corrige lo que quieras.'
+                      : 'Origen A · modelo local. La confianza es baja: '
+                          'confirma o elige otra opción.',
+                  style: tt.labelSmall,
+                ),
+                if (ok.alternativas.length > 1) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text('¿No es ${ok.subcategoria}?',
+                          style: tt.labelSmall),
+                      for (final a in ok.alternativas.skip(1)) chip(a),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ];
+
+      case final AnalisisLocalSinCoincidencia sin:
+        return [
+          contenedor(
+            fondo: cs.surfaceContainerHighest,
+            texto: cs.onSurface,
+            hijo: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.search_off),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'No he podido identificar la prenda con seguridad',
+                        style: tt.bodySmall
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    Text('${(sin.confianzaMaxima * 100).round()}% máx.',
+                        style: tt.labelSmall),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'El modelo local se ejecutó correctamente, pero ninguna '
+                  'categoría supera el umbral. Elige el tipo o rellénalo a mano:',
+                  style: tt.labelSmall,
+                ),
+                if (sin.alternativas.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      for (final a in sin.alternativas) chip(a),
+                    ],
+                  ),
+                ],
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: _analizarLocal,
+                    icon: const Icon(Icons.refresh, size: 16),
+                    label: const Text('Reintentar'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ];
+
+      case final AnalisisLocalError error:
+        return [
+          contenedor(
+            fondo: cs.errorContainer,
+            texto: cs.onErrorContainer,
+            hijo: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.error_outline),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Análisis local: ${error.mensaje}',
+                        style: tt.bodySmall
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+                if (error.detalle != null && error.detalle!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(error.detalle!, style: tt.labelSmall),
+                ],
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    TextButton.icon(
+                      onPressed: error.reintentable ? _analizarLocal : null,
+                      icon: const Icon(Icons.refresh, size: 16),
+                      label: const Text('Reintentar'),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Puedes seguir rellenando la prenda a mano.',
+                        style: tt.labelSmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ];
     }
   }
 
@@ -1202,197 +1325,6 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             campo.text = entrada.value as String;
             _camposReglaLocal.add(entrada.key);
           }
-      }
-    }
-  }
-
-  /// Analiza la prenda con la IA y aplica los resultados como sugerencias.
-  ///
-  /// Se lanza automáticamente al añadir o cambiar la foto y puede
-  /// repetirse manualmente. La IA externa es solo un complemento: nunca
-  /// muestra un banner rojo de error que interrumpa el formulario. En modo
-  /// automático no avisa nada; en modo manual usa un snackbar discreto con
-  /// opción de reintento.
-  Future<void> _analizarConIA({bool auto = false}) async {
-    final ruta = _rutaEfectivaFoto;
-    if (ruta == null) return;
-    final config = ref.read(configIAProvider).value;
-    if (config == null || !config.valida) {
-      if (!auto && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('La IA no está configurada. Actívala en Ajustes → '
-              'Identificación con IA.'),
-          duration: Duration(seconds: 4),
-        ));
-      }
-      return;
-    }
-
-    setState(() {
-      _iaCargando = true;
-    });
-    try {
-      final sugerencia = await ref.read(reconocimientoProvider).analizar(
-            rutaFoto: ruta,
-            config: config,
-            nombrePista: _nombre.text,
-          );
-      if (!mounted) return;
-      setState(() {
-        _iaCargando = false;
-        _sugerencia = sugerencia;
-        _aplicarSugerencia(sugerencia);
-      });
-    } on ErrorIA catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _iaCargando = false;
-      });
-      // La IA externa es solo un complemento: nunca mostramos un banner rojo
-      // que interrumpa el formulario. Si es una petición manual, avisamos de
-      // forma discreta con un snackbar que ofrece reintento.
-      if (!auto && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('${e.titulo}: ${e.mensaje}'),
-          action: SnackBarAction(
-            label: 'Reintentar',
-            onPressed: () => _analizarConIA(),
-          ),
-          duration: const Duration(seconds: 6),
-        ));
-      }
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _iaCargando = false;
-      });
-      if (!auto && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Error inesperado: $e'),
-          action: SnackBarAction(
-            label: 'Reintentar',
-            onPressed: () => _analizarConIA(),
-          ),
-          duration: const Duration(seconds: 6),
-        ));
-      }
-    }
-  }
-
-  void _aplicarSugerencia(SugerenciaReconocimiento s) {
-    if (s.nombre != null && _nombre.text.trim().isEmpty) {
-      if (!_esNombreHash(s.nombre!)) {
-        _nombre.text = s.nombre!;
-        _camposIA.add('nombre');
-      }
-    }
-    if (s.categoria != null) {
-      _categoria = s.categoria!;
-      _camposIA.add('categoria');
-    }
-    if (s.subcategoria != null) {
-      _subcategoria.text = s.subcategoria!;
-      _camposIA.add('subcategoria');
-    }
-    if (s.colorPrincipal?.hex != null && !_colorEditadoManual) {
-      _colorPrincipal = colorDeHex(s.colorPrincipal!.hex!);
-      _camposIA.add('colores');
-    }
-    if (s.coloresSecundarios.isNotEmpty && !_colorEditadoManual) {
-      final nuevos = <Color>[];
-      for (final c in s.coloresSecundarios) {
-        if (c.hex == null) continue;
-        final color = colorDeHex(c.hex!);
-        if (color != _colorPrincipal && !nuevos.contains(color)) {
-          nuevos.add(color);
-        }
-      }
-      if (nuevos.isNotEmpty) {
-        _secundarios
-          ..clear()
-          ..addAll(nuevos.take(4));
-        _camposIA.add('colores');
-      }
-    }
-    if (s.manga != null) {
-      _manga.text = s.manga!;
-      _camposIA.add('manga');
-    }
-    if (s.cuello != null) {
-      _cuello.text = s.cuello!;
-      _camposIA.add('cuello');
-    }
-    if (s.corte != null) {
-      _corte.text = s.corte!;
-      _camposIA.add('corte');
-    }
-    if (s.ajuste != null) {
-      _ajuste.text = s.ajuste!;
-      _camposIA.add('ajuste');
-    }
-    if (s.longitud != null) {
-      _longitud.text = s.longitud!;
-      _camposIA.add('longitud');
-    }
-    if (s.cierre != null) {
-      _cierre.text = s.cierre!;
-      _camposIA.add('cierre');
-    }
-    if (s.estampado != null) {
-      _estampado.text = s.estampado!;
-      _camposIA.add('estampado');
-    }
-    if (s.textura != null) {
-      _textura.text = s.textura!;
-      _camposIA.add('textura');
-    }
-    if (s.detalles != null) {
-      _detalles.text = s.detalles!;
-      _camposIA.add('detalles');
-    }
-    if (s.material != null) {
-      _material.text = s.material!;
-      _camposIA.add('material');
-    }
-    if (s.estilo != null) {
-      _estilo = s.estilo!;
-      _camposIA.add('estilo');
-    }
-    if (s.formalidad != null) {
-      _formalidad = s.formalidad!.toDouble();
-      _camposIA.add('formalidad');
-    }
-    if (s.estaciones.isNotEmpty) {
-      _estaciones = s.estaciones;
-      _camposIA.add('estaciones');
-    }
-    if (s.usos.isNotEmpty) {
-      _usos
-        ..clear()
-        ..addAll(s.usos.take(5));
-      _camposIA.add('usos');
-    }
-    // Temperaturas solo si el usuario no las editó ya.
-    if (!_tempsEditadas) {
-      var aplicadas = false;
-      if (s.tempMin != null) {
-        _tempMin.text = s.tempMin!.toStringAsFixed(0);
-        aplicadas = true;
-      } else if (s.categoria != null) {
-        _tempMin.text =
-            s.categoria!.tempMinDefecto.toStringAsFixed(0);
-        aplicadas = true;
-      }
-      if (s.tempMax != null) {
-        _tempMax.text = s.tempMax!.toStringAsFixed(0);
-        aplicadas = true;
-      } else if (s.categoria != null) {
-        _tempMax.text =
-            s.categoria!.tempMaxDefecto.toStringAsFixed(0);
-        aplicadas = true;
-      }
-      if (aplicadas) {
-        _camposIA.addAll({'temp_min', 'temp_max'});
       }
     }
   }

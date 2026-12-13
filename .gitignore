@@ -58,3 +58,7 @@ android/key/
 
 # Informes internos de Gradle
 /android/build/
+
+# Artefactos intermedios del exportador de modelos
+tool/vision/*.onnx
+

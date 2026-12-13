@@ -46,9 +46,7 @@ class HomeScreen extends ConsumerWidget {
                 (prevision.hasValue && prevision.value?.datos == null))
               _tarjetaErrorMeteo(
                 ref,
-                mensaje: prevision.hasError
-                    ? null
-                    : prevision.value?.error,
+                mensaje: prevision.hasError ? null : prevision.value?.error,
               ),
             const SizedBox(height: 12),
             _filaHero(context, ref, prevision, esquema, oscuro),
@@ -62,25 +60,47 @@ class HomeScreen extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            Row(
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 2.25,
               children: [
-                _acceso(context, Icons.add_a_photo_outlined, 'Añadir prenda',
-                    () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (_) => const ItemFormScreen()),
-                        )),
-                const SizedBox(width: 8),
-                _acceso(context, Icons.checkroom_outlined, 'Mis conjuntos',
-                    () => alCambiarPestana?.call(2)),
-                const SizedBox(width: 8),
-                _acceso(context, Icons.calendar_month_outlined, 'Calendario',
-                    () => alCambiarPestana?.call(3)),
-                const SizedBox(width: 8),
-                _acceso(context, Icons.donut_small_outlined, 'Estadísticas',
-                    () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (_) => const RotacionScreen()),
-                        )),
+                _acceso(
+                  context,
+                  Icons.add_a_photo_outlined,
+                  'Añadir prenda',
+                  'Con foto e IA local',
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ItemFormScreen()),
+                  ),
+                ),
+                _acceso(
+                  context,
+                  Icons.checkroom_outlined,
+                  'Mis conjuntos',
+                  'Recomendados y guardados',
+                  () => alCambiarPestana?.call(2),
+                ),
+                _acceso(
+                  context,
+                  Icons.calendar_month_outlined,
+                  'Calendario',
+                  'Qué te pusiste cada día',
+                  () => alCambiarPestana?.call(3),
+                ),
+                _acceso(
+                  context,
+                  Icons.donut_small_outlined,
+                  'Estadísticas',
+                  'Uso, estreno y rotación',
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const RotacionScreen()),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 20),
@@ -102,10 +122,10 @@ class HomeScreen extends ConsumerWidget {
     final saludo = ahora.hour < 7
         ? 'Buenas noches'
         : ahora.hour < 14
-            ? 'Buenos días'
-            : ahora.hour < 21
-                ? 'Buenas tardes'
-                : 'Buenas noches';
+        ? 'Buenos días'
+        : ahora.hour < 21
+        ? 'Buenas tardes'
+        : 'Buenas noches';
     final fecha = DateFormat('EEEE d \'de\' MMMM', 'es').format(ahora);
     final esquema = Theme.of(context).colorScheme;
     final oscuro = Theme.of(context).brightness == Brightness.dark;
@@ -119,14 +139,8 @@ class HomeScreen extends ConsumerWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: oscuro
-              ? const [
-                  Color(0xFF1A1411),
-                  Color(0xFF100E0C),
-                ]
-              : const [
-                  Color(0xFFF4EDE2),
-                  Color(0xFFE9DCC8),
-                ],
+              ? const [Color(0xFF1A1411), Color(0xFF100E0C)]
+              : const [Color(0xFFF4EDE2), Color(0xFFE9DCC8)],
         ),
         border: Border.all(
           color: (oscuro ? Colors.white : Colors.brown).withValues(alpha: 0.08),
@@ -137,17 +151,20 @@ class HomeScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.checkroom,
-                  size: 20, color: Theme.of(context).colorScheme.primary),
+              Icon(
+                Icons.checkroom,
+                size: 20,
+                color: Theme.of(context).colorScheme.primary,
+              ),
               const SizedBox(width: 8),
               Text(
                 'TEVISTO',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontFamily: 'Outfit',
-                      letterSpacing: 3,
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  fontFamily: 'Outfit',
+                  letterSpacing: 3,
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const Spacer(),
               IconButton(
@@ -161,17 +178,16 @@ class HomeScreen extends ConsumerWidget {
           Text(
             '$saludo, Joan',
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  fontFamily: 'Outfit',
-                  fontWeight: FontWeight.w700,
-                  color: esquema.onSurface,
-                ),
+              fontFamily: 'Outfit',
+              fontWeight: FontWeight.w700,
+              color: esquema.onSurface,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             fecha[0].toUpperCase() + fecha.substring(1),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: esquema.onSurfaceVariant,
-                ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: esquema.onSurfaceVariant),
           ),
         ],
       ),
@@ -182,24 +198,27 @@ class HomeScreen extends ConsumerWidget {
 
   /// Fila del héroe: título de la recomendación, fotografía grande del
   /// conjunto del día y chip meteorológico, tal como la referencia.
-  Widget _filaHero(BuildContext context, WidgetRef ref,
-      AsyncValue<EstadoMeteo> prevision, ColorScheme esquema, bool oscuro) {
+  Widget _filaHero(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<EstadoMeteo> prevision,
+    ColorScheme esquema,
+    bool oscuro,
+  ) {
     final meteo = prevision.value?.datos;
     final chipMeteo = meteo == null
         ? null
         : '${meteo.actual.temperatura.toStringAsFixed(0)}° '
-            '${MeteoService.descripcionCodigo(meteo.actual.codigo)}';
+              '${MeteoService.descripcionCodigo(meteo.actual.codigo)}';
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: (oscuro ? Colors.white : Colors.brown)
-            .withValues(alpha: 0.06),
+        color: (oscuro ? Colors.white : Colors.brown).withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: (oscuro ? Colors.white : Colors.brown)
-              .withValues(alpha: 0.08),
+          color: (oscuro ? Colors.white : Colors.brown).withValues(alpha: 0.08),
         ),
       ),
       child: Column(
@@ -215,9 +234,7 @@ class HomeScreen extends ConsumerWidget {
                       children: [
                         Text(
                           'Conjunto recomendado',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
                                 fontFamily: 'Outfit',
                                 fontWeight: FontWeight.w700,
@@ -247,13 +264,11 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(height: 6),
                     Text(
                       'Perfecto para hoy',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(
-                              color: oscuro
-                                  ? const Color(0xFFC9B9A2)
-                                  : const Color(0xFF6B5A42)),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: oscuro
+                            ? const Color(0xFFC9B9A2)
+                            : const Color(0xFF6B5A42),
+                      ),
                     ),
                   ],
                 ),
@@ -261,18 +276,23 @@ class HomeScreen extends ConsumerWidget {
               if (chipMeteo != null)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 6),
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
-                    color: (oscuro ? Colors.black : Colors.white)
-                        .withValues(alpha: 0.35),
+                    color: (oscuro ? Colors.black : Colors.white).withValues(
+                      alpha: 0.35,
+                    ),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.wb_sunny,
-                          size: 14,
-                          color: Theme.of(context).colorScheme.primary),
+                      Icon(
+                        Icons.wb_sunny,
+                        size: 14,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         chipMeteo,
@@ -320,21 +340,31 @@ class HomeScreen extends ConsumerWidget {
   /// Resumen visual del armario: tres fichas separadas como en la
   /// referencia (prendas, colores distintos y uso real).
   Widget _fichaEstadisticas(
-      BuildContext context, WidgetRef ref, ColorScheme esquema) {
+    BuildContext context,
+    WidgetRef ref,
+    ColorScheme esquema,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Resumen de tu armario',
-            style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          'Resumen de tu armario',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: 8),
-        ref.watch(estadisticasInicioProvider).when(
+        ref
+            .watch(estadisticasInicioProvider)
+            .when(
               loading: () => const SizedBox(
-                  height: 90,
-                  child: Center(
-                      child: SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2)))),
+                height: 90,
+                child: Center(
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+              ),
               error: (_, _) => Text(
                 'Abre el armario para ver el detalle.',
                 style: Theme.of(context).textTheme.bodySmall,
@@ -353,14 +383,29 @@ class HomeScreen extends ConsumerWidget {
                 }
                 return Row(
                   children: [
-                    _ficha(context, '${e.total}', 'Prendas',
-                        Icons.checkroom, esquema),
+                    _ficha(
+                      context,
+                      '${e.total}',
+                      'Prendas',
+                      Icons.checkroom,
+                      esquema,
+                    ),
                     const SizedBox(width: 10),
-                    _ficha(context, '${e.colores}', 'Colores',
-                        Icons.palette_outlined, esquema),
+                    _ficha(
+                      context,
+                      '${e.colores}',
+                      'Colores',
+                      Icons.palette_outlined,
+                      esquema,
+                    ),
                     const SizedBox(width: 10),
-                    _ficha(context, '${(e.porcentajeUso * 100).round()}%',
-                        'Uso', Icons.star, esquema),
+                    _ficha(
+                      context,
+                      '${(e.porcentajeUso * 100).round()}%',
+                      'Uso',
+                      Icons.star,
+                      esquema,
+                    ),
                   ],
                 );
               },
@@ -369,8 +414,13 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _ficha(BuildContext context, String cifra, String texto,
-      IconData icono, ColorScheme esquema) {
+  Widget _ficha(
+    BuildContext context,
+    String cifra,
+    String texto,
+    IconData icono,
+    ColorScheme esquema,
+  ) {
     return Expanded(
       child: Card(
         child: InkWell(
@@ -382,14 +432,16 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 Icon(icono, size: 24, color: esquema.primary),
                 const SizedBox(height: 8),
-                Text(cifra,
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800)),
-                Text(texto,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: esquema.onSurfaceVariant)),
+                Text(
+                  cifra,
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                Text(
+                  texto,
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: esquema.onSurfaceVariant),
+                ),
               ],
             ),
           ),
@@ -405,8 +457,10 @@ class HomeScreen extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Text('Añadidas recientemente',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'Añadidas recientemente',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const Spacer(),
             TextButton(
               onPressed: () => alCambiarPestana?.call(1),
@@ -415,7 +469,9 @@ class HomeScreen extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
-        ref.watch(prendasRecientesProvider).when(
+        ref
+            .watch(prendasRecientesProvider)
+            .when(
               loading: () => const SizedBox(height: 130),
               error: (_, _) => const SizedBox.shrink(),
               data: (todas) {
@@ -433,7 +489,8 @@ class HomeScreen extends ConsumerWidget {
                       return GestureDetector(
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
-                              builder: (_) => ItemFormScreen(prendaId: p.id)),
+                            builder: (_) => ItemFormScreen(prendaId: p.id),
+                          ),
                         ),
                         child: Container(
                           width: 108,
@@ -443,9 +500,7 @@ class HomeScreen extends ConsumerWidget {
                                 .surfaceContainerLow,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .outline
+                              color: Theme.of(context).colorScheme.outline
                                   .withValues(alpha: 0.25),
                             ),
                           ),
@@ -455,20 +510,22 @@ class HomeScreen extends ConsumerWidget {
                               Expanded(
                                 child: ClipRRect(
                                   borderRadius: const BorderRadius.vertical(
-                                      top: Radius.circular(16)),
+                                    top: Radius.circular(16),
+                                  ),
                                   child: ruta != null
                                       ? Image.file(
                                           File(ruta),
                                           fit: BoxFit.cover,
                                           cacheWidth: 260,
                                           errorBuilder: (_, _, _) => Icon(
-                                              Icons.checkroom,
-                                              color: colorDeHex(
-                                                  p.colorPrincipal)),
+                                            Icons.checkroom,
+                                            color: colorDeHex(p.colorPrincipal),
+                                          ),
                                         )
-                                      : Icon(Icons.checkroom,
-                                          color:
-                                              colorDeHex(p.colorPrincipal)),
+                                      : Icon(
+                                          Icons.checkroom,
+                                          color: colorDeHex(p.colorPrincipal),
+                                        ),
                                 ),
                               ),
                               Padding(
@@ -478,8 +535,9 @@ class HomeScreen extends ConsumerWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w500),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
                             ],
@@ -587,7 +645,9 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Future<Disponibilidad?> _elegirDisponibilidad(
-      BuildContext context, Prenda p) async {
+    BuildContext context,
+    Prenda p,
+  ) async {
     return showDialog<Disponibilidad>(
       context: context,
       builder: (context) => SimpleDialog(
@@ -612,25 +672,67 @@ class HomeScreen extends ConsumerWidget {
   // ----------------------------- ACCESOS -----------------------------------
 
   Widget _acceso(
-      BuildContext context, IconData icono, String texto, VoidCallback onTap) {
+    BuildContext context,
+    IconData icono,
+    String titulo,
+    String subtitulo,
+    VoidCallback onTap,
+  ) {
     final esquema = Theme.of(context).colorScheme;
-    return Expanded(
-      child: Card(
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Column(
-              children: [
-                Icon(icono, size: 26, color: esquema.primary),
-                const SizedBox(height: 6),
-                Text(texto,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontSize: 12.5, fontWeight: FontWeight.w500)),
-              ],
-            ),
+    final radio = BorderRadius.circular(18);
+    return Material(
+      color: esquema.surfaceContainerHighest.withValues(alpha: 0.36),
+      borderRadius: radio,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radio,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppTheme.champagne.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppTheme.champagne.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: Icon(icono, size: 20, color: AppTheme.champagne),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      titulo,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitulo,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        height: 1.25,
+                        color: esquema.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

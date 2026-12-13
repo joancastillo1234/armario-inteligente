@@ -1,0 +1,1876 @@
+{
+  "clip": {
+    "resumen": {
+      "top1": 0.7666666666666667,
+      "top3": 0.8833333333333333,
+      "por_grupo": {
+        "chaqueta": [
+          7,
+          9
+        ],
+        "camiseta": [
+          3,
+          3
+        ],
+        "camisa": [
+          3,
+          3
+        ],
+        "jersey": [
+          2,
+          3
+        ],
+        "sudadera": [
+          0,
+          3
+        ],
+        "pantalon": [
+          4,
+          6
+        ],
+        "vestido": [
+          2,
+          3
+        ],
+        "falda": [
+          1,
+          3
+        ],
+        "calzado": [
+          6,
+          6
+        ],
+        "mochila": [
+          3,
+          3
+        ],
+        "bolso": [
+          2,
+          3
+        ],
+        "gafas": [
+          2,
+          3
+        ],
+        "reloj": [
+          2,
+          3
+        ],
+        "gorro": [
+          3,
+          3
+        ],
+        "bufanda": [
+          3,
+          3
+        ],
+        "guantes": [
+          3,
+          3
+        ]
+      }
+    },
+    "detalle": [
+      {
+        "slug": "chaqueta_moto",
+        "top": [
+          {
+            "grupo": "chaqueta",
+            "prob": 0.3311214819550514,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "gafas",
+            "prob": 0.0005693909079127479,
+            "clase": "gafas"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.0004747111594648838,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.0004263606788299512,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.0003864463991097485,
+            "clase": "pantalon"
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_moto",
+        "top": [
+          {
+            "grupo": "chaqueta",
+            "prob": 0.3319435100226353,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.00073331716703251,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "guantes",
+            "prob": 0.0005608316284799741,
+            "clase": "guantes"
+          },
+          {
+            "grupo": "calzado",
+            "prob": 0.0001136861064878758,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 7.883284706622362e-05,
+            "clase": "bolso"
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_moto",
+        "top": [
+          {
+            "grupo": "chaqueta",
+            "prob": 0.33329784621795017,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 1.0803575833051582e-05,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 9.117566605709726e-06,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 8.667841787731353e-06,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 8.007234100659844e-06,
+            "clase": "camisa"
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_denim",
+        "top": [
+          {
+            "grupo": "camisa",
+            "prob": 0.4261749954894185,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.04003459122031927,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.0065232473037516074,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.0018250213470309973,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.00044671275827568024,
+            "clase": "sudadera"
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_denim",
+        "top": [
+          {
+            "grupo": "vestido",
+            "prob": 0.15755512565374374,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.11649071425199509,
+            "clase": "falda"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.11000110674649477,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.04331122664734721,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.025593989994376898,
+            "clase": "pantalon"
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_denim",
+        "top": [
+          {
+            "grupo": "chaqueta",
+            "prob": 0.11406505464886625,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.08453904961546262,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.05661795102059841,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "gafas",
+            "prob": 0.036222092050593346,
+            "clase": "gafas"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.033121568616479635,
+            "clase": "gorro"
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_cuero",
+        "top": [
+          {
+            "grupo": "chaqueta",
+            "prob": 0.3311214819550514,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "gafas",
+            "prob": 0.0005693909079127479,
+            "clase": "gafas"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.0004747111594648838,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.0004263606788299512,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.0003864463991097485,
+            "clase": "pantalon"
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_cuero",
+        "top": [
+          {
+            "grupo": "chaqueta",
+            "prob": 0.3319435100226353,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.00073331716703251,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "guantes",
+            "prob": 0.0005608316284799741,
+            "clase": "guantes"
+          },
+          {
+            "grupo": "calzado",
+            "prob": 0.0001136861064878758,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 7.883284706622362e-05,
+            "clase": "bolso"
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_cuero",
+        "top": [
+          {
+            "grupo": "chaqueta",
+            "prob": 0.33329784621795017,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 1.0803575833051582e-05,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 9.117566605709726e-06,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 8.667841787731353e-06,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 8.007234100659844e-06,
+            "clase": "camisa"
+          }
+        ]
+      },
+      {
+        "slug": "camiseta",
+        "top": [
+          {
+            "grupo": "camiseta",
+            "prob": 0.3974153846502304,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.07901896722614765,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.014693567529320717,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.0026768697425723076,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.001758482634613756,
+            "clase": "jersey"
+          }
+        ]
+      },
+      {
+        "slug": "camiseta",
+        "top": [
+          {
+            "grupo": "camiseta",
+            "prob": 0.4978726804256439,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.0013574850163422525,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.00034411324304528534,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 9.226568181475159e-05,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 7.5035016379843e-05,
+            "clase": "chaqueta"
+          }
+        ]
+      },
+      {
+        "slug": "camiseta",
+        "top": [
+          {
+            "grupo": "camiseta",
+            "prob": 0.48819366097450256,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.005017994582885876,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.0016884040087461472,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.0012620585591018123,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.0007296622497960925,
+            "clase": "camisa"
+          }
+        ]
+      },
+      {
+        "slug": "camisa",
+        "top": [
+          {
+            "grupo": "camisa",
+            "prob": 0.4968501031398773,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.0029035740299150348,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.00013094618056660087,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 1.559676877604943e-05,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 1.1844030641287398e-05,
+            "clase": "gorro"
+          }
+        ]
+      },
+      {
+        "slug": "camisa",
+        "top": [
+          {
+            "grupo": "camisa",
+            "prob": 0.4977584630250931,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.0020069939782842994,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.00010960252085112643,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 3.462577706159209e-05,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 9.217114652885586e-06,
+            "clase": "gorro"
+          }
+        ]
+      },
+      {
+        "slug": "camisa",
+        "top": [
+          {
+            "grupo": "camisa",
+            "prob": 0.49538056552410126,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.004250322817824781,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.00012995945557037203,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 9.064080950338393e-05,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "falda",
+            "prob": 2.2570122382603586e-05,
+            "clase": "falda"
+          }
+        ]
+      },
+      {
+        "slug": "jersey",
+        "top": [
+          {
+            "grupo": "jersey",
+            "prob": 0.48810464702546597,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.009361460863146931,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.0010368225515928013,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.00041923347453121096,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.00020388502889545634,
+            "clase": "camiseta"
+          }
+        ]
+      },
+      {
+        "slug": "jersey",
+        "top": [
+          {
+            "grupo": "jersey",
+            "prob": 0.4212926998734474,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.0752624950837344,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.0013686704517112958,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.00043086746882181615,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.0004185017169220373,
+            "clase": "camiseta"
+          }
+        ]
+      },
+      {
+        "slug": "jersey",
+        "top": [
+          {
+            "grupo": "chaqueta",
+            "prob": 0.30797260875503224,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.0169125929242,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.013597746379673481,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.0035966874565929174,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.002214962849393487,
+            "clase": "camiseta"
+          }
+        ]
+      },
+      {
+        "slug": "sudadera",
+        "top": [
+          {
+            "grupo": "calzado",
+            "prob": 0.10855876840651035,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.07391839101910591,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.06920951806629698,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.043655309826135635,
+            "clase": "falda"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.0342778085420529,
+            "clase": "pantalon"
+          }
+        ]
+      },
+      {
+        "slug": "sudadera",
+        "top": [
+          {
+            "grupo": "vestido",
+            "prob": 0.05786625109612942,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "reloj",
+            "prob": 0.05349705554544926,
+            "clase": "reloj"
+          },
+          {
+            "grupo": "calzado",
+            "prob": 0.053204369420806565,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.04037674330174923,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "gafas",
+            "prob": 0.03824398294091225,
+            "clase": "gafas"
+          }
+        ]
+      },
+      {
+        "slug": "sudadera",
+        "top": [
+          {
+            "grupo": "chaqueta",
+            "prob": 0.17740718415006995,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.11693374812602997,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.030849521979689598,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.021781802643090487,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.020340245682746172,
+            "clase": "camiseta"
+          }
+        ]
+      },
+      {
+        "slug": "pantalon",
+        "top": [
+          {
+            "grupo": "pantalon",
+            "prob": 0.28063904905381304,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.0508373137563467,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.03919219225645065,
+            "clase": "falda"
+          },
+          {
+            "grupo": "mochila",
+            "prob": 0.0022838152362965047,
+            "clase": "mochila"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.0014934904174879193,
+            "clase": "camiseta"
+          }
+        ]
+      },
+      {
+        "slug": "pantalon",
+        "top": [
+          {
+            "grupo": "vestido",
+            "prob": 0.35218268632888794,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.08373375236988068,
+            "clase": "falda"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.023737800307571888,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.021007217777272064,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "gafas",
+            "prob": 0.010991867500706576,
+            "clase": "gafas"
+          }
+        ]
+      },
+      {
+        "slug": "pantalon",
+        "top": [
+          {
+            "grupo": "pantalon",
+            "prob": 0.332597932467858,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.000326566951116547,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.00020223385649842385,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.0001950899459188804,
+            "clase": "falda"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.00015835945305298083,
+            "clase": "camiseta"
+          }
+        ]
+      },
+      {
+        "slug": "vaqueros",
+        "top": [
+          {
+            "grupo": "pantalon",
+            "prob": 0.31080860396226245,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.01330624707043171,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.008650030901965996,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.00686561269685626,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "bufanda",
+            "prob": 0.00012684502871707082,
+            "clase": "bufanda"
+          }
+        ]
+      },
+      {
+        "slug": "vaqueros",
+        "top": [
+          {
+            "grupo": "calzado",
+            "prob": 0.09458313540865977,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.07960364575653027,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "mochila",
+            "prob": 0.04555051773786545,
+            "clase": "mochila"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.030931829785307247,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.01997630065307021,
+            "clase": "vestido"
+          }
+        ]
+      },
+      {
+        "slug": "vaqueros",
+        "top": [
+          {
+            "grupo": "pantalon",
+            "prob": 0.3331242100102827,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.0001020454874378629,
+            "clase": "falda"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 8.196603569861811e-05,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 7.782372631481849e-05,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 1.9805043393716915e-05,
+            "clase": "camiseta"
+          }
+        ]
+      },
+      {
+        "slug": "vestido",
+        "top": [
+          {
+            "grupo": "vestido",
+            "prob": 0.17632212489843369,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "calzado",
+            "prob": 0.07304180413484573,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.0593476469318072,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.03733130544424057,
+            "clase": "falda"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.024568956810981035,
+            "clase": "jersey"
+          }
+        ]
+      },
+      {
+        "slug": "vestido",
+        "top": [
+          {
+            "grupo": "camiseta",
+            "prob": 0.2610431909561157,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "mochila",
+            "prob": 0.07110017165541649,
+            "clase": "mochila"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.03165516350418329,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.02599912788718939,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 0.02478861901909113,
+            "clase": "bolso"
+          }
+        ]
+      },
+      {
+        "slug": "vestido",
+        "top": [
+          {
+            "grupo": "vestido",
+            "prob": 0.49771180003881454,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.0009453385209781118,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.0006358890677802265,
+            "clase": "falda"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.00022195946075953543,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 0.00019841933317366056,
+            "clase": "bolso"
+          }
+        ]
+      },
+      {
+        "slug": "falda",
+        "top": [
+          {
+            "grupo": "falda",
+            "prob": 0.5453196167945862,
+            "clase": "falda"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.1119760163128376,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.04419986344873905,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.030855191561083,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "bufanda",
+            "prob": 0.010652907192707062,
+            "clase": "bufanda"
+          }
+        ]
+      },
+      {
+        "slug": "falda",
+        "top": [
+          {
+            "grupo": "bufanda",
+            "prob": 0.3138626515865326,
+            "clase": "bufanda"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.08971432596445084,
+            "clase": "falda"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.07146795094013214,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.05494585819542408,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.05150185051995019,
+            "clase": "pantalon"
+          }
+        ]
+      },
+      {
+        "slug": "falda",
+        "top": [
+          {
+            "grupo": "vestido",
+            "prob": 0.2735198214650154,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 0.09455394372344017,
+            "clase": "bolso"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.07763584703207016,
+            "clase": "falda"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.021236303262412548,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.016385038538525503,
+            "clase": "chaqueta"
+          }
+        ]
+      },
+      {
+        "slug": "zapatillas",
+        "top": [
+          {
+            "grupo": "calzado",
+            "prob": 0.32642455492168665,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.005229765161251028,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "guantes",
+            "prob": 0.0007171891429607058,
+            "clase": "guantes"
+          },
+          {
+            "grupo": "reloj",
+            "prob": 0.0003451274096732959,
+            "clase": "reloj"
+          },
+          {
+            "grupo": "gafas",
+            "prob": 0.00032237666709988844,
+            "clase": "gafas"
+          }
+        ]
+      },
+      {
+        "slug": "zapatillas",
+        "top": [
+          {
+            "grupo": "calzado",
+            "prob": 0.3285119409362475,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.0014469408755151865,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.001032094944093842,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "guantes",
+            "prob": 0.0009099902235902846,
+            "clase": "guantes"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.0007525193663463862,
+            "clase": "gorro"
+          }
+        ]
+      },
+      {
+        "slug": "zapatillas",
+        "top": [
+          {
+            "grupo": "calzado",
+            "prob": 0.3141856212168932,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.007438847639908393,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 0.0034041483304463327,
+            "clase": "bolso"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.0033690561152373752,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 0.001745794725138694,
+            "clase": "sudadera"
+          }
+        ]
+      },
+      {
+        "slug": "botas",
+        "top": [
+          {
+            "grupo": "calzado",
+            "prob": 0.32417969685047865,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.006549253516520063,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "guantes",
+            "prob": 0.0010511139771551825,
+            "clase": "guantes"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.0009143185258532563,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.0004916007237625308,
+            "clase": "vestido"
+          }
+        ]
+      },
+      {
+        "slug": "botas",
+        "top": [
+          {
+            "grupo": "calzado",
+            "prob": 0.257937363969783,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.02703690653045972,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.02506843872833997,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "gafas",
+            "prob": 0.01113063469529152,
+            "clase": "gafas"
+          },
+          {
+            "grupo": "bufanda",
+            "prob": 0.010392720811069012,
+            "clase": "bufanda"
+          }
+        ]
+      },
+      {
+        "slug": "botas",
+        "top": [
+          {
+            "grupo": "calzado",
+            "prob": 0.328005732386373,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.0034479294263292104,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "guantes",
+            "prob": 0.0016682853865859215,
+            "clase": "guantes"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.0010679561043313395,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 0.000410556880524382,
+            "clase": "bolso"
+          }
+        ]
+      },
+      {
+        "slug": "mochila",
+        "top": [
+          {
+            "grupo": "mochila",
+            "prob": 0.4988224729895592,
+            "clase": "mochila"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.0006686751833816137,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 0.00011651450768113136,
+            "clase": "bolso"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 1.0748304703156464e-05,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 8.654247703058596e-06,
+            "clase": "gorro"
+          }
+        ]
+      },
+      {
+        "slug": "mochila",
+        "top": [
+          {
+            "grupo": "mochila",
+            "prob": 0.4996867887675762,
+            "clase": "mochila"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 9.777000104804756e-05,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 9.066753045772202e-05,
+            "clase": "bolso"
+          },
+          {
+            "grupo": "calzado",
+            "prob": 2.6000372296645462e-05,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 1.2839675340122389e-05,
+            "clase": "pantalon"
+          }
+        ]
+      },
+      {
+        "slug": "mochila",
+        "top": [
+          {
+            "grupo": "mochila",
+            "prob": 0.3937668465077877,
+            "clase": "mochila"
+          },
+          {
+            "grupo": "calzado",
+            "prob": 0.020655180793255568,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.015663335342348244,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "guantes",
+            "prob": 0.009214724181219935,
+            "clase": "guantes"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.007714744269226988,
+            "clase": "chaqueta"
+          }
+        ]
+      },
+      {
+        "slug": "bolso",
+        "top": [
+          {
+            "grupo": "bolso",
+            "prob": 0.4909636303782463,
+            "clase": "bolso"
+          },
+          {
+            "grupo": "mochila",
+            "prob": 0.008300866698846221,
+            "clase": "mochila"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.0001394528771925252,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 8.915765405011673e-05,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "falda",
+            "prob": 7.723450835328549e-05,
+            "clase": "falda"
+          }
+        ]
+      },
+      {
+        "slug": "bolso",
+        "top": [
+          {
+            "grupo": "bolso",
+            "prob": 0.4701591730117798,
+            "clase": "bolso"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.013568900525569916,
+            "clase": "falda"
+          },
+          {
+            "grupo": "mochila",
+            "prob": 0.010674907825887203,
+            "clase": "mochila"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.004063666565343738,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.0028640638726452985,
+            "clase": "pantalon"
+          }
+        ]
+      },
+      {
+        "slug": "bolso",
+        "top": [
+          {
+            "grupo": "gorro",
+            "prob": 0.20009210829933485,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.08853840548545122,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "mochila",
+            "prob": 0.05559614114463329,
+            "clase": "mochila"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 0.02363397367298603,
+            "clase": "bolso"
+          },
+          {
+            "grupo": "bufanda",
+            "prob": 0.015052351169288158,
+            "clase": "bufanda"
+          }
+        ]
+      },
+      {
+        "slug": "gafas",
+        "top": [
+          {
+            "grupo": "gafas",
+            "prob": 0.4991901256144047,
+            "clase": "gafas"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.00015608772116593173,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "calzado",
+            "prob": 0.00010519029819988646,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.00010006312610736738,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "reloj",
+            "prob": 6.608630610571709e-05,
+            "clase": "reloj"
+          }
+        ]
+      },
+      {
+        "slug": "gafas",
+        "top": [
+          {
+            "grupo": "pantalon",
+            "prob": 0.1319684237241745,
+            "clase": "pantalon"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.08263248950242996,
+            "clase": "falda"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.04423764627426863,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "bufanda",
+            "prob": 0.03994177281856537,
+            "clase": "bufanda"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.03381246654316783,
+            "clase": "vestido"
+          }
+        ]
+      },
+      {
+        "slug": "gafas",
+        "top": [
+          {
+            "grupo": "gafas",
+            "prob": 0.3821474723517895,
+            "clase": "gafas"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.03946561759282,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "reloj",
+            "prob": 0.02151991007849574,
+            "clase": "reloj"
+          },
+          {
+            "grupo": "calzado",
+            "prob": 0.010209357365965843,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 0.008133428287692368,
+            "clase": "bolso"
+          }
+        ]
+      },
+      {
+        "slug": "reloj",
+        "top": [
+          {
+            "grupo": "reloj",
+            "prob": 0.4998549595475197,
+            "clase": "reloj"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 6.760263957206192e-05,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "gafas",
+            "prob": 1.6084670960481162e-05,
+            "clase": "gafas"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 6.245222467763749e-06,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 4.625271856184554e-06,
+            "clase": "bolso"
+          }
+        ]
+      },
+      {
+        "slug": "reloj",
+        "top": [
+          {
+            "grupo": "camisa",
+            "prob": 0.10732626356184483,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.08590409231449787,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "reloj",
+            "prob": 0.04534873832017183,
+            "clase": "reloj"
+          },
+          {
+            "grupo": "calzado",
+            "prob": 0.03873336361721158,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.031556015368551016,
+            "clase": "jersey"
+          }
+        ]
+      },
+      {
+        "slug": "reloj",
+        "top": [
+          {
+            "grupo": "reloj",
+            "prob": 0.49987608194351196,
+            "clase": "reloj"
+          },
+          {
+            "grupo": "gafas",
+            "prob": 4.112281976631493e-05,
+            "clase": "gafas"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 2.4771609787421767e-05,
+            "clase": "bolso"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 2.4373969433592418e-05,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 6.286220468609827e-06,
+            "clase": "camisa"
+          }
+        ]
+      },
+      {
+        "slug": "gorro",
+        "top": [
+          {
+            "grupo": "gorro",
+            "prob": 0.3315002713352442,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "gafas",
+            "prob": 0.001307344136876054,
+            "clase": "gafas"
+          },
+          {
+            "grupo": "bufanda",
+            "prob": 0.0007645545993000269,
+            "clase": "bufanda"
+          },
+          {
+            "grupo": "calzado",
+            "prob": 0.00023782115673990725,
+            "clase": "calzado"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.00010515777285036165,
+            "clase": "vestido"
+          }
+        ]
+      },
+      {
+        "slug": "gorro",
+        "top": [
+          {
+            "grupo": "gorro",
+            "prob": 0.33215196104720235,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.001716865392154432,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "bufanda",
+            "prob": 5.24842253071256e-05,
+            "clase": "bufanda"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 6.671529831692169e-06,
+            "clase": "sudadera"
+          },
+          {
+            "grupo": "guantes",
+            "prob": 5.573387696244936e-06,
+            "clase": "guantes"
+          }
+        ]
+      },
+      {
+        "slug": "gorro",
+        "top": [
+          {
+            "grupo": "gorro",
+            "prob": 0.32040710444562137,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "bufanda",
+            "prob": 0.014695498161017895,
+            "clase": "bufanda"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.011367209837771952,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "guantes",
+            "prob": 0.0003245085667344938,
+            "clase": "guantes"
+          },
+          {
+            "grupo": "sudadera",
+            "prob": 7.664280110475374e-05,
+            "clase": "sudadera"
+          }
+        ]
+      },
+      {
+        "slug": "bufanda",
+        "top": [
+          {
+            "grupo": "bufanda",
+            "prob": 0.28563934564590454,
+            "clase": "bufanda"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.14386701583862305,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "gorro",
+            "prob": 0.053166069400807224,
+            "clase": "gorro"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.038891490548849106,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.021207528188824654,
+            "clase": "camisa"
+          }
+        ]
+      },
+      {
+        "slug": "bufanda",
+        "top": [
+          {
+            "grupo": "bufanda",
+            "prob": 0.9890571236610413,
+            "clase": "bufanda"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.0028527873510029167,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.0007368058286374435,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 0.0004423237405717373,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 0.0003485192040291925,
+            "clase": "pantalon"
+          }
+        ]
+      },
+      {
+        "slug": "bufanda",
+        "top": [
+          {
+            "grupo": "bufanda",
+            "prob": 0.2760772705078125,
+            "clase": "bufanda"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.1401330390945077,
+            "clase": "camisa"
+          },
+          {
+            "grupo": "vestido",
+            "prob": 0.10469133406877518,
+            "clase": "vestido"
+          },
+          {
+            "grupo": "falda",
+            "prob": 0.033968109637498856,
+            "clase": "falda"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 0.023583478294312954,
+            "clase": "bolso"
+          }
+        ]
+      },
+      {
+        "slug": "guantes",
+        "top": [
+          {
+            "grupo": "guantes",
+            "prob": 0.46269231689984736,
+            "clase": "guantes"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.012490056455135345,
+            "clase": "camiseta"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.008994595606660974,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 0.0025253925705328584,
+            "clase": "bolso"
+          },
+          {
+            "grupo": "camisa",
+            "prob": 0.0022981708170846105,
+            "clase": "camisa"
+          }
+        ]
+      },
+      {
+        "slug": "guantes",
+        "top": [
+          {
+            "grupo": "guantes",
+            "prob": 0.4997852496036721,
+            "clase": "guantes"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 5.991637457706626e-05,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "jersey",
+            "prob": 4.7067334435269004e-05,
+            "clase": "jersey"
+          },
+          {
+            "grupo": "bufanda",
+            "prob": 2.342922925890889e-05,
+            "clase": "bufanda"
+          },
+          {
+            "grupo": "pantalon",
+            "prob": 1.3049567390529168e-05,
+            "clase": "pantalon"
+          }
+        ]
+      },
+      {
+        "slug": "guantes",
+        "top": [
+          {
+            "grupo": "guantes",
+            "prob": 0.48913676558186125,
+            "clase": "guantes"
+          },
+          {
+            "grupo": "reloj",
+            "prob": 0.004005929396953434,
+            "clase": "reloj"
+          },
+          {
+            "grupo": "chaqueta",
+            "prob": 0.001547570990320916,
+            "clase": "chaqueta"
+          },
+          {
+            "grupo": "bolso",
+            "prob": 0.0011245857749599963,
+            "clase": "bolso"
+          },
+          {
+            "grupo": "camiseta",
+            "prob": 0.0008665143832331523,
+            "clase": "camiseta"
+          }
+        ]
+      }
+    ]
+  }
+}

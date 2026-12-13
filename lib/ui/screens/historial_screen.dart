@@ -15,58 +15,61 @@ class HistorialScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final historial = ref.watch(historialProvider);
 
-    return historial.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('No se pudo cargar: $e')),
-      data: (lista) {
-        if (lista.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer
-                          .withValues(alpha: 0.25),
-                      shape: BoxShape.circle,
+    return Scaffold(
+      appBar: AppBar(title: const Text('Historial')),
+      body: historial.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('No se pudo cargar: $e')),
+        data: (lista) {
+          if (lista.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primaryContainer
+                            .withValues(alpha: 0.25),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.history, size: 56),
                     ),
-                    child: const Icon(Icons.history, size: 56),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Aún no hay outfits en el historial',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontFamily: 'Outfit',
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Cuando aceptes un outfit desde Inicio, quedará '
-                    'registrado aquí con su fecha y el tiempo que hacía.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme
-                              .onSurfaceVariant,
-                        ),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    Text(
+                      'Aún no hay outfits en el historial',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontFamily: 'Outfit',
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Cuando aceptes un outfit desde Inicio, quedará '
+                      'registrado aquí con su fecha y el tiempo que hacía.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(context).colorScheme
+                                .onSurfaceVariant,
+                          ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+            );
+          }
+          return ListView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: lista.length,
+            itemBuilder: (context, i) {
+              final conjunto = lista[i];
+              return _tarjeta(context, ref, conjunto);
+            },
           );
-        }
-        return ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: lista.length,
-          itemBuilder: (context, i) {
-            final conjunto = lista[i];
-            return _tarjeta(context, ref, conjunto);
-          },
-        );
-      },
+        },
+      ),
     );
   }
 

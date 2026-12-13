@@ -1,0 +1,2562 @@
+{
+  "fp32": {
+    "top1": 0.7333333333333333,
+    "top3": 0.85,
+    "por_grupo": {
+      "chaqueta": [
+        8,
+        9
+      ],
+      "camiseta": [
+        3,
+        3
+      ],
+      "camisa": [
+        3,
+        3
+      ],
+      "jersey": [
+        2,
+        3
+      ],
+      "sudadera": [
+        0,
+        3
+      ],
+      "pantalón": [
+        2,
+        3
+      ],
+      "vaquero": [
+        1,
+        3
+      ],
+      "vestido": [
+        1,
+        3
+      ],
+      "falda": [
+        1,
+        3
+      ],
+      "zapatillas": [
+        3,
+        3
+      ],
+      "botas": [
+        3,
+        3
+      ],
+      "mochila": [
+        3,
+        3
+      ],
+      "bolso": [
+        2,
+        3
+      ],
+      "gafas": [
+        2,
+        3
+      ],
+      "reloj": [
+        2,
+        3
+      ],
+      "gorra": [
+        3,
+        3
+      ],
+      "bufanda": [
+        2,
+        3
+      ],
+      "guantes": [
+        3,
+        3
+      ]
+    },
+    "detalle": [
+      {
+        "slug": "chaqueta_moto",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.9561731219291687,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.9561731219291687
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.027402382344007492
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.002791129518300295
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_moto",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.8379423022270203,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.8379423022270203
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.09408645331859589
+          },
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.017371974885463715
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_moto",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.9952636957168579,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.9952636957168579
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.004361478146165609
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 6.434268289012834e-05
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_denim",
+        "esperado": "chaqueta",
+        "pred": "camisa",
+        "prob": 0.44929972290992737,
+        "top3": [
+          {
+            "etiqueta": "camisa",
+            "prob": 0.44929972290992737
+          },
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.2769797742366791
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.19633729755878448
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_denim",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.42257070541381836,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.42257070541381836
+          },
+          {
+            "etiqueta": "vestido",
+            "prob": 0.1130007803440094
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.10864400118589401
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_denim",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.5440295338630676,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.5440295338630676
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.11025869101285934
+          },
+          {
+            "etiqueta": "sudadera",
+            "prob": 0.061048317700624466
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_cuero",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.9561731219291687,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.9561731219291687
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.027402382344007492
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.002791129518300295
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_cuero",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.8379423022270203,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.8379423022270203
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.09408645331859589
+          },
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.017371974885463715
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_cuero",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.9952636957168579,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.9952636957168579
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.004361478146165609
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 6.434268289012834e-05
+          }
+        ]
+      },
+      {
+        "slug": "camiseta",
+        "esperado": "camiseta",
+        "pred": "camiseta",
+        "prob": 0.887557327747345,
+        "top3": [
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.887557327747345
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.07779835909605026
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.02292095124721527
+          }
+        ]
+      },
+      {
+        "slug": "camiseta",
+        "esperado": "camiseta",
+        "pred": "camiseta",
+        "prob": 0.9949008226394653,
+        "top3": [
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.9949008226394653
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.0020548312459141016
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.0019324168097227812
+          }
+        ]
+      },
+      {
+        "slug": "camiseta",
+        "esperado": "camiseta",
+        "pred": "camiseta",
+        "prob": 0.8707153797149658,
+        "top3": [
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.8707153797149658
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.021250100806355476
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.02061178721487522
+          }
+        ]
+      },
+      {
+        "slug": "camisa",
+        "esperado": "camisa",
+        "pred": "camisa",
+        "prob": 0.634506106376648,
+        "top3": [
+          {
+            "etiqueta": "camisa",
+            "prob": 0.634506106376648
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.3533269762992859
+          },
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.012115092016756535
+          }
+        ]
+      },
+      {
+        "slug": "camisa",
+        "esperado": "camisa",
+        "pred": "camisa",
+        "prob": 0.8821804523468018,
+        "top3": [
+          {
+            "etiqueta": "camisa",
+            "prob": 0.8821804523468018
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.0627138614654541
+          },
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.05479336157441139
+          }
+        ]
+      },
+      {
+        "slug": "camisa",
+        "esperado": "camisa",
+        "pred": "camisa",
+        "prob": 0.9600042104721069,
+        "top3": [
+          {
+            "etiqueta": "camisa",
+            "prob": 0.9600042104721069
+          },
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.02144032157957554
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.017601143568754196
+          }
+        ]
+      },
+      {
+        "slug": "jersey",
+        "esperado": "jersey",
+        "pred": "jersey",
+        "prob": 0.9828169345855713,
+        "top3": [
+          {
+            "etiqueta": "jersey",
+            "prob": 0.9828169345855713
+          },
+          {
+            "etiqueta": "sudadera",
+            "prob": 0.006751980632543564
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.004393898881971836
+          }
+        ]
+      },
+      {
+        "slug": "jersey",
+        "esperado": "jersey",
+        "pred": "jersey",
+        "prob": 0.9448144435882568,
+        "top3": [
+          {
+            "etiqueta": "jersey",
+            "prob": 0.9448144435882568
+          },
+          {
+            "etiqueta": "sudadera",
+            "prob": 0.034862469881772995
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.008784736506640911
+          }
+        ]
+      },
+      {
+        "slug": "jersey",
+        "esperado": "jersey",
+        "pred": "chaqueta",
+        "prob": 0.8086763024330139,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.8086763024330139
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.11724786460399628
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.017136549577116966
+          }
+        ]
+      },
+      {
+        "slug": "sudadera",
+        "esperado": "sudadera",
+        "pred": "bermuda",
+        "prob": 0.28882211446762085,
+        "top3": [
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.28882211446762085
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.12223713099956512
+          },
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.07000715285539627
+          }
+        ]
+      },
+      {
+        "slug": "sudadera",
+        "esperado": "sudadera",
+        "pred": "abrigo",
+        "prob": 0.4186767041683197,
+        "top3": [
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.4186767041683197
+          },
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.10304181277751923
+          },
+          {
+            "etiqueta": "gafas",
+            "prob": 0.0460243858397007
+          }
+        ]
+      },
+      {
+        "slug": "sudadera",
+        "esperado": "sudadera",
+        "pred": "chaqueta",
+        "prob": 0.20940130949020386,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.20940130949020386
+          },
+          {
+            "etiqueta": "sudadera",
+            "prob": 0.19589322805404663
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.18359586596488953
+          }
+        ]
+      },
+      {
+        "slug": "pantalon",
+        "esperado": "pantalón",
+        "pred": "pantalón",
+        "prob": 0.557329535484314,
+        "top3": [
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.557329535484314
+          },
+          {
+            "etiqueta": "falda",
+            "prob": 0.11687767505645752
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.11536980420351028
+          }
+        ]
+      },
+      {
+        "slug": "pantalon",
+        "esperado": "pantalón",
+        "pred": "falda",
+        "prob": 0.39437395334243774,
+        "top3": [
+          {
+            "etiqueta": "falda",
+            "prob": 0.39437395334243774
+          },
+          {
+            "etiqueta": "vestido",
+            "prob": 0.2900530695915222
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.12524521350860596
+          }
+        ]
+      },
+      {
+        "slug": "pantalon",
+        "esperado": "pantalón",
+        "pred": "pantalón",
+        "prob": 0.6300564408302307,
+        "top3": [
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.6300564408302307
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.2115938663482666
+          },
+          {
+            "etiqueta": "vaquero",
+            "prob": 0.1375596970319748
+          }
+        ]
+      },
+      {
+        "slug": "vaqueros",
+        "esperado": "vaquero",
+        "pred": "vaquero",
+        "prob": 0.9075477123260498,
+        "top3": [
+          {
+            "etiqueta": "vaquero",
+            "prob": 0.9075477123260498
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.025059031322598457
+          },
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.023928146809339523
+          }
+        ]
+      },
+      {
+        "slug": "vaqueros",
+        "esperado": "vaquero",
+        "pred": "sandalias",
+        "prob": 0.5760953426361084,
+        "top3": [
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.5760953426361084
+          },
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.07354425638914108
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.04813747853040695
+          }
+        ]
+      },
+      {
+        "slug": "vaqueros",
+        "esperado": "vaquero",
+        "pred": "pantalón",
+        "prob": 0.9302305579185486,
+        "top3": [
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.9302305579185486
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.04821489378809929
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.015204774215817451
+          }
+        ]
+      },
+      {
+        "slug": "vestido",
+        "esperado": "vestido",
+        "pred": "ropa deportiva",
+        "prob": 0.22584693133831024,
+        "top3": [
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.22584693133831024
+          },
+          {
+            "etiqueta": "vestido",
+            "prob": 0.15017642080783844
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.09158710390329361
+          }
+        ]
+      },
+      {
+        "slug": "vestido",
+        "esperado": "vestido",
+        "pred": "polo",
+        "prob": 0.27506646513938904,
+        "top3": [
+          {
+            "etiqueta": "polo",
+            "prob": 0.27506646513938904
+          },
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.142333984375
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.1278504729270935
+          }
+        ]
+      },
+      {
+        "slug": "vestido",
+        "esperado": "vestido",
+        "pred": "vestido",
+        "prob": 0.971996545791626,
+        "top3": [
+          {
+            "etiqueta": "vestido",
+            "prob": 0.971996545791626
+          },
+          {
+            "etiqueta": "falda",
+            "prob": 0.012248005717992783
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.003943745978176594
+          }
+        ]
+      },
+      {
+        "slug": "falda",
+        "esperado": "falda",
+        "pred": "falda",
+        "prob": 0.966253399848938,
+        "top3": [
+          {
+            "etiqueta": "falda",
+            "prob": 0.966253399848938
+          },
+          {
+            "etiqueta": "vestido",
+            "prob": 0.008701203390955925
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.006875988095998764
+          }
+        ]
+      },
+      {
+        "slug": "falda",
+        "esperado": "falda",
+        "pred": "bufanda",
+        "prob": 0.2813798785209656,
+        "top3": [
+          {
+            "etiqueta": "bufanda",
+            "prob": 0.2813798785209656
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.17685110867023468
+          },
+          {
+            "etiqueta": "falda",
+            "prob": 0.14255422353744507
+          }
+        ]
+      },
+      {
+        "slug": "falda",
+        "esperado": "falda",
+        "pred": "vestido",
+        "prob": 0.42174777388572693,
+        "top3": [
+          {
+            "etiqueta": "vestido",
+            "prob": 0.42174777388572693
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.17809487879276276
+          },
+          {
+            "etiqueta": "falda",
+            "prob": 0.1551979035139084
+          }
+        ]
+      },
+      {
+        "slug": "zapatillas",
+        "esperado": "zapatillas",
+        "pred": "zapatillas",
+        "prob": 0.8736609816551208,
+        "top3": [
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.8736609816551208
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.026575351133942604
+          },
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.02326909266412258
+          }
+        ]
+      },
+      {
+        "slug": "zapatillas",
+        "esperado": "zapatillas",
+        "pred": "zapatillas",
+        "prob": 0.9009317755699158,
+        "top3": [
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.9009317755699158
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.039086759090423584
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.03018035553395748
+          }
+        ]
+      },
+      {
+        "slug": "zapatillas",
+        "esperado": "zapatillas",
+        "pred": "zapatillas",
+        "prob": 0.7619250416755676,
+        "top3": [
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.7619250416755676
+          },
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.09432356804609299
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.01925954781472683
+          }
+        ]
+      },
+      {
+        "slug": "botas",
+        "esperado": "botas",
+        "pred": "botas",
+        "prob": 0.994857668876648,
+        "top3": [
+          {
+            "etiqueta": "botas",
+            "prob": 0.994857668876648
+          },
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.0017568505136296153
+          },
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.0011171780060976744
+          }
+        ]
+      },
+      {
+        "slug": "botas",
+        "esperado": "botas",
+        "pred": "botas",
+        "prob": 0.36292073130607605,
+        "top3": [
+          {
+            "etiqueta": "botas",
+            "prob": 0.36292073130607605
+          },
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.27351149916648865
+          },
+          {
+            "etiqueta": "gorra",
+            "prob": 0.07206889986991882
+          }
+        ]
+      },
+      {
+        "slug": "botas",
+        "esperado": "botas",
+        "pred": "botas",
+        "prob": 0.9829242825508118,
+        "top3": [
+          {
+            "etiqueta": "botas",
+            "prob": 0.9829242825508118
+          },
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.0067732930183410645
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.0040788911283016205
+          }
+        ]
+      },
+      {
+        "slug": "mochila",
+        "esperado": "mochila",
+        "pred": "mochila",
+        "prob": 0.993309736251831,
+        "top3": [
+          {
+            "etiqueta": "mochila",
+            "prob": 0.993309736251831
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.0036556494887918234
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.0018250126158818603
+          }
+        ]
+      },
+      {
+        "slug": "mochila",
+        "esperado": "mochila",
+        "pred": "mochila",
+        "prob": 0.9958134293556213,
+        "top3": [
+          {
+            "etiqueta": "mochila",
+            "prob": 0.9958134293556213
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.0026287592481821775
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.0004931366420350969
+          }
+        ]
+      },
+      {
+        "slug": "mochila",
+        "esperado": "mochila",
+        "pred": "mochila",
+        "prob": 0.5982933044433594,
+        "top3": [
+          {
+            "etiqueta": "mochila",
+            "prob": 0.5982933044433594
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.1058904379606247
+          },
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.05821406468749046
+          }
+        ]
+      },
+      {
+        "slug": "bolso",
+        "esperado": "bolso",
+        "pred": "bolso",
+        "prob": 0.985797107219696,
+        "top3": [
+          {
+            "etiqueta": "bolso",
+            "prob": 0.985797107219696
+          },
+          {
+            "etiqueta": "mochila",
+            "prob": 0.012543974444270134
+          },
+          {
+            "etiqueta": "gorra",
+            "prob": 0.00027774524642154574
+          }
+        ]
+      },
+      {
+        "slug": "bolso",
+        "esperado": "bolso",
+        "pred": "bolso",
+        "prob": 0.9669491648674011,
+        "top3": [
+          {
+            "etiqueta": "bolso",
+            "prob": 0.9669491648674011
+          },
+          {
+            "etiqueta": "mochila",
+            "prob": 0.007552291266620159
+          },
+          {
+            "etiqueta": "falda",
+            "prob": 0.006865824107080698
+          }
+        ]
+      },
+      {
+        "slug": "bolso",
+        "esperado": "bolso",
+        "pred": "gorra",
+        "prob": 0.6678614616394043,
+        "top3": [
+          {
+            "etiqueta": "gorra",
+            "prob": 0.6678614616394043
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.09263105690479279
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.07401451468467712
+          }
+        ]
+      },
+      {
+        "slug": "gafas",
+        "esperado": "gafas",
+        "pred": "gafas",
+        "prob": 0.9950776696205139,
+        "top3": [
+          {
+            "etiqueta": "gafas",
+            "prob": 0.9950776696205139
+          },
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.0009003198938444257
+          },
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.0005759772611781955
+          }
+        ]
+      },
+      {
+        "slug": "gafas",
+        "esperado": "gafas",
+        "pred": "pantalón",
+        "prob": 0.19967755675315857,
+        "top3": [
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.19967755675315857
+          },
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.10183156281709671
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.09929747879505157
+          }
+        ]
+      },
+      {
+        "slug": "gafas",
+        "esperado": "gafas",
+        "pred": "gafas",
+        "prob": 0.6671293377876282,
+        "top3": [
+          {
+            "etiqueta": "gafas",
+            "prob": 0.6671293377876282
+          },
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.09517728537321091
+          },
+          {
+            "etiqueta": "cinturón",
+            "prob": 0.07417774200439453
+          }
+        ]
+      },
+      {
+        "slug": "reloj",
+        "esperado": "reloj",
+        "pred": "reloj",
+        "prob": 0.9997372031211853,
+        "top3": [
+          {
+            "etiqueta": "reloj",
+            "prob": 0.9997372031211853
+          },
+          {
+            "etiqueta": "gafas",
+            "prob": 4.962621460435912e-05
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 4.558102955343202e-05
+          }
+        ]
+      },
+      {
+        "slug": "reloj",
+        "esperado": "reloj",
+        "pred": "camisa",
+        "prob": 0.34162554144859314,
+        "top3": [
+          {
+            "etiqueta": "camisa",
+            "prob": 0.34162554144859314
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.10349469631910324
+          },
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.09678097069263458
+          }
+        ]
+      },
+      {
+        "slug": "reloj",
+        "esperado": "reloj",
+        "pred": "reloj",
+        "prob": 0.9986155033111572,
+        "top3": [
+          {
+            "etiqueta": "reloj",
+            "prob": 0.9986155033111572
+          },
+          {
+            "etiqueta": "cinturón",
+            "prob": 0.0009661155054345727
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.00010452073911437765
+          }
+        ]
+      },
+      {
+        "slug": "gorro",
+        "esperado": "gorra",
+        "pred": "gorra",
+        "prob": 0.764889121055603,
+        "top3": [
+          {
+            "etiqueta": "gorra",
+            "prob": 0.764889121055603
+          },
+          {
+            "etiqueta": "sombrero",
+            "prob": 0.22909697890281677
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.001862799166701734
+          }
+        ]
+      },
+      {
+        "slug": "gorro",
+        "esperado": "gorra",
+        "pred": "gorra",
+        "prob": 0.9878401160240173,
+        "top3": [
+          {
+            "etiqueta": "gorra",
+            "prob": 0.9878401160240173
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.009555784054100513
+          },
+          {
+            "etiqueta": "sombrero",
+            "prob": 0.0015064119361341
+          }
+        ]
+      },
+      {
+        "slug": "gorro",
+        "esperado": "gorra",
+        "pred": "gorra",
+        "prob": 0.7844260931015015,
+        "top3": [
+          {
+            "etiqueta": "gorra",
+            "prob": 0.7844260931015015
+          },
+          {
+            "etiqueta": "bufanda",
+            "prob": 0.15997523069381714
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.04705178737640381
+          }
+        ]
+      },
+      {
+        "slug": "bufanda",
+        "esperado": "bufanda",
+        "pred": "bufanda",
+        "prob": 0.4516662359237671,
+        "top3": [
+          {
+            "etiqueta": "bufanda",
+            "prob": 0.4516662359237671
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.23979851603507996
+          },
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.0883297473192215
+          }
+        ]
+      },
+      {
+        "slug": "bufanda",
+        "esperado": "bufanda",
+        "pred": "bufanda",
+        "prob": 0.9916266202926636,
+        "top3": [
+          {
+            "etiqueta": "bufanda",
+            "prob": 0.9916266202926636
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.001834155060350895
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.0011902475962415338
+          }
+        ]
+      },
+      {
+        "slug": "bufanda",
+        "esperado": "bufanda",
+        "pred": "camisa",
+        "prob": 0.23101934790611267,
+        "top3": [
+          {
+            "etiqueta": "camisa",
+            "prob": 0.23101934790611267
+          },
+          {
+            "etiqueta": "bufanda",
+            "prob": 0.2043406218290329
+          },
+          {
+            "etiqueta": "vestido",
+            "prob": 0.17891843616962433
+          }
+        ]
+      },
+      {
+        "slug": "guantes",
+        "esperado": "guantes",
+        "pred": "guantes",
+        "prob": 0.47277194261550903,
+        "top3": [
+          {
+            "etiqueta": "guantes",
+            "prob": 0.47277194261550903
+          },
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.33505117893218994
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.04235005006194115
+          }
+        ]
+      },
+      {
+        "slug": "guantes",
+        "esperado": "guantes",
+        "pred": "guantes",
+        "prob": 0.9862146973609924,
+        "top3": [
+          {
+            "etiqueta": "guantes",
+            "prob": 0.9862146973609924
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.00276312418282032
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.0021300031803548336
+          }
+        ]
+      },
+      {
+        "slug": "guantes",
+        "esperado": "guantes",
+        "pred": "guantes",
+        "prob": 0.8921105265617371,
+        "top3": [
+          {
+            "etiqueta": "guantes",
+            "prob": 0.8921105265617371
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.018416790291666985
+          },
+          {
+            "etiqueta": "reloj",
+            "prob": 0.016225505620241165
+          }
+        ]
+      }
+    ]
+  },
+  "int8": {
+    "top1": 0.7166666666666667,
+    "top3": 0.85,
+    "por_grupo": {
+      "chaqueta": [
+        8,
+        9
+      ],
+      "camiseta": [
+        3,
+        3
+      ],
+      "camisa": [
+        3,
+        3
+      ],
+      "jersey": [
+        2,
+        3
+      ],
+      "sudadera": [
+        1,
+        3
+      ],
+      "pantalón": [
+        2,
+        3
+      ],
+      "vaquero": [
+        1,
+        3
+      ],
+      "vestido": [
+        1,
+        3
+      ],
+      "falda": [
+        1,
+        3
+      ],
+      "zapatillas": [
+        3,
+        3
+      ],
+      "botas": [
+        2,
+        3
+      ],
+      "mochila": [
+        3,
+        3
+      ],
+      "bolso": [
+        2,
+        3
+      ],
+      "gafas": [
+        1,
+        3
+      ],
+      "reloj": [
+        2,
+        3
+      ],
+      "gorra": [
+        3,
+        3
+      ],
+      "bufanda": [
+        2,
+        3
+      ],
+      "guantes": [
+        3,
+        3
+      ]
+    },
+    "detalle": [
+      {
+        "slug": "chaqueta_moto",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.9609296321868896,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.9609296321868896
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.02181071974337101
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.0029869761783629656
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_moto",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.7765985727310181,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.7765985727310181
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.1307903230190277
+          },
+          {
+            "etiqueta": "guantes",
+            "prob": 0.029284577816724777
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_moto",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.9923475980758667,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.9923475980758667
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.0067705209366977215
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.00014514225767925382
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_denim",
+        "esperado": "chaqueta",
+        "pred": "camisa",
+        "prob": 0.39764609932899475,
+        "top3": [
+          {
+            "etiqueta": "camisa",
+            "prob": 0.39764609932899475
+          },
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.35014453530311584
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.1597825139760971
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_denim",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.41753825545310974,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.41753825545310974
+          },
+          {
+            "etiqueta": "vestido",
+            "prob": 0.12588095664978027
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.1022563949227333
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_denim",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.5543387532234192,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.5543387532234192
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.11550232768058777
+          },
+          {
+            "etiqueta": "gorra",
+            "prob": 0.05704326927661896
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_cuero",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.9609296321868896,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.9609296321868896
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.02181071974337101
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.0029869761783629656
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_cuero",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.7765985727310181,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.7765985727310181
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.1307903230190277
+          },
+          {
+            "etiqueta": "guantes",
+            "prob": 0.029284577816724777
+          }
+        ]
+      },
+      {
+        "slug": "chaqueta_cuero",
+        "esperado": "chaqueta",
+        "pred": "chaqueta",
+        "prob": 0.9923475980758667,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.9923475980758667
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.0067705209366977215
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.00014514225767925382
+          }
+        ]
+      },
+      {
+        "slug": "camiseta",
+        "esperado": "camiseta",
+        "pred": "camiseta",
+        "prob": 0.828334629535675,
+        "top3": [
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.828334629535675
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.13448038697242737
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.015340480022132397
+          }
+        ]
+      },
+      {
+        "slug": "camiseta",
+        "esperado": "camiseta",
+        "pred": "camiseta",
+        "prob": 0.9963659048080444,
+        "top3": [
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.9963659048080444
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.001709821866825223
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.001268481370061636
+          }
+        ]
+      },
+      {
+        "slug": "camiseta",
+        "esperado": "camiseta",
+        "pred": "camiseta",
+        "prob": 0.7795512080192566,
+        "top3": [
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.7795512080192566
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.04008706286549568
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.037225257605314255
+          }
+        ]
+      },
+      {
+        "slug": "camisa",
+        "esperado": "camisa",
+        "pred": "camisa",
+        "prob": 0.675372838973999,
+        "top3": [
+          {
+            "etiqueta": "camisa",
+            "prob": 0.675372838973999
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.30927544832229614
+          },
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.015293863601982594
+          }
+        ]
+      },
+      {
+        "slug": "camisa",
+        "esperado": "camisa",
+        "pred": "camisa",
+        "prob": 0.9031960964202881,
+        "top3": [
+          {
+            "etiqueta": "camisa",
+            "prob": 0.9031960964202881
+          },
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.05484944209456444
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.04151149094104767
+          }
+        ]
+      },
+      {
+        "slug": "camisa",
+        "esperado": "camisa",
+        "pred": "camisa",
+        "prob": 0.9567705392837524,
+        "top3": [
+          {
+            "etiqueta": "camisa",
+            "prob": 0.9567705392837524
+          },
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.022026095539331436
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.020473133772611618
+          }
+        ]
+      },
+      {
+        "slug": "jersey",
+        "esperado": "jersey",
+        "pred": "jersey",
+        "prob": 0.9745845794677734,
+        "top3": [
+          {
+            "etiqueta": "jersey",
+            "prob": 0.9745845794677734
+          },
+          {
+            "etiqueta": "sudadera",
+            "prob": 0.011407452635467052
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.007291487883776426
+          }
+        ]
+      },
+      {
+        "slug": "jersey",
+        "esperado": "jersey",
+        "pred": "jersey",
+        "prob": 0.9431676864624023,
+        "top3": [
+          {
+            "etiqueta": "jersey",
+            "prob": 0.9431676864624023
+          },
+          {
+            "etiqueta": "sudadera",
+            "prob": 0.032598402351140976
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.012015475891530514
+          }
+        ]
+      },
+      {
+        "slug": "jersey",
+        "esperado": "jersey",
+        "pred": "chaqueta",
+        "prob": 0.5687525868415833,
+        "top3": [
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.5687525868415833
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.23712119460105896
+          },
+          {
+            "etiqueta": "sudadera",
+            "prob": 0.037580475211143494
+          }
+        ]
+      },
+      {
+        "slug": "sudadera",
+        "esperado": "sudadera",
+        "pred": "bermuda",
+        "prob": 0.33032751083374023,
+        "top3": [
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.33032751083374023
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.08261802792549133
+          },
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.06721886992454529
+          }
+        ]
+      },
+      {
+        "slug": "sudadera",
+        "esperado": "sudadera",
+        "pred": "abrigo",
+        "prob": 0.5247517228126526,
+        "top3": [
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.5247517228126526
+          },
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.061575569212436676
+          },
+          {
+            "etiqueta": "sudadera",
+            "prob": 0.05302286893129349
+          }
+        ]
+      },
+      {
+        "slug": "sudadera",
+        "esperado": "sudadera",
+        "pred": "sudadera",
+        "prob": 0.3266471028327942,
+        "top3": [
+          {
+            "etiqueta": "sudadera",
+            "prob": 0.3266471028327942
+          },
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.21116366982460022
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.08739174157381058
+          }
+        ]
+      },
+      {
+        "slug": "pantalon",
+        "esperado": "pantalón",
+        "pred": "pantalón",
+        "prob": 0.5806798338890076,
+        "top3": [
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.5806798338890076
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.12922264635562897
+          },
+          {
+            "etiqueta": "falda",
+            "prob": 0.09318730980157852
+          }
+        ]
+      },
+      {
+        "slug": "pantalon",
+        "esperado": "pantalón",
+        "pred": "falda",
+        "prob": 0.5486865043640137,
+        "top3": [
+          {
+            "etiqueta": "falda",
+            "prob": 0.5486865043640137
+          },
+          {
+            "etiqueta": "vestido",
+            "prob": 0.1770910620689392
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.05362172797322273
+          }
+        ]
+      },
+      {
+        "slug": "pantalon",
+        "esperado": "pantalón",
+        "pred": "pantalón",
+        "prob": 0.5632542967796326,
+        "top3": [
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.5632542967796326
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.28238382935523987
+          },
+          {
+            "etiqueta": "vaquero",
+            "prob": 0.13450972735881805
+          }
+        ]
+      },
+      {
+        "slug": "vaqueros",
+        "esperado": "vaquero",
+        "pred": "vaquero",
+        "prob": 0.7678652405738831,
+        "top3": [
+          {
+            "etiqueta": "vaquero",
+            "prob": 0.7678652405738831
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 0.11889022588729858
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.04550646245479584
+          }
+        ]
+      },
+      {
+        "slug": "vaqueros",
+        "esperado": "vaquero",
+        "pred": "sandalias",
+        "prob": 0.5627967119216919,
+        "top3": [
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.5627967119216919
+          },
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.05356103926897049
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.05245829373598099
+          }
+        ]
+      },
+      {
+        "slug": "vaqueros",
+        "esperado": "vaquero",
+        "pred": "pantalón",
+        "prob": 0.8606975674629211,
+        "top3": [
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.8606975674629211
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.08346475660800934
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.04911649227142334
+          }
+        ]
+      },
+      {
+        "slug": "vestido",
+        "esperado": "vestido",
+        "pred": "ropa deportiva",
+        "prob": 0.2469990998506546,
+        "top3": [
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.2469990998506546
+          },
+          {
+            "etiqueta": "vestido",
+            "prob": 0.1601531207561493
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.09107983857393265
+          }
+        ]
+      },
+      {
+        "slug": "vestido",
+        "esperado": "vestido",
+        "pred": "polo",
+        "prob": 0.17540769279003143,
+        "top3": [
+          {
+            "etiqueta": "polo",
+            "prob": 0.17540769279003143
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.1470208466053009
+          },
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.12286560237407684
+          }
+        ]
+      },
+      {
+        "slug": "vestido",
+        "esperado": "vestido",
+        "pred": "vestido",
+        "prob": 0.9645467400550842,
+        "top3": [
+          {
+            "etiqueta": "vestido",
+            "prob": 0.9645467400550842
+          },
+          {
+            "etiqueta": "falda",
+            "prob": 0.01303868368268013
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.00473283976316452
+          }
+        ]
+      },
+      {
+        "slug": "falda",
+        "esperado": "falda",
+        "pred": "falda",
+        "prob": 0.9393786191940308,
+        "top3": [
+          {
+            "etiqueta": "falda",
+            "prob": 0.9393786191940308
+          },
+          {
+            "etiqueta": "vestido",
+            "prob": 0.023950861766934395
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.010671661235392094
+          }
+        ]
+      },
+      {
+        "slug": "falda",
+        "esperado": "falda",
+        "pred": "bufanda",
+        "prob": 0.43643295764923096,
+        "top3": [
+          {
+            "etiqueta": "bufanda",
+            "prob": 0.43643295764923096
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.13471977412700653
+          },
+          {
+            "etiqueta": "falda",
+            "prob": 0.11381993442773819
+          }
+        ]
+      },
+      {
+        "slug": "falda",
+        "esperado": "falda",
+        "pred": "vestido",
+        "prob": 0.4893398880958557,
+        "top3": [
+          {
+            "etiqueta": "vestido",
+            "prob": 0.4893398880958557
+          },
+          {
+            "etiqueta": "falda",
+            "prob": 0.18424595892429352
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.15325890481472015
+          }
+        ]
+      },
+      {
+        "slug": "zapatillas",
+        "esperado": "zapatillas",
+        "pred": "zapatillas",
+        "prob": 0.894531786441803,
+        "top3": [
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.894531786441803
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.026262205094099045
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.024521172046661377
+          }
+        ]
+      },
+      {
+        "slug": "zapatillas",
+        "esperado": "zapatillas",
+        "pred": "zapatillas",
+        "prob": 0.8995422124862671,
+        "top3": [
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.8995422124862671
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.03814912214875221
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.037149861454963684
+          }
+        ]
+      },
+      {
+        "slug": "zapatillas",
+        "esperado": "zapatillas",
+        "pred": "zapatillas",
+        "prob": 0.7227396965026855,
+        "top3": [
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.7227396965026855
+          },
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.09590166807174683
+          },
+          {
+            "etiqueta": "vaquero",
+            "prob": 0.02510899119079113
+          }
+        ]
+      },
+      {
+        "slug": "botas",
+        "esperado": "botas",
+        "pred": "botas",
+        "prob": 0.9931122660636902,
+        "top3": [
+          {
+            "etiqueta": "botas",
+            "prob": 0.9931122660636902
+          },
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.0026040219236165285
+          },
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.0014092809287831187
+          }
+        ]
+      },
+      {
+        "slug": "botas",
+        "esperado": "botas",
+        "pred": "sandalias",
+        "prob": 0.37046054005622864,
+        "top3": [
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.37046054005622864
+          },
+          {
+            "etiqueta": "botas",
+            "prob": 0.24486930668354034
+          },
+          {
+            "etiqueta": "gorra",
+            "prob": 0.07891969382762909
+          }
+        ]
+      },
+      {
+        "slug": "botas",
+        "esperado": "botas",
+        "pred": "botas",
+        "prob": 0.9893485307693481,
+        "top3": [
+          {
+            "etiqueta": "botas",
+            "prob": 0.9893485307693481
+          },
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.004539794754236937
+          },
+          {
+            "etiqueta": "bermuda",
+            "prob": 0.001970169134438038
+          }
+        ]
+      },
+      {
+        "slug": "mochila",
+        "esperado": "mochila",
+        "pred": "mochila",
+        "prob": 0.9913265109062195,
+        "top3": [
+          {
+            "etiqueta": "mochila",
+            "prob": 0.9913265109062195
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.004313813988119364
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.0023637074045836926
+          }
+        ]
+      },
+      {
+        "slug": "mochila",
+        "esperado": "mochila",
+        "pred": "mochila",
+        "prob": 0.9966296553611755,
+        "top3": [
+          {
+            "etiqueta": "mochila",
+            "prob": 0.9966296553611755
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.002229316858574748
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.0002839268709067255
+          }
+        ]
+      },
+      {
+        "slug": "mochila",
+        "esperado": "mochila",
+        "pred": "mochila",
+        "prob": 0.6885597109794617,
+        "top3": [
+          {
+            "etiqueta": "mochila",
+            "prob": 0.6885597109794617
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.08514273911714554
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.04204849898815155
+          }
+        ]
+      },
+      {
+        "slug": "bolso",
+        "esperado": "bolso",
+        "pred": "bolso",
+        "prob": 0.9828544855117798,
+        "top3": [
+          {
+            "etiqueta": "bolso",
+            "prob": 0.9828544855117798
+          },
+          {
+            "etiqueta": "mochila",
+            "prob": 0.015953317284584045
+          },
+          {
+            "etiqueta": "gorra",
+            "prob": 0.00018448283663019538
+          }
+        ]
+      },
+      {
+        "slug": "bolso",
+        "esperado": "bolso",
+        "pred": "bolso",
+        "prob": 0.974251925945282,
+        "top3": [
+          {
+            "etiqueta": "bolso",
+            "prob": 0.974251925945282
+          },
+          {
+            "etiqueta": "falda",
+            "prob": 0.00925186276435852
+          },
+          {
+            "etiqueta": "mochila",
+            "prob": 0.004228763747960329
+          }
+        ]
+      },
+      {
+        "slug": "bolso",
+        "esperado": "bolso",
+        "pred": "gorra",
+        "prob": 0.7250887155532837,
+        "top3": [
+          {
+            "etiqueta": "gorra",
+            "prob": 0.7250887155532837
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.09099660068750381
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.058529581874608994
+          }
+        ]
+      },
+      {
+        "slug": "gafas",
+        "esperado": "gafas",
+        "pred": "gafas",
+        "prob": 0.9947086572647095,
+        "top3": [
+          {
+            "etiqueta": "gafas",
+            "prob": 0.9947086572647095
+          },
+          {
+            "etiqueta": "sandalias",
+            "prob": 0.0012399274855852127
+          },
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.0005475187790580094
+          }
+        ]
+      },
+      {
+        "slug": "gafas",
+        "esperado": "gafas",
+        "pred": "pantalón",
+        "prob": 0.26778680086135864,
+        "top3": [
+          {
+            "etiqueta": "pantalón",
+            "prob": 0.26778680086135864
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.10747739672660828
+          },
+          {
+            "etiqueta": "falda",
+            "prob": 0.09259743243455887
+          }
+        ]
+      },
+      {
+        "slug": "gafas",
+        "esperado": "gafas",
+        "pred": "cinturón",
+        "prob": 0.41379570960998535,
+        "top3": [
+          {
+            "etiqueta": "cinturón",
+            "prob": 0.41379570960998535
+          },
+          {
+            "etiqueta": "gafas",
+            "prob": 0.2543013095855713
+          },
+          {
+            "etiqueta": "zapatillas",
+            "prob": 0.06584129482507706
+          }
+        ]
+      },
+      {
+        "slug": "reloj",
+        "esperado": "reloj",
+        "pred": "reloj",
+        "prob": 0.999809205532074,
+        "top3": [
+          {
+            "etiqueta": "reloj",
+            "prob": 0.999809205532074
+          },
+          {
+            "etiqueta": "gafas",
+            "prob": 4.533269384410232e-05
+          },
+          {
+            "etiqueta": "polo",
+            "prob": 3.4657427022466436e-05
+          }
+        ]
+      },
+      {
+        "slug": "reloj",
+        "esperado": "reloj",
+        "pred": "camisa",
+        "prob": 0.3443961441516876,
+        "top3": [
+          {
+            "etiqueta": "camisa",
+            "prob": 0.3443961441516876
+          },
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.125609889626503
+          },
+          {
+            "etiqueta": "abrigo",
+            "prob": 0.1035197526216507
+          }
+        ]
+      },
+      {
+        "slug": "reloj",
+        "esperado": "reloj",
+        "pred": "reloj",
+        "prob": 0.9986445307731628,
+        "top3": [
+          {
+            "etiqueta": "reloj",
+            "prob": 0.9986445307731628
+          },
+          {
+            "etiqueta": "cinturón",
+            "prob": 0.0009722680551931262
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 8.366551628569141e-05
+          }
+        ]
+      },
+      {
+        "slug": "gorro",
+        "esperado": "gorra",
+        "pred": "gorra",
+        "prob": 0.699064314365387,
+        "top3": [
+          {
+            "etiqueta": "gorra",
+            "prob": 0.699064314365387
+          },
+          {
+            "etiqueta": "sombrero",
+            "prob": 0.29321813583374023
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.0029675911646336317
+          }
+        ]
+      },
+      {
+        "slug": "gorro",
+        "esperado": "gorra",
+        "pred": "gorra",
+        "prob": 0.9873305559158325,
+        "top3": [
+          {
+            "etiqueta": "gorra",
+            "prob": 0.9873305559158325
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.0084286630153656
+          },
+          {
+            "etiqueta": "sombrero",
+            "prob": 0.002810509642586112
+          }
+        ]
+      },
+      {
+        "slug": "gorro",
+        "esperado": "gorra",
+        "pred": "gorra",
+        "prob": 0.812224805355072,
+        "top3": [
+          {
+            "etiqueta": "gorra",
+            "prob": 0.812224805355072
+          },
+          {
+            "etiqueta": "bufanda",
+            "prob": 0.12793764472007751
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.04804685711860657
+          }
+        ]
+      },
+      {
+        "slug": "bufanda",
+        "esperado": "bufanda",
+        "pred": "bufanda",
+        "prob": 0.44744551181793213,
+        "top3": [
+          {
+            "etiqueta": "bufanda",
+            "prob": 0.44744551181793213
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.27192777395248413
+          },
+          {
+            "etiqueta": "chaqueta",
+            "prob": 0.08138243108987808
+          }
+        ]
+      },
+      {
+        "slug": "bufanda",
+        "esperado": "bufanda",
+        "pred": "bufanda",
+        "prob": 0.993524432182312,
+        "top3": [
+          {
+            "etiqueta": "bufanda",
+            "prob": 0.993524432182312
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.0015818022657185793
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.001002429286018014
+          }
+        ]
+      },
+      {
+        "slug": "bufanda",
+        "esperado": "bufanda",
+        "pred": "falda",
+        "prob": 0.2705687880516052,
+        "top3": [
+          {
+            "etiqueta": "falda",
+            "prob": 0.2705687880516052
+          },
+          {
+            "etiqueta": "camisa",
+            "prob": 0.23063655197620392
+          },
+          {
+            "etiqueta": "vestido",
+            "prob": 0.13665519654750824
+          }
+        ]
+      },
+      {
+        "slug": "guantes",
+        "esperado": "guantes",
+        "pred": "guantes",
+        "prob": 0.6269170641899109,
+        "top3": [
+          {
+            "etiqueta": "guantes",
+            "prob": 0.6269170641899109
+          },
+          {
+            "etiqueta": "camiseta",
+            "prob": 0.21875618398189545
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.023671269416809082
+          }
+        ]
+      },
+      {
+        "slug": "guantes",
+        "esperado": "guantes",
+        "pred": "guantes",
+        "prob": 0.9880287051200867,
+        "top3": [
+          {
+            "etiqueta": "guantes",
+            "prob": 0.9880287051200867
+          },
+          {
+            "etiqueta": "jersey",
+            "prob": 0.0027255862951278687
+          },
+          {
+            "etiqueta": "ropa deportiva",
+            "prob": 0.0019644247367978096
+          }
+        ]
+      },
+      {
+        "slug": "guantes",
+        "esperado": "guantes",
+        "pred": "guantes",
+        "prob": 0.9111015200614929,
+        "top3": [
+          {
+            "etiqueta": "guantes",
+            "prob": 0.9111015200614929
+          },
+          {
+            "etiqueta": "bolso",
+            "prob": 0.014433678239583969
+          },
+          {
+            "etiqueta": "reloj",
+            "prob": 0.014018873684108257
+          }
+        ]
+      }
+    ]
+  }
+}

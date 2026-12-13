@@ -1,97 +1,142 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tevisto/data/services/clasificador_local.dart';
 import 'package:tevisto/domain/models/enums.dart';
 
+/// Pruebas de contrato del clasificador local CLIP.
+///
+/// No ejecutan ONNX (eso lo cubre `clasificador_e2e_test.dart`): verifican que
+/// los recursos empaquetados son coherentes con lo que el código declara, de
+/// modo que un cambio de modelo sin actualizar metadatos o etiquetas falle aquí.
 void main() {
-  // Subconjunto realista de nombres de ImageNet en sus posiciones
-  // habituales (el orden real lo aporta el fichero de etiquetas).
-  final nombres = <String>[
-    'tench', // 0
-    'goldfish', // 1
-    'great white shark', // 2
-    'jersey, T-shirt, tee shirt', // 3
-    'sweatshirt', // 4
-    'cardigan', // 5
-    'jean', // 6
-    'running shoe', // 7
-    'sandal', // 8
-    'loafer, loafer pump', // 9
-    'cowboy boot', // 10
-    'cowboy hat', // 11
-    'sombrero', // 12
-    'sunglass', // 13
-    'mitten', // 14
-    'sock', // 15
-    'bikini', // 16
-    'swimming trunks', // 17
-    'parka', // 18
-    'trench coat', // 19
-    'fur coat', // 20
-    'gown', // 21
-    'pajama, pyjama', // 22
-    'stopwatch, stop watch', // 23
-    'analog clock', // 24
-    'sorrel', // 25 (planta: NO es ropa)
-  ];
+  const rutaModelo = 'assets/models/clip_prendas.onnx';
+  const rutaEtiquetas = 'assets/models/clip_prendas_etiquetas.json';
 
-  group('Construcción del mapa ImageNet → categorías', () {
-    final mapa = ClasificadorLocal.construirMapaRopa(nombres);
+  late Map<String, dynamic> etiquetasJson;
 
-    test('Reconoce camisetas por «T-shirt» aunque el nombre mencione jersey',
+  setUpAll(() {
+    etiquetasJson = jsonDecode(File(rutaEtiquetas).readAsStringSync())
+        as Map<String, dynamic>;
+  });
+
+  group('Metadatos del modelo local', () {
+    test('El asset del modelo existe y su tamaño coincide con los metadatos',
         () {
-      expect(mapa[3]?.$1, Categoria.camisetas);
+      final archivo = File(rutaModelo);
+      expect(archivo.existsSync(), isTrue,
+          reason: 'Falta $rutaModelo en assets/models');
+      expect(archivo.lengthSync(), ClasificadorLocal.info.bytes,
+          reason: 'El tamaño real del ONNX no coincide con '
+              'ClasificadorLocal.info.bytes');
     });
 
-    test('Sudaderas, jerseys y cárdigans', () {
-      expect(mapa[4]?.$1, Categoria.sudaderas);
-      expect(mapa[5]?.$1, Categoria.jerseys);
+    test('El hash declarado tiene formato SHA-256', () {
+      expect(
+        ClasificadorLocal.info.sha256,
+        matches(RegExp(r'^[0-9a-f]{64}$')),
+        reason: 'Debe registrarse el SHA-256 real del archivo, no "PENDIENTE"',
+      );
     });
 
-    test('Pantalón vaquero', () {
-      expect(mapa[6]?.$1, Categoria.pantalones);
-      expect(mapa[6]?.$2, 'vaquero');
+    test('La identidad del modelo es CLIP ViT-B/32 y la licencia es MIT', () {
+      expect(ClasificadorLocal.info.id, 'openai/clip-vit-base-patch32');
+      expect(ClasificadorLocal.info.licencia.toUpperCase(), contains('MIT'));
+      expect(ClasificadorLocal.info.entrada, contains('224'));
+      expect(ClasificadorLocal.info.salida, contains('512'));
     });
 
-    test('Calzado: zapatilla, sandalia, mocasín y bota vaquera', () {
-      expect(mapa[7]?.$1, Categoria.calzado);
-      expect(mapa[8]?.$1, Categoria.calzado);
-      expect(mapa[9]?.$1, Categoria.calzado);
-      expect(mapa[10]?.$1, Categoria.calzado);
+    test('El JSON de etiquetas declara el mismo modelo y licencia', () {
+      expect(etiquetasJson['modelo'], ClasificadorLocal.info.id);
+      expect(
+        (etiquetasJson['licencia'] as String).toUpperCase(),
+        contains('MIT'),
+      );
+      final entrada = etiquetasJson['entrada'] as Map<String, dynamic>;
+      expect(entrada['alto'], 224);
+      expect(entrada['ancho'], 224);
+    });
+  });
+
+  group('Etiquetas de prenda', () {
+    late List<EtiquetaPrenda> etiquetas;
+
+    setUpAll(() {
+      etiquetas = (etiquetasJson['etiquetas'] as List)
+          .map((e) => EtiquetaPrenda.desdeJson(e as Map<String, dynamic>))
+          .toList(growable: false);
     });
 
-    test('Gorras y sombreros', () {
-      expect(mapa[11]?.$1, Categoria.gorras);
-      expect(mapa[12]?.$1, Categoria.gorras);
+    test('Hay 25 etiquetas con vectores de 512 dimensiones', () {
+      expect(etiquetas, hasLength(25));
+      for (final e in etiquetas) {
+        expect(e.embedding, hasLength(512),
+            reason: 'La etiqueta ${e.subcategoria} no mide 512');
+      }
     });
 
-    test('Gafas de sol y guantes', () {
-      expect(mapa[13]?.$1, Categoria.gafas);
-      expect(mapa[14]?.$1, Categoria.guantes);
+    test('Cada vector está normalizado (norma ≈ 1)', () {
+      for (final e in etiquetas) {
+        final norma =
+            math.sqrt(e.embedding.fold<double>(0, (a, b) => a + b * b));
+        expect(norma, closeTo(1.0, 1e-3),
+            reason: 'Vector no normalizado: ${e.subcategoria}');
+      }
     });
 
-    test('Abrigos: parka, gabardina y abrigo de pelo', () {
-      expect(mapa[18]?.$1, Categoria.abrigos);
-      expect(mapa[19]?.$1, Categoria.abrigos);
-      expect(mapa[20]?.$1, Categoria.abrigos);
+    test('Todas las etiquetas apuntan a categorías reales de TEVISTO', () {
+      final validas = Categoria.values.toSet();
+      for (final e in etiquetas) {
+        expect(validas, contains(e.categoria));
+      }
     });
 
-    test('Ropa de baño como ropa deportiva', () {
-      expect(mapa[16]?.$1, Categoria.ropaDeportiva);
-      expect(mapa[17]?.$1, Categoria.ropaDeportiva);
+    test('Están cubiertas todas las categorías de prenda y accesorio', () {
+      final cubiertas = etiquetas.map((e) => e.categoria).toSet();
+      // Falda y vestido no tienen categoría propia en TEVISTO y se agrupan
+      // como complementos, pero el resto debe estar cubierto.
+      const exigidas = {
+        Categoria.camisetas,
+        Categoria.camisas,
+        Categoria.polos,
+        Categoria.jerseys,
+        Categoria.sudaderas,
+        Categoria.chaquetas,
+        Categoria.abrigos,
+        Categoria.pantalones,
+        Categoria.bermudas,
+        Categoria.ropaDeportiva,
+        Categoria.calzado,
+        Categoria.relojes,
+        Categoria.cinturones,
+        Categoria.sombreros,
+        Categoria.gorras,
+        Categoria.bufandas,
+        Categoria.guantes,
+        Categoria.gafas,
+      };
+      expect(cubiertas.containsAll(exigidas), isTrue,
+          reason: 'Faltan categorías: ${exigidas.difference(cubiertas)}');
     });
 
-    test('Un reloj es reloj, pero un reloj de pared no engaña', () {
-      expect(mapa[23]?.$1, Categoria.relojes);
-      expect(mapa.containsKey(24), isFalse); // «analog clock» no es ropa
-      expect(mapa.containsKey(0), isFalse); // «tench» (pez) no es ropa
-      expect(mapa.containsKey(25), isFalse); // «sorrel» no es ropa
+    test('No hay subcategorías duplicadas', () {
+      final vistas = <String>{};
+      for (final e in etiquetas) {
+        expect(vistas.add(e.subcategoria), isTrue,
+            reason: 'Subcategoría duplicada: ${e.subcategoria}');
+      }
     });
+  });
 
-    test('Nombres vacíos o desconocidos no generan entradas', () {
-      final vacio = ClasificadorLocal.construirMapaRopa(
-          List.filled(10, ''));
-      expect(vacio, isEmpty);
+  group('Umbrales', () {
+    test('El umbral fiable es mayor que el mínimo y ambos están en (0,1)', () {
+      expect(ClasificadorLocal.umbralFiable,
+          greaterThan(ClasificadorLocal.umbralMinimo));
+      expect(ClasificadorLocal.umbralMinimo, greaterThan(0));
+      expect(ClasificadorLocal.umbralFiable, lessThanOrEqualTo(1));
     });
   });
 }

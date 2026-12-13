@@ -1,0 +1,542 @@
+[
+  {
+    "slug": "chaqueta_moto",
+    "consulta": "motorcycle jacket",
+    "archivo": "test/datos/commons\\chaqueta_moto_0.jpg",
+    "titulo": "File:Leather jacket.jpg",
+    "licencia": "CC BY-SA 2.0",
+    "autor": "Own work Alec Xander",
+    "url": "https://commons.wikimedia.org/wiki/File:Leather_jacket.jpg"
+  },
+  {
+    "slug": "chaqueta_moto",
+    "consulta": "motorcycle jacket",
+    "archivo": "test/datos/commons\\chaqueta_moto_1.jpg",
+    "titulo": "File:Black worn leather jacket detail 1.jpg",
+    "licencia": "CC0",
+    "autor": "W.carter",
+    "url": "https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg"
+  },
+  {
+    "slug": "chaqueta_moto",
+    "consulta": "motorcycle jacket",
+    "archivo": "test/datos/commons\\chaqueta_moto_2.jpg",
+    "titulo": "File:Leather jacket golden era.jpg",
+    "licencia": "CC0",
+    "autor": "kreativgarasch",
+    "url": "https://commons.wikimedia.org/wiki/File:Leather_jacket_golden_era.jpg"
+  },
+  {
+    "slug": "chaqueta_denim",
+    "consulta": "denim jacket",
+    "archivo": "test/datos/commons\\chaqueta_denim_0.jpg",
+    "titulo": "File:Denim jacket cuff closeup.jpg",
+    "licencia": "CC BY 2.0",
+    "autor": "section215",
+    "url": "https://commons.wikimedia.org/wiki/File:Denim_jacket_cuff_closeup.jpg"
+  },
+  {
+    "slug": "chaqueta_denim",
+    "consulta": "denim jacket",
+    "archivo": "test/datos/commons\\chaqueta_denim_1.jpg",
+    "titulo": "File:Jean Jacket, Red Hair, and a Short Black Floral Romper (16964185858).jpg",
+    "licencia": "CC BY-SA 2.0",
+    "autor": "Jamie",
+    "url": "https://commons.wikimedia.org/wiki/File:Jean_Jacket,_Red_Hair,_and_a_Short_Black_Floral_Romper_(16964185858).jpg"
+  },
+  {
+    "slug": "chaqueta_denim",
+    "consulta": "denim jacket",
+    "archivo": "test/datos/commons\\chaqueta_denim_2.jpg",
+    "titulo": "File:Mac Miller (8) – splash! Festival 20 (2017).jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Nicolas Völcker",
+    "url": "https://commons.wikimedia.org/wiki/File:Mac_Miller_(8)_%E2%80%93_splash!_Festival_20_(2017).jpg"
+  },
+  {
+    "slug": "chaqueta_cuero",
+    "consulta": "leather jacket",
+    "archivo": "test/datos/commons\\chaqueta_cuero_0.jpg",
+    "titulo": "File:Leather jacket.jpg",
+    "licencia": "CC BY-SA 2.0",
+    "autor": "Own work Alec Xander",
+    "url": "https://commons.wikimedia.org/wiki/File:Leather_jacket.jpg"
+  },
+  {
+    "slug": "chaqueta_cuero",
+    "consulta": "leather jacket",
+    "archivo": "test/datos/commons\\chaqueta_cuero_1.jpg",
+    "titulo": "File:Black worn leather jacket detail 1.jpg",
+    "licencia": "CC0",
+    "autor": "W.carter",
+    "url": "https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg"
+  },
+  {
+    "slug": "chaqueta_cuero",
+    "consulta": "leather jacket",
+    "archivo": "test/datos/commons\\chaqueta_cuero_2.jpg",
+    "titulo": "File:Leather jacket golden era.jpg",
+    "licencia": "CC0",
+    "autor": "kreativgarasch",
+    "url": "https://commons.wikimedia.org/wiki/File:Leather_jacket_golden_era.jpg"
+  },
+  {
+    "slug": "camiseta",
+    "consulta": "t-shirt",
+    "archivo": "test/datos/commons\\camiseta_0.jpg",
+    "titulo": "File:T-shirt (drawing).jpg",
+    "licencia": "CC0",
+    "autor": "David Ring",
+    "url": "https://commons.wikimedia.org/wiki/File:T-shirt_(drawing).jpg"
+  },
+  {
+    "slug": "camiseta",
+    "consulta": "t-shirt",
+    "archivo": "test/datos/commons\\camiseta_1.jpg",
+    "titulo": "File:Ambigram Ideal, polysymmetrical logo printed on a green T-shirt.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Basile Morin",
+    "url": "https://commons.wikimedia.org/wiki/File:Ambigram_Ideal,_polysymmetrical_logo_printed_on_a_green_T-shirt.jpg"
+  },
+  {
+    "slug": "camiseta",
+    "consulta": "t-shirt",
+    "archivo": "test/datos/commons\\camiseta_2.jpg",
+    "titulo": "File:Ambigram Zen Yes text with meditation pictogram, embroidered on a blue T-shirt.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Basile Morin",
+    "url": "https://commons.wikimedia.org/wiki/File:Ambigram_Zen_Yes_text_with_meditation_pictogram,_embroidered_on_a_blue_T-shirt.jpg"
+  },
+  {
+    "slug": "camisa",
+    "consulta": "dress shirt",
+    "archivo": "test/datos/commons\\camisa_0.jpg",
+    "titulo": "File:Collar.agr.jpg",
+    "licencia": "CC BY-SA 3.0",
+    "autor": "ArnoldReinhold",
+    "url": "https://commons.wikimedia.org/wiki/File:Collar.agr.jpg"
+  },
+  {
+    "slug": "camisa",
+    "consulta": "dress shirt",
+    "archivo": "test/datos/commons\\camisa_1.jpg",
+    "titulo": "File:Camisade puño doble.jpg",
+    "licencia": "CC BY-SA 3.0",
+    "autor": "Incal",
+    "url": "https://commons.wikimedia.org/wiki/File:Camisade_pu%C3%B1o_doble.jpg"
+  },
+  {
+    "slug": "camisa",
+    "consulta": "dress shirt",
+    "archivo": "test/datos/commons\\camisa_2.jpg",
+    "titulo": "File:Arnaud Rousseau Dress Shirt with a Modern Spread Collar.jpg",
+    "licencia": "CC BY-SA 3.0",
+    "autor": "Ashjini",
+    "url": "https://commons.wikimedia.org/wiki/File:Arnaud_Rousseau_Dress_Shirt_with_a_Modern_Spread_Collar.jpg"
+  },
+  {
+    "slug": "jersey",
+    "consulta": "sweater clothing",
+    "archivo": "test/datos/commons\\jersey_0.jpg",
+    "titulo": "File:Sweater wiki.jpg",
+    "licencia": "CC BY-SA 2.5",
+    "autor": "Janmad",
+    "url": "https://commons.wikimedia.org/wiki/File:Sweater_wiki.jpg"
+  },
+  {
+    "slug": "jersey",
+    "consulta": "sweater clothing",
+    "archivo": "test/datos/commons\\jersey_1.jpg",
+    "titulo": "File:Jersei-coll-alt.jpg",
+    "licencia": "CC BY-SA 3.0",
+    "autor": "Joan Rocaguinard",
+    "url": "https://commons.wikimedia.org/wiki/File:Jersei-coll-alt.jpg"
+  },
+  {
+    "slug": "jersey",
+    "consulta": "sweater clothing",
+    "archivo": "test/datos/commons\\jersey_2.jpg",
+    "titulo": "File:Sweater (clothing).jpg",
+    "licencia": "CC0",
+    "autor": "David Ring",
+    "url": "https://commons.wikimedia.org/wiki/File:Sweater_(clothing).jpg"
+  },
+  {
+    "slug": "sudadera",
+    "consulta": "hoodie",
+    "archivo": "test/datos/commons\\sudadera_0.jpg",
+    "titulo": "File:Hooded crow (Corvus cornix) at Gulf of Trieste.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Petar Milošević",
+    "url": "https://commons.wikimedia.org/wiki/File:Hooded_crow_(Corvus_cornix)_at_Gulf_of_Trieste.jpg"
+  },
+  {
+    "slug": "sudadera",
+    "consulta": "hoodie",
+    "archivo": "test/datos/commons\\sudadera_1.jpg",
+    "titulo": "File:View of Brøndby Strandpark with hooded crow in tree.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Bob Collowan",
+    "url": "https://commons.wikimedia.org/wiki/File:View_of_Br%C3%B8ndby_Strandpark_with_hooded_crow_in_tree.jpg"
+  },
+  {
+    "slug": "sudadera",
+    "consulta": "hoodie",
+    "archivo": "test/datos/commons\\sudadera_2.jpg",
+    "titulo": "File:Young man with hoodie.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Rezasaad.art",
+    "url": "https://commons.wikimedia.org/wiki/File:Young_man_with_hoodie.jpg"
+  },
+  {
+    "slug": "pantalon",
+    "consulta": "trousers",
+    "archivo": "test/datos/commons\\pantalon_0.jpg",
+    "titulo": "File:Trousers-colourisolated.jpg",
+    "licencia": "CC BY-SA 2.0",
+    "autor": "Dressed_for_summer.jpg: Ed Yourdon\nderivative work: Themightyquill (talk)",
+    "url": "https://commons.wikimedia.org/wiki/File:Trousers-colourisolated.jpg"
+  },
+  {
+    "slug": "pantalon",
+    "consulta": "trousers",
+    "archivo": "test/datos/commons\\pantalon_1.jpg",
+    "titulo": "File:Trousers (drawing).jpg",
+    "licencia": "CC0",
+    "autor": "David Ring",
+    "url": "https://commons.wikimedia.org/wiki/File:Trousers_(drawing).jpg"
+  },
+  {
+    "slug": "pantalon",
+    "consulta": "trousers",
+    "archivo": "test/datos/commons\\pantalon_2.jpg",
+    "titulo": "File:Trousers MET CI40.173.9 F.jpg",
+    "licencia": "CC0",
+    "autor": "",
+    "url": "https://commons.wikimedia.org/wiki/File:Trousers_MET_CI40.173.9_F.jpg"
+  },
+  {
+    "slug": "vaqueros",
+    "consulta": "jeans",
+    "archivo": "test/datos/commons\\vaqueros_0.jpg",
+    "titulo": "File:Jeans Jeans Jeans.jpg",
+    "licencia": "CC BY-SA 3.0",
+    "autor": "Jcjeansandclothes",
+    "url": "https://commons.wikimedia.org/wiki/File:Jeans_Jeans_Jeans.jpg"
+  },
+  {
+    "slug": "vaqueros",
+    "consulta": "jeans",
+    "archivo": "test/datos/commons\\vaqueros_1.jpg",
+    "titulo": "File:Jeans crater 4006 h3.jpg",
+    "licencia": "CC0",
+    "autor": "James Stuby based on NASA image",
+    "url": "https://commons.wikimedia.org/wiki/File:Jeans_crater_4006_h3.jpg"
+  },
+  {
+    "slug": "vaqueros",
+    "consulta": "jeans",
+    "archivo": "test/datos/commons\\vaqueros_2.jpg",
+    "titulo": "File:Jeans MET 1978.175.3 B.jpg",
+    "licencia": "CC0",
+    "autor": "Levi Strauss &amp; Co.",
+    "url": "https://commons.wikimedia.org/wiki/File:Jeans_MET_1978.175.3_B.jpg"
+  },
+  {
+    "slug": "vestido",
+    "consulta": "dress clothing",
+    "archivo": "test/datos/commons\\vestido_0.jpg",
+    "titulo": "File:Window shopping in Mexico City.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Tomascastelazo",
+    "url": "https://commons.wikimedia.org/wiki/File:Window_shopping_in_Mexico_City.jpg"
+  },
+  {
+    "slug": "vestido",
+    "consulta": "dress clothing",
+    "archivo": "test/datos/commons\\vestido_1.jpg",
+    "titulo": "File:Dress, girls (AM 1999.107.126-5).jpg",
+    "licencia": "CC BY 4.0",
+    "autor": "Annette Grey",
+    "url": "https://commons.wikimedia.org/wiki/File:Dress,_girls_(AM_1999.107.126-5).jpg"
+  },
+  {
+    "slug": "vestido",
+    "consulta": "dress clothing",
+    "archivo": "test/datos/commons\\vestido_2.jpg",
+    "titulo": "File:Dress worn by Queen Beatrix.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Danielle Jansen",
+    "url": "https://commons.wikimedia.org/wiki/File:Dress_worn_by_Queen_Beatrix.jpg"
+  },
+  {
+    "slug": "falda",
+    "consulta": "skirt",
+    "archivo": "test/datos/commons\\falda_0.jpg",
+    "titulo": "File:Skirt wiki.jpg",
+    "licencia": "CC BY-SA 2.5",
+    "autor": "Janmad",
+    "url": "https://commons.wikimedia.org/wiki/File:Skirt_wiki.jpg"
+  },
+  {
+    "slug": "falda",
+    "consulta": "skirt",
+    "archivo": "test/datos/commons\\falda_1.jpg",
+    "titulo": "File:Shirred skirt detail.jpg",
+    "licencia": "CC0",
+    "autor": "Naberacka",
+    "url": "https://commons.wikimedia.org/wiki/File:Shirred_skirt_detail.jpg"
+  },
+  {
+    "slug": "falda",
+    "consulta": "skirt",
+    "archivo": "test/datos/commons\\falda_2.jpg",
+    "titulo": "File:Pink dress with embroidery, detail, Crafts Museum, New Delhi.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Yann (talk)",
+    "url": "https://commons.wikimedia.org/wiki/File:Pink_dress_with_embroidery,_detail,_Crafts_Museum,_New_Delhi.jpg"
+  },
+  {
+    "slug": "zapatillas",
+    "consulta": "sneakers",
+    "archivo": "test/datos/commons\\zapatillas_0.jpg",
+    "titulo": "File:Black Converse sneakers.JPG",
+    "licencia": "CC BY-SA 3.0",
+    "autor": "Brooke Fishwick",
+    "url": "https://commons.wikimedia.org/wiki/File:Black_Converse_sneakers.JPG"
+  },
+  {
+    "slug": "zapatillas",
+    "consulta": "sneakers",
+    "archivo": "test/datos/commons\\zapatillas_1.jpg",
+    "titulo": "File:Reebok Royal Glide Ripple Clip shoe.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Petar Milošević",
+    "url": "https://commons.wikimedia.org/wiki/File:Reebok_Royal_Glide_Ripple_Clip_shoe.jpg"
+  },
+  {
+    "slug": "zapatillas",
+    "consulta": "sneakers",
+    "archivo": "test/datos/commons\\zapatillas_2.jpg",
+    "titulo": "File:A Vans Sneaker On The Side.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Joeltorresmejia78",
+    "url": "https://commons.wikimedia.org/wiki/File:A_Vans_Sneaker_On_The_Side.jpg"
+  },
+  {
+    "slug": "botas",
+    "consulta": "boots",
+    "archivo": "test/datos/commons\\botas_0.jpg",
+    "titulo": "File:BootsBr.jpg",
+    "licencia": "CC BY-SA 3.0",
+    "autor": "Safedom",
+    "url": "https://commons.wikimedia.org/wiki/File:BootsBr.jpg"
+  },
+  {
+    "slug": "botas",
+    "consulta": "boots",
+    "archivo": "test/datos/commons\\botas_1.jpg",
+    "titulo": "File:Boots, Omagh - geograph.org.uk - 152070.jpg",
+    "licencia": "CC BY-SA 2.0",
+    "autor": "Kenneth Allen",
+    "url": "https://commons.wikimedia.org/wiki/File:Boots,_Omagh_-_geograph.org.uk_-_152070.jpg"
+  },
+  {
+    "slug": "botas",
+    "consulta": "boots",
+    "archivo": "test/datos/commons\\botas_2.jpg",
+    "titulo": "File:Boots 1919.jpg",
+    "licencia": "Public domain",
+    "autor": "New Art Film Company / Paramount Pictures",
+    "url": "https://commons.wikimedia.org/wiki/File:Boots_1919.jpg"
+  },
+  {
+    "slug": "mochila",
+    "consulta": "backpack",
+    "archivo": "test/datos/commons\\mochila_0.jpg",
+    "titulo": "File:Military backpack 01.jpg",
+    "licencia": "CC0",
+    "autor": "Pegasovagante",
+    "url": "https://commons.wikimedia.org/wiki/File:Military_backpack_01.jpg"
+  },
+  {
+    "slug": "mochila",
+    "consulta": "backpack",
+    "archivo": "test/datos/commons\\mochila_1.jpg",
+    "titulo": "File:Plecak Hiker 50 L HiMountain.jpg",
+    "licencia": "CC0",
+    "autor": "WrS.tm.pl",
+    "url": "https://commons.wikimedia.org/wiki/File:Plecak_Hiker_50_L_HiMountain.jpg"
+  },
+  {
+    "slug": "mochila",
+    "consulta": "backpack",
+    "archivo": "test/datos/commons\\mochila_2.jpg",
+    "titulo": "File:Google-Maps-Backpack-NYC.png",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Andrew Henkelman",
+    "url": "https://commons.wikimedia.org/wiki/File:Google-Maps-Backpack-NYC.png"
+  },
+  {
+    "slug": "bolso",
+    "consulta": "handbag",
+    "archivo": "test/datos/commons\\bolso_0.jpg",
+    "titulo": "File:Handbag (drawing).jpg",
+    "licencia": "CC0",
+    "autor": "David Ring",
+    "url": "https://commons.wikimedia.org/wiki/File:Handbag_(drawing).jpg"
+  },
+  {
+    "slug": "bolso",
+    "consulta": "handbag",
+    "archivo": "test/datos/commons\\bolso_1.jpg",
+    "titulo": "File:Handbag (ST510) - Costume Accessory-Handbag - MoMu Antwerp.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "",
+    "url": "https://commons.wikimedia.org/wiki/File:Handbag_(ST510)_-_Costume_Accessory-Handbag_-_MoMu_Antwerp.jpg"
+  },
+  {
+    "slug": "bolso",
+    "consulta": "handbag",
+    "archivo": "test/datos/commons\\bolso_2.jpg",
+    "titulo": "File:Handbag (ST538) - Costume Accessory-Handbag - MoMu Antwerp.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "",
+    "url": "https://commons.wikimedia.org/wiki/File:Handbag_(ST538)_-_Costume_Accessory-Handbag_-_MoMu_Antwerp.jpg"
+  },
+  {
+    "slug": "gafas",
+    "consulta": "sunglasses",
+    "archivo": "test/datos/commons\\gafas_0.jpg",
+    "titulo": "File:2008-07-27 Sunglasses.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Ildar Sagdejev (Specious)",
+    "url": "https://commons.wikimedia.org/wiki/File:2008-07-27_Sunglasses.jpg"
+  },
+  {
+    "slug": "gafas",
+    "consulta": "sunglasses",
+    "archivo": "test/datos/commons\\gafas_1.jpg",
+    "titulo": "File:2 الحداد.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Sofiane mohammed amri",
+    "url": "https://commons.wikimedia.org/wiki/File:2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg"
+  },
+  {
+    "slug": "gafas",
+    "consulta": "sunglasses",
+    "archivo": "test/datos/commons\\gafas_2.jpg",
+    "titulo": "File:Pair of sunglasses lens down.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Jtasking",
+    "url": "https://commons.wikimedia.org/wiki/File:Pair_of_sunglasses_lens_down.jpg"
+  },
+  {
+    "slug": "reloj",
+    "consulta": "wristwatch",
+    "archivo": "test/datos/commons\\reloj_0.jpg",
+    "titulo": "File:Montinari Milano.jpg",
+    "licencia": "CC BY-SA 2.5",
+    "autor": "André Karwath aka Aka",
+    "url": "https://commons.wikimedia.org/wiki/File:Montinari_Milano.jpg"
+  },
+  {
+    "slug": "reloj",
+    "consulta": "wristwatch",
+    "archivo": "test/datos/commons\\reloj_1.jpg",
+    "titulo": "File:Wojciech Kilar 2.jpg",
+    "licencia": "CC BY-SA 4.0",
+    "autor": "Cezary Piwowarski",
+    "url": "https://commons.wikimedia.org/wiki/File:Wojciech_Kilar_2.jpg"
+  },
+  {
+    "slug": "reloj",
+    "consulta": "wristwatch",
+    "archivo": "test/datos/commons\\reloj_2.jpg",
+    "titulo": "File:Junghans Mega.jpg",
+    "licencia": "CC BY-SA 3.0",
+    "autor": "J. Lunau",
+    "url": "https://commons.wikimedia.org/wiki/File:Junghans_Mega.jpg"
+  },
+  {
+    "slug": "gorro",
+    "consulta": "beanie",
+    "archivo": "test/datos/commons\\gorro_0.jpg",
+    "titulo": "File:Beanie 1.jpg",
+    "licencia": "Public domain",
+    "autor": "Fluidgear",
+    "url": "https://commons.wikimedia.org/wiki/File:Beanie_1.jpg"
+  },
+  {
+    "slug": "gorro",
+    "consulta": "beanie",
+    "archivo": "test/datos/commons\\gorro_1.jpg",
+    "titulo": "File:Entrelac-hat.jpg",
+    "licencia": "Public domain",
+    "autor": "No machine-readable author provided. CommonsHelper2 Bot assumed (based on copyright claims).",
+    "url": "https://commons.wikimedia.org/wiki/File:Entrelac-hat.jpg"
+  },
+  {
+    "slug": "gorro",
+    "consulta": "beanie",
+    "archivo": "test/datos/commons\\gorro_2.jpg",
+    "titulo": "File:Graue Wollmütze 2013.jpg",
+    "licencia": "CC BY-SA 3.0",
+    "autor": "Sven Volkens (WMDE)",
+    "url": "https://commons.wikimedia.org/wiki/File:Graue_Wollm%C3%BCtze_2013.jpg"
+  },
+  {
+    "slug": "bufanda",
+    "consulta": "scarf",
+    "archivo": "test/datos/commons\\bufanda_0.jpg",
+    "titulo": "File:Bruno Doucey par Claude Truong-Ngoc décembre 2014.jpg",
+    "licencia": "CC BY-SA 3.0",
+    "autor": "Photo Claude TRUONG-NGOC",
+    "url": "https://commons.wikimedia.org/wiki/File:Bruno_Doucey_par_Claude_Truong-Ngoc_d%C3%A9cembre_2014.jpg"
+  },
+  {
+    "slug": "bufanda",
+    "consulta": "scarf",
+    "archivo": "test/datos/commons\\bufanda_1.jpg",
+    "titulo": "File:Scarf (costume accessory).jpg",
+    "licencia": "CC0",
+    "autor": "David Ring",
+    "url": "https://commons.wikimedia.org/wiki/File:Scarf_(costume_accessory).jpg"
+  },
+  {
+    "slug": "bufanda",
+    "consulta": "scarf",
+    "archivo": "test/datos/commons\\bufanda_2.jpg",
+    "titulo": "File:Headscarf.jpg",
+    "licencia": "CC0",
+    "autor": "David Ring",
+    "url": "https://commons.wikimedia.org/wiki/File:Headscarf.jpg"
+  },
+  {
+    "slug": "guantes",
+    "consulta": "gloves",
+    "archivo": "test/datos/commons\\guantes_0.jpg",
+    "titulo": "File:Surgical gloves 13.JPG",
+    "licencia": "Public domain",
+    "autor": "Werneuchen",
+    "url": "https://commons.wikimedia.org/wiki/File:Surgical_gloves_13.JPG"
+  },
+  {
+    "slug": "guantes",
+    "consulta": "gloves",
+    "archivo": "test/datos/commons\\guantes_1.jpg",
+    "titulo": "File:Centre de Documentació Museu Tèxtil de Terrassa- Reserves- Teixits- Guants002.JPG",
+    "licencia": "CC BY-SA 3.0",
+    "autor": "Kippelboy",
+    "url": "https://commons.wikimedia.org/wiki/File:Centre_de_Documentaci%C3%B3_Museu_T%C3%A8xtil_de_Terrassa-_Reserves-_Teixits-_Guants002.JPG"
+  },
+  {
+    "slug": "guantes",
+    "consulta": "gloves",
+    "archivo": "test/datos/commons\\guantes_2.jpg",
+    "titulo": "File:Gloves MET 1984.148ab.jpg",
+    "licencia": "CC0",
+    "autor": "",
+    "url": "https://commons.wikimedia.org/wiki/File:Gloves_MET_1984.148ab.jpg"
+  }
+]

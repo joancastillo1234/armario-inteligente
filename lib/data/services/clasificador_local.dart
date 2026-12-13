@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -9,126 +11,495 @@ import 'package:onnxruntime/onnxruntime.dart';
 import '../../domain/models/enums.dart';
 import 'reconocimiento_service.dart';
 
-/// Sugerencia producida por el clasificador local (sin conexión).
+/// Identidad y estado del modelo local.
 ///
-/// Reutiliza la estructura de la sugerencia de IA con [esLocal] activado
-/// para que la interfaz la presente como «análisis local».
-typedef SugerenciaLocal = SugerenciaReconocimiento;
+/// Los datos se obtuvieron inspeccionando el propio archivo ONNX (no el
+/// nombre del archivo): arquitectura, entradas, salidas, tamaño y hash.
+class InfoModeloLocal {
+  const InfoModeloLocal({
+    required this.id,
+    required this.nombre,
+    required this.arquitectura,
+    required this.licencia,
+    required this.origen,
+    required this.bytes,
+    required this.sha256,
+    required this.entrada,
+    required this.salida,
+    required this.cuantizacion,
+  });
 
-/// Clasificador de prendas 100% local mediante un modelo abierto
-/// (MobileNet v2, ONNX) ejecutado en el propio dispositivo.
+  final String id;
+  final String nombre;
+  final String arquitectura;
+  final String licencia;
+  final String origen;
+  final int bytes;
+  final String sha256;
+  final String entrada;
+  final String salida;
+  final String cuantizacion;
+
+  String get tamanoLegible {
+    final mb = bytes / (1024 * 1024);
+    return '${mb.toStringAsFixed(1)} MB';
+  }
+}
+
+/// Estados posibles del motor de visión local.
+enum EstadoMotorLocal { noIniciado, cargando, listo, error }
+
+/// Diagnóstico real del motor: ejecuta una inferencia sintética y comprueba
+/// que el grafo produce un vector del tamaño y norma esperados.
+class DiagnosticoMotorLocal {
+  const DiagnosticoMotorLocal({
+    required this.ok,
+    required this.mensaje,
+    required this.latencia,
+    required this.dimensionSalida,
+    required this.norma,
+    required this.momento,
+  });
+
+  final bool ok;
+  final String mensaje;
+  final Duration latencia;
+  final int dimensionSalida;
+  final double norma;
+  final DateTime momento;
+}
+
+/// Resumen del último análisis ejecutado, para mostrarlo en Ajustes.
+class UltimoAnalisisLocal {
+  const UltimoAnalisisLocal({
+    required this.momento,
+    required this.resultado,
+    required this.confianza,
+    required this.latencia,
+  });
+
+  final DateTime momento;
+  final String resultado;
+  final double? confianza;
+  final Duration latencia;
+}
+
+/// Tipos de fallo del análisis local. No se ocultan: la interfaz los muestra
+/// y permite reintentar cuando tiene sentido.
+enum TipoErrorAnalisis {
+  modeloNoDisponible,
+  modeloNoInicializado,
+  imagenIlegible,
+  inferenciaFallida,
+}
+
+/// Resultado tipado del análisis. Nunca se devuelve `null` para "algo falló".
+sealed class ResultadoAnalisisLocal {
+  const ResultadoAnalisisLocal();
+}
+
+/// Coincidencia visual con confianza suficiente.
+class AnalisisLocalOk extends ResultadoAnalisisLocal {
+  const AnalisisLocalOk({
+    required this.categoria,
+    required this.subcategoria,
+    required this.nombre,
+    required this.confianza,
+    required this.alternativas,
+    required this.latencia,
+  });
+
+  final Categoria categoria;
+  final String subcategoria;
+  final String nombre;
+  final double confianza;
+  final List<HipotesisPrenda> alternativas;
+  final Duration latencia;
+
+  /// La sugerencia es una detección visual del modelo (origen A).
+  bool get esDeteccionVisual => true;
+}
+
+/// El modelo ejecutó correctamente pero ninguna clase supera el umbral.
+class AnalisisLocalSinCoincidencia extends ResultadoAnalisisLocal {
+  const AnalisisLocalSinCoincidencia({
+    required this.confianzaMaxima,
+    required this.alternativas,
+    required this.latencia,
+  });
+
+  final double confianzaMaxima;
+  final List<HipotesisPrenda> alternativas;
+  final Duration latencia;
+}
+
+/// Fallo real y explicable del análisis.
+class AnalisisLocalError extends ResultadoAnalisisLocal {
+  const AnalisisLocalError({
+    required this.tipo,
+    required this.mensaje,
+    this.detalle,
+    this.reintentable = true,
+  });
+
+  final TipoErrorAnalisis tipo;
+  final String mensaje;
+  final String? detalle;
+  final bool reintentable;
+}
+
+/// Clasificador de prendas 100% local (CLIP ViT-B/32, ONNX int8).
 ///
-/// - Sin clave API, sin conexión y sin coste: el modelo va dentro de la
-///   app.
-/// - Identifica el TIPO de prenda (camiseta, pantalón, calzado…) a partir
-///   de las 1000 clases estándar de ImageNet; los COLORES los aporta el
-///   detector local de [ImageService] y las temperaturas/estaciones, los
-///   valores por defecto de cada categoría.
-/// - Si el usuario configura además su propia IA, esa sigue ofreciendo el
-///   análisis rico; el clasificador local es el punto de partida
-///   automático para todo el mundo.
+/// El codificador de texto NO se ejecuta en el móvil: las incrustaciones de
+/// las 25 etiquetas de prenda se calcularon al empaquetar la app y viajan en
+/// `clip_prendas_etiquetas.json`. En el dispositivo solo se ejecuta el
+/// codificador de imagen y un producto escalar.
+///
+/// Licencia: OpenAI CLIP (MIT). Pesos originales `openai/clip-vit-base-patch32`.
 class ClasificadorLocal {
-  ClasificadorLocal._(this._sesion, this._nombres);
+  ClasificadorLocal._(this._sesion, this._etiquetas);
 
-  static const String _rutaModelo = 'assets/models/clasificador_prendas.onnx';
-  static const String _rutaEtiquetas = 'assets/models/etiquetas_imagenet.json';
+  static const String _rutaModelo = 'assets/models/clip_prendas.onnx';
+  static const String _rutaEtiquetas = 'assets/models/clip_prendas_etiquetas.json';
   static const int _lado = 224;
+  static const double _escalaLogits = 100.0;
+
+  /// Umbral para aceptar una sugerencia como fiable. Por debajo se ofrece
+  /// como hipótesis y, si es muy baja, se pide confirmación manual.
+  static const double umbralFiable = 0.35;
+  static const double umbralMinimo = 0.15;
+
+  static const InfoModeloLocal info = InfoModeloLocal(
+    id: 'openai/clip-vit-base-patch32',
+    nombre: 'CLIP ViT-B/32 · prendas',
+    arquitectura: 'Vision Transformer B/32 + proyección 512',
+    licencia: 'MIT (OpenAI CLIP)',
+    origen: 'https://huggingface.co/openai/clip-vit-base-patch32',
+    bytes: 88548867,
+    sha256: '003af4cd4ccddb99d9bf382a93a72b70aae8b23ca78d3a53d9ec1e4dc4f97888',
+    entrada: 'pixel_values [1, 3, 224, 224] float32 (NCHW)',
+    salida: 'embedding [1, 512] float32 (L2-normalizado)',
+    cuantizacion: 'int8 dinámica (QUInt8, sin per-channel)',
+  );
 
   static ClasificadorLocal? _instancia;
   static Future<ClasificadorLocal?>? _cargando;
+  static EstadoMotorLocal _estado = EstadoMotorLocal.noIniciado;
+  static String? _mensajeEstado;
+  static DateTime? _ultimaInicializacion;
+  static DiagnosticoMotorLocal? _diagnostico;
+  static UltimoAnalisisLocal? _ultimoAnalisis;
+  static int _analisisTotales = 0;
+  static int _msAcumulados = 0;
 
   final OrtSession _sesion;
-  final List<String> _nombres;
+  final List<EtiquetaPrenda> _etiquetas;
 
-  /// Mapa índice ImageNet → categoría TEVISTO, construido una vez
-  /// buscando palabras clave en los nombres de clase.
-  late final Map<int, (Categoria, String)> _mapaRopa =
-      construirMapaRopa(_nombres);
+  static EstadoMotorLocal get estado => _estado;
+  static String? get mensajeEstado => _mensajeEstado;
+  static DateTime? get ultimaInicializacion => _ultimaInicializacion;
+  static DiagnosticoMotorLocal? get diagnostico => _diagnostico;
+  static UltimoAnalisisLocal? get ultimoAnalisis => _ultimoAnalisis;
+  static int get analisisTotales => _analisisTotales;
+  static Duration? get latenciaMedia => _analisisTotales == 0
+      ? null
+      : Duration(milliseconds: _msAcumulados ~/ _analisisTotales);
+  static bool get listo => _estado == EstadoMotorLocal.listo && _instancia != null;
 
-  /// Carga perezosa y singleton: el modelo (~14 MB) se lee una sola vez.
+  /// Carga perezosa y singleton. Devuelve `null` si el modelo no pudo
+  /// cargarse; en ese caso [estado] y [mensajeEstado] explican el motivo.
   static Future<ClasificadorLocal?> cargar() async {
     _cargando ??= _cargarInterno();
     return _cargando;
   }
 
   static Future<ClasificadorLocal?> _cargarInterno() async {
+    _estado = EstadoMotorLocal.cargando;
+    _mensajeEstado = 'Cargando modelo local…';
     try {
       final bytes = await rootBundle.load(_rutaModelo);
-      final etiquetasBrutas =
-          await rootBundle.loadString(_rutaEtiquetas);
-      final decodificado = jsonDecode(etiquetasBrutas) as Map<String, dynamic>;
-      final nombres = List<String>.filled(decodificado.length, '');
-      decodificado.forEach((clave, valor) {
-        final i = int.tryParse(clave);
-        if (i != null &&
-            i >= 0 &&
-            i < nombres.length &&
-            valor is List &&
-            valor.length > 1) {
-          nombres[i] = '${valor[1]}';
-        }
-      });
+      final etiquetasBrutas = await rootBundle.loadString(_rutaEtiquetas);
+      final json = jsonDecode(etiquetasBrutas) as Map<String, dynamic>;
+      final etiquetas = (json['etiquetas'] as List)
+          .map((e) => EtiquetaPrenda.desdeJson(e as Map<String, dynamic>))
+          .toList(growable: false);
 
       OrtEnv.instance.init();
       final sesion = OrtSession.fromBuffer(
         bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
         OrtSessionOptions(),
       );
-      _instancia = ClasificadorLocal._(sesion, nombres);
-      return _instancia;
-    } catch (_) {
-      // Sin el modelo disponible (p. ej. en pruebas unitarias) el
-      // clasificador se desactiva con elegancia: la app sigue funcionando.
+
+      // Verificación real: una inferencia de calentamiento demuestra que el
+      // grafo se ejecuta y produce un vector del tamaño esperado. No basta
+      // con registrar la ruta del archivo.
+      final instancia = ClasificadorLocal._(sesion, etiquetas);
+      final diagnostico = await instancia._diagnosticar();
+      if (!diagnostico.ok) {
+        sesion.release();
+        throw StateError(diagnostico.mensaje);
+      }
+
+      _instancia = instancia;
+      _diagnostico = diagnostico;
+      _estado = EstadoMotorLocal.listo;
+      _mensajeEstado = 'Modelo cargado y verificado';
+      _ultimaInicializacion = DateTime.now();
+      return instancia;
+    } catch (e) {
+      _estado = EstadoMotorLocal.error;
+      _mensajeEstado = 'No se pudo cargar el modelo: $e';
+      _diagnostico = DiagnosticoMotorLocal(
+        ok: false,
+        mensaje: '$e',
+        latencia: Duration.zero,
+        dimensionSalida: 0,
+        norma: 0,
+        momento: DateTime.now(),
+      );
+      _cargando = null;
       return null;
     }
   }
 
-  /// Analiza una fotografía y devuelve una sugerencia parcial o null si
-  /// no reconoce ninguna prenda con confianza suficiente.
-  Future<SugerenciaLocal?> analizar(Uint8List bytes) async {
+  /// Reejecuta el diagnóstico sobre el motor ya cargado (o lo carga si aún
+  /// no estaba). Devuelve siempre un resultado, nunca `null` silencioso.
+  static Future<DiagnosticoMotorLocal> verificar() async {
+    if (_instancia == null) {
+      await cargar();
+    }
+    final instancia = _instancia;
+    if (instancia == null) {
+      final fallo = DiagnosticoMotorLocal(
+        ok: false,
+        mensaje: _mensajeEstado ?? 'El motor no está disponible.',
+        latencia: Duration.zero,
+        dimensionSalida: 0,
+        norma: 0,
+        momento: DateTime.now(),
+      );
+      _diagnostico = fallo;
+      return fallo;
+    }
+    final resultado = await instancia._diagnosticar();
+    _diagnostico = resultado;
+    _estado = resultado.ok ? EstadoMotorLocal.listo : EstadoMotorLocal.error;
+    _mensajeEstado =
+        resultado.ok ? 'Modelo verificado' : resultado.mensaje;
+    return resultado;
+  }
+
+  /// Ejecuta una inferencia sintética determinista y valida la salida.
+  /// Se ejecuta en un isolate para no bloquear la interfaz.
+  Future<DiagnosticoMotorLocal> _diagnosticar() async {
+    final reloj = Stopwatch()..start();
     try {
-      final puntuaciones = _puntuar(bytes);
-      if (puntuaciones == null) return null;
-      return _interpretar(puntuaciones);
-    } catch (_) {
-      return null;
+      final datos = Float32List(3 * _lado * _lado);
+      // Patrón determinista (no ceros) para ejercitar el grafo con valores
+      // dentro del rango normalizado de CLIP.
+      for (var i = 0; i < datos.length; i++) {
+        datos[i] = ((i * 37) % 101 - 50) / 50.0 * 2.0;
+      }
+      final vector = await _ejecutarEnAislado(datos);
+      if (vector.length != 512) {
+        return _diagnosticoFallo(
+            'Salida inesperada: ${vector.length} valores (se esperaban 512)',
+            reloj);
+      }
+      var suma = 0.0;
+      for (final v in vector) {
+        if (!v.isFinite) {
+          return _diagnosticoFallo('La salida contiene valores no finitos',
+              reloj);
+        }
+        suma += v * v;
+      }
+      final norma = math.sqrt(suma);
+      if (norma <= 0) {
+        return _diagnosticoFallo('El vector de salida está vacío', reloj);
+      }
+      reloj.stop();
+      return DiagnosticoMotorLocal(
+        ok: true,
+        mensaje: 'Inferencia correcta: 512 dimensiones, '
+            'norma ${norma.toStringAsFixed(3)}',
+        latencia: reloj.elapsed,
+        dimensionSalida: vector.length,
+        norma: norma,
+        momento: DateTime.now(),
+      );
+    } catch (e) {
+      return _diagnosticoFallo('$e', reloj);
     }
   }
 
-  /// Preprocesa y ejecuta el modelo (EfficientNet-Lite4). Devuelve las
-  /// probabilidades de las 1000 clases, o null si algo falla.
-  ///
-  /// Preprocesamiento oficial del modelo: reescalado con aspecto a 256 px
-  /// (escala 87,5), recorte central a 224 px y normalización
-  /// (x − 127) / 128 en formato NHWC float32.
-  List<double>? _puntuar(Uint8List bytes) {
+  /// Ejecuta el grafo en un isolate de un solo uso para no bloquear la
+  /// interfaz durante la inferencia. El puntero de la sesión es válido en
+  /// cualquier isolate del mismo proceso; los datos se copian.
+  Future<Float32List> _ejecutarEnAislado(Float32List datos) {
+    final direccion = _sesion.address;
+    final nombreEntrada = _sesion.inputNames.first;
+    const lado = _lado;
+    return Isolate.run(() {
+      final sesion = OrtSession.fromAddress(direccion);
+      final opciones = OrtRunOptions();
+      final entrada =
+          OrtValueTensor.createTensorWithDataList(datos, [1, 3, lado, lado]);
+      final resultados = sesion.run(
+        opciones,
+        {nombreEntrada: entrada},
+      );
+      try {
+        if (resultados.isEmpty || resultados.first == null) {
+          throw StateError('El modelo no devolvió ninguna salida');
+        }
+        final plano = _aplanarSalida(resultados.first!.value);
+        if (plano == null) {
+          throw StateError('La salida del modelo no es numérica');
+        }
+        return Float32List.fromList(plano);
+      } finally {
+        opciones.release();
+        entrada.release();
+        for (final r in resultados) {
+          r?.release();
+        }
+      }
+    });
+  }
+
+  DiagnosticoMotorLocal _diagnosticoFallo(String mensaje, Stopwatch reloj) {
+    reloj.stop();
+    return DiagnosticoMotorLocal(
+      ok: false,
+      mensaje: mensaje,
+      latencia: reloj.elapsed,
+      dimensionSalida: 0,
+      norma: 0,
+      momento: DateTime.now(),
+    );
+  }
+
+  /// Analiza una fotografía. Devuelve siempre un resultado tipado y registra
+  /// el resumen para los diagnósticos de Ajustes.
+  Future<ResultadoAnalisisLocal> analizar(Uint8List bytes) async {
+    final reloj = Stopwatch()..start();
+    final resultado = await _analizarInterno(bytes);
+    reloj.stop();
+    _analisisTotales++;
+    _msAcumulados += reloj.elapsedMilliseconds;
+    _ultimoAnalisis = switch (resultado) {
+      AnalisisLocalOk ok => UltimoAnalisisLocal(
+          momento: DateTime.now(),
+          resultado: ok.subcategoria,
+          confianza: ok.confianza,
+          latencia: ok.latencia,
+        ),
+      AnalisisLocalSinCoincidencia sin => UltimoAnalisisLocal(
+          momento: DateTime.now(),
+          resultado: 'sin coincidencia',
+          confianza: sin.confianzaMaxima,
+          latencia: sin.latencia,
+        ),
+      AnalisisLocalError error => UltimoAnalisisLocal(
+          momento: DateTime.now(),
+          resultado: 'error: ${error.tipo.name}',
+          confianza: null,
+          latencia: reloj.elapsed,
+        ),
+    };
+    return resultado;
+  }
+
+  Future<ResultadoAnalisisLocal> _analizarInterno(Uint8List bytes) async {
+    final reloj = Stopwatch()..start();
+    List<double>? probabilidades;
+    List<double>? embedding;
+    try {
+      embedding = await _incrustar(bytes);
+      if (embedding == null) {
+        return const AnalisisLocalError(
+          tipo: TipoErrorAnalisis.imagenIlegible,
+          mensaje: 'No se pudo leer la imagen.',
+          reintentable: false,
+        );
+      }
+      probabilidades = _puntuar(embedding);
+    } catch (e) {
+      return AnalisisLocalError(
+        tipo: TipoErrorAnalisis.inferenciaFallida,
+        mensaje: 'El modelo local no pudo completar el análisis.',
+        detalle: '$e',
+      );
+    } finally {
+      reloj.stop();
+    }
+
+    final orden = List<int>.generate(probabilidades.length, (i) => i)
+      ..sort((a, b) => probabilidades![b].compareTo(probabilidades[a]));
+
+    final alternativas = <HipotesisPrenda>[];
+    final vistos = <String>{};
+    for (final i in orden.take(10)) {
+      final etiqueta = _etiquetas[i];
+      if (vistos.contains(etiqueta.subcategoria)) continue;
+      vistos.add(etiqueta.subcategoria);
+      alternativas.add(
+        HipotesisPrenda(
+          etiqueta.categoria,
+          etiqueta.subcategoria,
+          probabilidades[i],
+        ),
+      );
+      if (alternativas.length >= 3) break;
+    }
+
+    final mejor = alternativas.isEmpty ? null : alternativas.first;
+    if (mejor == null || mejor.probabilidad < umbralMinimo) {
+      return AnalisisLocalSinCoincidencia(
+        confianzaMaxima: mejor?.probabilidad ?? 0,
+        alternativas: alternativas,
+        latencia: reloj.elapsed,
+      );
+    }
+
+    return AnalisisLocalOk(
+      categoria: mejor.categoria,
+      subcategoria: mejor.subcategoria,
+      nombre: _capitalizar(mejor.subcategoria),
+      confianza: mejor.probabilidad,
+      alternativas: alternativas,
+      latencia: reloj.elapsed,
+    );
+  }
+
+  /// Preprocesa la imagen como CLIP: lado corto a 224, recorte central y
+  /// normalización por media/desviación de CLIP en NCHW.
+  Future<List<double>?> _incrustar(Uint8List bytes) async {
     final imagen = img.decodeImage(bytes);
     if (imagen == null) return null;
 
-    // 1. Reescalado conservando el aspecto: el lado menor pasa a 256.
-    const previo = 256;
+    // El lado menor pasa a 224 conservando el aspecto.
     final alto = imagen.height;
     final ancho = imagen.width;
     int nuevoAlto;
     int nuevoAncho;
     if (alto > ancho) {
-      nuevoAncho = previo;
-      nuevoAlto = (previo * alto / ancho).round();
+      nuevoAncho = _lado;
+      nuevoAlto = (nuevoAncho * alto / ancho).round();
     } else {
-      nuevoAlto = previo;
-      nuevoAncho = (previo * ancho / alto).round();
+      nuevoAlto = _lado;
+      nuevoAncho = (nuevoAlto * ancho / alto).round();
     }
     final reescalada = img.copyResize(
       imagen,
       width: nuevoAncho,
       height: nuevoAlto,
-      interpolation: img.Interpolation.linear,
+      interpolation: img.Interpolation.cubic,
     );
-
-    // 2. Recorte central a 224.
     final x0 = (nuevoAncho - _lado) ~/ 2;
     final y0 = (nuevoAlto - _lado) ~/ 2;
-    final recortada = img.copyCrop(
+    final recorte = img.copyCrop(
       reescalada,
       x: x0,
       y: y0,
@@ -136,179 +507,113 @@ class ClasificadorLocal {
       height: _lado,
     );
 
-    // 3. NHWC float32 con normalización (x − 127) / 128.
-    final datos = Float32List(_lado * _lado * 3);
-    var plano = 0;
+    const media = [0.48145466, 0.4578275, 0.40821073];
+    const desviacion = [0.26862954, 0.26130258, 0.27577711];
+    // ONNX espera NCHW: primero el plano R completo, luego G y luego B.
+    // Intercalar RGB aquí (como en un modelo NHWC) rompe el embedding.
+    const plano = _lado * _lado;
+    final datos = Float32List(3 * plano);
     for (int y = 0; y < _lado; y++) {
       for (int x = 0; x < _lado; x++) {
-        final px = recortada.getPixel(x, y);
-        datos[plano++] = (px.r - 127.0) / 128.0;
-        datos[plano++] = (px.g - 127.0) / 128.0;
-        datos[plano++] = (px.b - 127.0) / 128.0;
+        final px = recorte.getPixel(x, y);
+        final i = y * _lado + x;
+        datos[i] = (px.r / 255.0 - media[0]) / desviacion[0];
+        datos[plano + i] = (px.g / 255.0 - media[1]) / desviacion[1];
+        datos[2 * plano + i] = (px.b / 255.0 - media[2]) / desviacion[2];
       }
     }
 
-    final entrada = OrtValueTensor.createTensorWithDataList(
-        datos, [1, _lado, _lado, 3]);
-    final nombreEntrada = _sesion.inputNames.isNotEmpty
-        ? _sesion.inputNames.first
-        : 'images:0';
-    final resultados = _sesion.run(OrtRunOptions(), {nombreEntrada: entrada});
-    if (resultados.isEmpty || resultados.first == null) return null;
-    final salida = resultados.first!;
-    final bruto = salida.value;
-    salida.release();
-    entrada.release();
-
-    final valores = _aplanar(bruto);
-    if (valores == null || valores.isEmpty) return null;
-
-    // Algunas variantes entregan logits y otras probabilidades ya
-    // normalizadas (suma ≈ 1). Se distingue de forma fiable.
-    final suma = valores.fold(0.0, (a, b) => a + b);
-    if ((suma - 1.0).abs() < 0.05) return valores;
-    return _softmax(valores);
+    return _ejecutarEnAislado(datos);
   }
 
-  /// Extrae la lista de logits del tensor de salida (formas 1x1000 o
-  /// 1x1001 según la variante del modelo).
-  List<double>? _aplanar(Object? bruto) {
-    if (bruto is List && bruto.isNotEmpty) {
-      final primero = bruto.first;
-      if (primero is List) {
-        return primero.map((v) => (v as num).toDouble()).toList();
+  /// Similitud coseno entre la imagen y las incrustaciones de texto
+  /// precalculadas, convertida en probabilidades.
+  List<double> _puntuar(List<double> embedding) {
+    final norma = math.sqrt(
+      embedding.fold<double>(0, (a, b) => a + b * b),
+    );
+    if (norma == 0) throw StateError('Embedding vacío');
+    final normalizado = embedding.map((v) => v / norma).toList(growable: false);
+
+    final logits = List<double>.generate(_etiquetas.length, (i) {
+      final vector = _etiquetas[i].embedding;
+      var punto = 0.0;
+      for (var j = 0; j < vector.length; j++) {
+        punto += vector[j] * normalizado[j];
       }
-    }
-    if (bruto is List) {
-      return bruto.map((v) => (v as num).toDouble()).toList();
-    }
-    return null;
-  }
-
-  List<double> _softmax(List<double> logits) {
-    final maximo = logits.reduce((a, b) => a > b ? a : b);
-    final exp = logits.map((l) => math.exp(l - maximo)).toList();
-    final suma = exp.fold(0.0, (a, b) => a + b);
-    return exp.map((e) => e / suma).toList();
-  }
-
-  /// Convierte las probabilidades en sugerencia: reúne las clases de
-  /// prenda del top-25 y devuelve la mejor como principal, con hasta 3
-  /// hipótesis alternativas (por si la principal no acierta).
-  SugerenciaLocal? _interpretar(List<double> probs) {
-    final orden = List<int>.generate(probs.length, (i) => i)
-      ..sort((a, b) => probs[b].compareTo(probs[a]));
-
-    final hipotesis = <HipotesisPrenda>[];
-    final categoriasUsadas = <Categoria>{};
-    for (final i in orden.take(25)) {
-      final p = probs[i];
-      if (p < 0.01) break;
-      final ropa = _mapaRopa[i];
-      if (ropa == null) continue;
-      final (categoria, subcategoria) = ropa;
-      // Una hipótesis por categoría: la clase más probable de cada una.
-      if (categoriasUsadas.contains(categoria)) continue;
-      categoriasUsadas.add(categoria);
-      hipotesis.add(HipotesisPrenda(categoria, subcategoria, p));
-      if (hipotesis.length >= 3) break;
-    }
-
-    if (hipotesis.isEmpty) return null;
-    final mejor = hipotesis.first;
-    return SugerenciaReconocimiento()
-      ..esLocal = true
-      ..categoria = mejor.categoria
-      ..subcategoria = mejor.subcategoria
-      ..nombre = mejor.subcategoria.isNotEmpty
-          ? _capitalizar(mejor.subcategoria)
-          : _capitalizar(mejor.categoria.etiqueta.toLowerCase())
-      ..confianza = mejor.probabilidad
-      ..alternativas = hipotesis;
+      return punto * _escalaLogits;
+    });
+    final maximo = logits.reduce(math.max);
+    final exp = logits.map((l) => math.exp(l - maximo)).toList(growable: false);
+    final suma = exp.fold<double>(0, (a, b) => a + b);
+    return exp.map((e) => e / suma).toList(growable: false);
   }
 
   String _capitalizar(String s) =>
       s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
-  /// Construye el mapa ImageNet → TEVISTO buscando palabras clave de
-  /// ropa en los nombres de clase. El orden de las reglas resuelve
-  /// solapamientos («jersey, T-shirt, tee shirt» es una camiseta).
-  ///
-  /// Estático y puro para poder probarlo sin cargar el modelo.
-  static Map<int, (Categoria, String)> construirMapaRopa(
-      List<String> nombres) {
-    const reglas = <(List<String>, Categoria, String)>[
-      (['t-shirt', 'tee shirt'], Categoria.camisetas, 'camiseta'),
-      (['jersey'], Categoria.jerseys, 'jersey'),
-      (['sweatshirt'], Categoria.sudaderas, 'sudadera'),
-      (['cardigan'], Categoria.jerseys, 'cárdigan'),
-      (['jean'], Categoria.pantalones, 'vaquero'),
-      (['trousers'], Categoria.pantalones, 'pantalón'),
-      (['miniskirt'], Categoria.otrosComplementos, 'minifalda'),
-      (['running shoe'], Categoria.calzado, 'zapatilla de running'),
-      (['cowboy boot'], Categoria.calzado, 'bota vaquera'),
-      (['loafer'], Categoria.calzado, 'mocasín'),
-      (['sandal'], Categoria.calzado, 'sandalia'),
-      (['clog'], Categoria.calzado, 'zueco'),
-      (['cowboy hat'], Categoria.gorras, 'sombrero vaquero'),
-      (['sombrero'], Categoria.gorras, 'sombrero'),
-      (['bonnet'], Categoria.gorras, 'capota'),
-      (['shower cap'], Categoria.gorras, 'gorro de ducha'),
-      (['crash helmet'], Categoria.gorras, 'casco'),
-      (['sunglass'], Categoria.gafas, 'gafas de sol'),
-      (['mitten'], Categoria.guantes, 'manopla'),
-      (['sock'], Categoria.otrosComplementos, 'calcetín'),
-      (['bikini'], Categoria.ropaDeportiva, 'bikini'),
-      (['swimming trunks'], Categoria.ropaDeportiva, 'bañador'),
-      (['parka'], Categoria.abrigos, 'parka'),
-      (['trench coat'], Categoria.abrigos, 'gabardina'),
-      (['fur coat'], Categoria.abrigos, 'abrigo de pelo'),
-      (['poncho'], Categoria.abrigos, 'poncho'),
-      (['gown'], Categoria.otrosComplementos, 'vestido largo'),
-      (['abaya'], Categoria.otrosComplementos, 'abaya'),
-      (['kimono'], Categoria.otrosComplementos, 'kimono'),
-      (['pajama'], Categoria.otrosComplementos, 'pijama'),
-      (['military uniform'], Categoria.otrosComplementos, 'uniforme'),
-      (['suit'], Categoria.otrosComplementos, 'traje'),
-      (['apron'], Categoria.otrosComplementos, 'delantal'),
-      (['neck brace'], Categoria.otrosComplementos, 'collarín'),
-      (['wing collar'], Categoria.camisas, 'cuello de camisa'),
-      (['hair slide'], Categoria.otrosComplementos, 'pinza de pelo'),
-      // Bolsos y mochilas: clases muy frecuentes en fotos de accesorios.
-      (['backpack', 'knapsack', 'rucksack', 'haversack'],
-          Categoria.otrosComplementos, 'mochila'),
-      (['handbag'], Categoria.otrosComplementos, 'bolso'),
-      (['purse'], Categoria.otrosComplementos, 'bolso'),
-      (['briefcase'], Categoria.otrosComplementos, 'maletín'),
-      (['wallet'], Categoria.otrosComplementos, 'cartera'),
-      (['umbrella'], Categoria.otrosComplementos, 'paraguas'),
-      (['shopping basket'], Categoria.otrosComplementos, 'cesta'),
-      (['watch'], Categoria.relojes, 'reloj'),
-      (['necklace'], Categoria.otrosComplementos, 'collar'),
-    ];
-
-    final resultado = <int, (Categoria, String)>{};
-    for (int i = 0; i < nombres.length; i++) {
-      final nombre = nombres[i].toLowerCase();
-      if (nombre.isEmpty) continue;
-      for (final (claves, categoria, sub) in reglas) {
-        for (final clave in claves) {
-          if (nombre.contains(clave)) {
-            resultado[i] = (categoria, sub);
-            break;
-          }
-        }
-        if (resultado.containsKey(i)) break;
-      }
-    }
-    return resultado;
-  }
-
-  void liberar() {
+  Future<void> liberar() async {
     try {
       _sesion.release();
     } catch (_) {}
     _instancia = null;
     _cargando = null;
+    _estado = EstadoMotorLocal.noIniciado;
+    _mensajeEstado = null;
+  }
+}
+
+/// Aplana la salida anidada de ONNX a una lista de doubles. Es de nivel
+/// superior para poder ejecutarse dentro del isolate de inferencia.
+List<double>? _aplanarSalida(Object? bruto) {
+  if (bruto is List && bruto.isNotEmpty) {
+    final primero = bruto.first;
+    if (primero is List) {
+      final salida = <double>[];
+      for (final fila in bruto) {
+        if (fila is List) {
+          for (final v in fila) {
+            if (v is num) salida.add(v.toDouble());
+          }
+        }
+      }
+      return salida;
+    }
+    if (primero is num) {
+      return bruto.whereType<num>().map((v) => v.toDouble()).toList();
+    }
+  }
+  return null;
+}
+
+/// Etiqueta de prenda con su incrustación de texto precalculada.
+class EtiquetaPrenda {
+  const EtiquetaPrenda({
+    required this.subcategoria,
+    required this.categoria,
+    required this.embedding,
+  });
+
+  final String subcategoria;
+  final Categoria categoria;
+  final List<double> embedding;
+
+  factory EtiquetaPrenda.desdeJson(Map<String, dynamic> json) {
+    final categoria = Categoria.values.firstWhere(
+      (c) => c.name == json['categoria'],
+      orElse: () => Categoria.otrosComplementos,
+    );
+    final vector = (json['embedding'] as List)
+        .map((v) => (v as num).toDouble())
+        .toList(growable: false);
+    final norma = math.sqrt(vector.fold<double>(0, (a, b) => a + b * b));
+    return EtiquetaPrenda(
+      subcategoria: json['subcategoria'] as String,
+      categoria: categoria,
+      // Se renormaliza por si el JSON perdió precisión.
+      embedding: norma == 0
+          ? vector
+          : vector.map((v) => v / norma).toList(growable: false),
+    );
   }
 }

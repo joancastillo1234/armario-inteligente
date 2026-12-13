@@ -22,6 +22,7 @@ class CalendarioScreen extends ConsumerStatefulWidget {
 
 class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
   DateTime _diaSeleccionado = DateTime.now();
+  CalendarFormat _formato = CalendarFormat.month;
   bool _planificando = false;
 
   @override
@@ -38,9 +39,10 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
         final porDia = <DateTime, List<ConjuntoDeDia>>{};
         void anadir(ConjuntoDeDia c) {
           final clave = DateTime(
-              c.conjunto.conjunto.fecha.year,
-              c.conjunto.conjunto.fecha.month,
-              c.conjunto.conjunto.fecha.day);
+            c.conjunto.conjunto.fecha.year,
+            c.conjunto.conjunto.fecha.month,
+            c.conjunto.conjunto.fecha.day,
+          );
           porDia.putIfAbsent(clave, () => []).add(c);
         }
 
@@ -52,39 +54,15 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
         }
 
         final claveSeleccionada = DateTime(
-            _diaSeleccionado.year, _diaSeleccionado.month, _diaSeleccionado.day);
+          _diaSeleccionado.year,
+          _diaSeleccionado.month,
+          _diaSeleccionado.day,
+        );
         final delDia = porDia[claveSeleccionada] ?? const <ConjuntoDeDia>[];
 
         return Column(
           children: [
-            // Header premium con mes y año (referencia: «Diciembre 2026»).
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-              child: Row(
-                children: [
-                  Text(
-                    DateFormat('MMMM yyyy', 'es')
-                        .format(_diaSeleccionado)
-                        .toUpperCase(),
-                    style: TextStyle(
-                      fontFamily: 'Outfit',
-                      fontWeight: FontWeight.w700,
-                      fontSize: 18,
-                      color: esquema.onSurface,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    icon: const Icon(Icons.today, size: 20),
-                    tooltip: 'Hoy',
-                    onPressed: () =>
-                        setState(() => _diaSeleccionado = DateTime.now()),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Card(
               margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
               child: TableCalendar<ConjuntoDeDia>(
@@ -99,11 +77,34 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
                 eventLoader: (d) =>
                     porDia[DateTime(d.year, d.month, d.day)] ??
                     const <ConjuntoDeDia>[],
-                calendarFormat: CalendarFormat.month,
-                onFormatChanged: (_) {},
+                calendarFormat: _formato,
+                availableCalendarFormats: const {
+                  CalendarFormat.month: 'Mes',
+                  CalendarFormat.week: 'Semana',
+                },
+                onFormatChanged: (formato) =>
+                    setState(() => _formato = formato),
                 availableGestures: AvailableGestures.all,
+                calendarBuilders: CalendarBuilders<ConjuntoDeDia>(
+                  headerTitleBuilder: (context, dia) => Text(
+                    DateFormat('MMMM yyyy', 'es').format(dia).toUpperCase(),
+                    style: TextStyle(
+                      fontFamily: 'Outfit',
+                      fontWeight: FontWeight.w700,
+                      fontSize: 17,
+                      letterSpacing: 0.6,
+                      color: esquema.onSurface,
+                    ),
+                  ),
+                ),
                 headerStyle: const HeaderStyle(
-                    formatButtonVisible: true, titleCentered: true),
+                  formatButtonVisible: true,
+                  titleCentered: true,
+                  formatButtonShowsNext: false,
+                  formatButtonDecoration: BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(20)),
+                  ),
+                ),
                 calendarStyle: CalendarStyle(
                   todayDecoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.primaryContainer,
@@ -121,13 +122,28 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(12),
                 children: [
-                  Text(
-                    DateFormat('EEEE, d \'de\' MMMM', 'es')
-                        .format(claveSeleccionada),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontFamily: 'Outfit',
-                          fontWeight: FontWeight.w700,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          DateFormat(
+                            'EEEE, d \'de\' MMMM',
+                            'es',
+                          ).format(claveSeleccionada),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                fontFamily: 'Outfit',
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () =>
+                            setState(() => _diaSeleccionado = DateTime.now()),
+                        icon: const Icon(Icons.today, size: 16),
+                        label: const Text('Hoy'),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   if (_planificando)
@@ -200,8 +216,9 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
                 Text(
                   formato.format(conjunto.conjunto.fecha),
                   style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.delete_outline, size: 18),
@@ -216,8 +233,10 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
               ],
             ),
             if (conjunto.conjunto.condicion.isNotEmpty)
-              Text(conjunto.conjunto.condicion,
-                  style: const TextStyle(fontSize: 12)),
+              Text(
+                conjunto.conjunto.condicion,
+                style: const TextStyle(fontSize: 12),
+              ),
             const SizedBox(height: 8),
             TarjetaOutfit(porRol: conjunto.porRol),
           ],
@@ -240,26 +259,31 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
       final disponibles = await itemRepo.disponibles();
       final dias = await ajustes.diasSinRepetir();
       final ahora = DateTime.now();
-      final recientes = (await outfitRepo
-              .usadosEntre(ahora.subtract(Duration(days: dias)), ahora))
-          .map((c) => c.idsPrendas)
-          .toList();
+      final recientes = (await outfitRepo.usadosEntre(
+        ahora.subtract(Duration(days: dias)),
+        ahora,
+      )).map((c) => c.idsPrendas).toList();
 
       final meteo = ref.read(previsionProvider).value?.datos;
       var planificados = 0;
       var sinPrendas = false;
 
       for (int offset = 0; offset < 7; offset++) {
-        final fecha = DateTime(ahora.year, ahora.month, ahora.day)
-            .add(Duration(days: offset));
+        final fecha = DateTime(
+          ahora.year,
+          ahora.month,
+          ahora.day,
+        ).add(Duration(days: offset));
         // Saltar días que ya tienen outfit.
-        final usados = await outfitRepo.usadosEntre(fecha, fecha.add(const Duration(days: 1)));
+        final usados = await outfitRepo.usadosEntre(
+          fecha,
+          fecha.add(const Duration(days: 1)),
+        );
         if (usados.isNotEmpty) continue;
 
-        final previsionDia =
-            (meteo != null && offset < meteo.dias.length)
-                ? meteo.dias[offset]
-                : null;
+        final previsionDia = (meteo != null && offset < meteo.dias.length)
+            ? meteo.dias[offset]
+            : null;
         final contexto = previsionDia != null
             ? ContextoDia(
                 fecha: fecha,
@@ -287,8 +311,9 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
           fecha: fecha,
           planificado: true,
           ocasion: Ocasion.normal,
-          prendasPorRol: sugerido.porRol
-              .map((rol, lista) => MapEntry(rol, lista.map((p) => p.id).toList())),
+          prendasPorRol: sugerido.porRol.map(
+            (rol, lista) => MapEntry(rol, lista.map((p) => p.id).toList()),
+          ),
         );
         // Evitar repetir esta combinación en los días siguientes.
         recientes.add(sugerido.idsPrendas);
@@ -299,13 +324,17 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(sinPrendas
-              ? 'Solo pude planificar $planificados días: faltan prendas '
-                  'disponibles (superior, inferior y calzado).'
-              : 'Semana planificada: $planificados outfits. Puedes editar '
-                  'cualquier día.'),
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              sinPrendas
+                  ? 'Solo pude planificar $planificados días: faltan prendas '
+                        'disponibles (superior, inferior y calzado).'
+                  : 'Semana planificada: $planificados outfits. Puedes editar '
+                        'cualquier día.',
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _planificando = false);
@@ -322,15 +351,16 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
       final disponibles = await itemRepo.disponibles();
       final dias = await ajustes.diasSinRepetir();
       final ahora = DateTime.now();
-      final recientes = (await outfitRepo
-              .usadosEntre(ahora.subtract(Duration(days: dias)), ahora))
-          .map((c) => c.idsPrendas)
-          .toList();
+      final recientes = (await outfitRepo.usadosEntre(
+        ahora.subtract(Duration(days: dias)),
+        ahora,
+      )).map((c) => c.idsPrendas).toList();
 
       // Si la fecha está dentro de la previsión de 7 días, usar esos datos.
       final meteo = ref.read(previsionProvider).value?.datos;
       final diasDeDiferencia = fecha.difference(ahora).inDays;
-      final previsionDia = (meteo != null && diasDeDiferencia < meteo.dias.length)
+      final previsionDia =
+          (meteo != null && diasDeDiferencia < meteo.dias.length)
           ? meteo.dias[diasDeDiferencia]
           : null;
 
@@ -357,8 +387,10 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-                content: Text(
-                    'No hay prendas suficientes para planificar un outfit.')),
+              content: Text(
+                'No hay prendas suficientes para planificar un outfit.',
+              ),
+            ),
           );
         }
         return;
@@ -369,15 +401,18 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
         planificado: true,
         ocasion: Ocasion.normal,
         condicion: MeteoService.descripcionCodigo(previsionDia?.codigo ?? 0),
-        prendasPorRol: sugerido.porRol
-            .map((rol, lista) => MapEntry(rol, lista.map((p) => p.id).toList())),
+        prendasPorRol: sugerido.porRol.map(
+          (rol, lista) => MapEntry(rol, lista.map((p) => p.id).toList()),
+        ),
       );
       ref.invalidate(planificadosProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(
-                  'Outfit planificado para el ${DateFormat('d MMM', 'es').format(fecha)}.')),
+            content: Text(
+              'Outfit planificado para el ${DateFormat('d MMM', 'es').format(fecha)}.',
+            ),
+          ),
         );
       }
     } finally {

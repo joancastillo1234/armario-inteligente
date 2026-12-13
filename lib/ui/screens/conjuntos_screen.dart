@@ -76,7 +76,9 @@ class _Recomendados extends ConsumerWidget {
 
   /// Outfits planificados para días futuros (desde Calendario).
   Widget _seccionPlanificados(BuildContext context, WidgetRef ref) {
-    return ref.watch(planificadosProvider).when(
+    return ref
+        .watch(planificadosProvider)
+        .when(
           loading: () => const SizedBox.shrink(),
           error: (_, _) => const SizedBox.shrink(),
           data: (planificados) {
@@ -85,8 +87,10 @@ class _Recomendados extends ConsumerWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Planificados',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Planificados',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 for (final c in planificados) ...[
                   TarjetaOutfit(
@@ -109,13 +113,16 @@ class _Guardados extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref.watch(historialProvider).when(
+    return ref
+        .watch(historialProvider)
+        .when(
           loading: () => const Padding(
             padding: EdgeInsets.all(24),
             child: Center(child: CircularProgressIndicator()),
           ),
           error: (_, _) => const Text(
-              'No se pudo cargar el historial de conjuntos registrados.'),
+            'No se pudo cargar el historial de conjuntos registrados.',
+          ),
           data: (conjuntos) {
             if (conjuntos.isEmpty) {
               return _vacio(
@@ -141,9 +148,7 @@ class _Guardados extends ConsumerWidget {
                             Expanded(
                               child: Text(
                                 formato.format(c.conjunto.fecha),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelMedium
+                                style: Theme.of(context).textTheme.labelMedium
                                     ?.copyWith(
                                       color: Theme.of(context)
                                           .colorScheme
@@ -154,10 +159,12 @@ class _Guardados extends ConsumerWidget {
                             ),
                             IconButton(
                               tooltip: 'Eliminar registro',
-                              icon: const Icon(Icons.delete_outline,
-                                  size: 20),
+                              icon: const Icon(Icons.delete_outline, size: 20),
                               onPressed: () => _confirmarEliminar(
-                                  context, ref, c.conjunto.id),
+                                context,
+                                ref,
+                                c.conjunto.id,
+                              ),
                             ),
                           ],
                         ),
@@ -190,7 +197,8 @@ class _Guardados extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('¿Eliminar este registro?'),
         content: const Text(
-            'Se quita de tu historial. Las prendas no se borran del armario.'),
+          'Se quita de tu historial. Las prendas no se borran del armario.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -213,51 +221,52 @@ class _Guardados extends ConsumerWidget {
 
 /// Conjuntos valorados con «Me gusta», reconstruidos con las prendas
 /// actuales del armario (el rol se deriva de la categoría de cada una).
-final favoritosProvider = StreamProvider.autoDispose<List<Map<Rol, List<Prenda>>>>(
-  (ref) async* {
-    final repo = ref.watch(outfitRepoProvider);
-    await for (final valoraciones in repo.verValoraciones()) {
-      final gustos = valoraciones
-          .where((v) => v.valoracion == ValoracionOutfit.gusto)
-          .toList();
-      final prendas =
-          ref.read(prendasRecientesProvider).value ?? const <Prenda>[];
-      final porId = {for (final p in prendas) p.id: p};
-      final conjuntos = <Map<Rol, List<Prenda>>>[];
-      final vistos = <Set<int>>{};
-      for (final v in gustos) {
-        final ids = v.idsPrendas
-            .split(',')
-            .map((s) => int.tryParse(s.trim()))
-            .whereType<int>()
-            .toSet();
-        if (ids.isEmpty || vistos.contains(ids)) continue;
-        vistos.add(ids);
-        final porRol = <Rol, List<Prenda>>{};
-        for (final id in ids) {
-          final p = porId[id];
-          if (p == null) continue;
-          porRol.putIfAbsent(p.categoria.rol, () => []).add(p);
+final favoritosProvider =
+    StreamProvider.autoDispose<List<Map<Rol, List<Prenda>>>>((ref) async* {
+      final repo = ref.watch(outfitRepoProvider);
+      await for (final valoraciones in repo.verValoraciones()) {
+        final gustos = valoraciones
+            .where((v) => v.valoracion == ValoracionOutfit.gusto)
+            .toList();
+        final prendas =
+            ref.read(prendasRecientesProvider).value ?? const <Prenda>[];
+        final porId = {for (final p in prendas) p.id: p};
+        final conjuntos = <Map<Rol, List<Prenda>>>[];
+        final vistos = <Set<int>>{};
+        for (final v in gustos) {
+          final ids = v.idsPrendas
+              .split(',')
+              .map((s) => int.tryParse(s.trim()))
+              .whereType<int>()
+              .toSet();
+          if (ids.isEmpty || vistos.contains(ids)) continue;
+          vistos.add(ids);
+          final porRol = <Rol, List<Prenda>>{};
+          for (final id in ids) {
+            final p = porId[id];
+            if (p == null) continue;
+            porRol.putIfAbsent(p.categoria.rol, () => []).add(p);
+          }
+          if (porRol.isNotEmpty) conjuntos.add(porRol);
         }
-        if (porRol.isNotEmpty) conjuntos.add(porRol);
+        yield conjuntos;
       }
-      yield conjuntos;
-    }
-  },
-);
+    });
 
 class _Favoritos extends ConsumerWidget {
   const _Favoritos();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref.watch(favoritosProvider).when(
+    return ref
+        .watch(favoritosProvider)
+        .when(
           loading: () => const Padding(
             padding: EdgeInsets.all(24),
             child: Center(child: CircularProgressIndicator()),
           ),
-          error: (_, _) => const Text(
-              'No se pudo cargar la lista de conjuntos favoritos.'),
+          error: (_, _) =>
+              const Text('No se pudo cargar la lista de conjuntos favoritos.'),
           data: (favoritos) {
             if (favoritos.isEmpty) {
               return _vacio(
@@ -290,21 +299,36 @@ Widget _vacio(
   required String titulo,
   required String texto,
 }) {
+  final cs = Theme.of(context).colorScheme;
   return Card(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Icon(icono, size: 44,
-              color: Theme.of(context).colorScheme.onSurfaceVariant),
-          const SizedBox(height: 12),
-          Text(titulo, style: Theme.of(context).textTheme.titleMedium),
+          Container(
+            width: 68,
+            height: 68,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppTheme.champagne.withValues(alpha: 0.14),
+              border: Border.all(
+                color: AppTheme.champagne.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Icon(icono, size: 30, color: AppTheme.champagne),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            titulo,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 6),
           Text(
             texto,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: cs.onSurfaceVariant, height: 1.45),
           ),
         ],
       ),

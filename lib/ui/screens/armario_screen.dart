@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
 import '../../domain/busqueda/busqueda_natural.dart';
@@ -63,7 +64,8 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
   Widget build(BuildContext context) {
     final repo = ref.watch(itemRepoProvider);
     final esquema = Theme.of(context).colorScheme;
-    final hayFiltros = _categoria != null ||
+    final hayFiltros =
+        _categoria != null ||
         _estacion != null ||
         _disponibilidad != null ||
         _estilo != null ||
@@ -71,9 +73,8 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => const ItemFormScreen(),
-        )),
+        onPressed: () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ItemFormScreen())),
         icon: const Icon(Icons.add),
         label: const Text('Añadir prenda'),
       ),
@@ -140,8 +141,7 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
                         label: Text(e, style: const TextStyle(fontSize: 11)),
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
-                        materialTapTargetSize:
-                            MaterialTapTargetSize.shrinkWrap,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                   ],
                 ),
@@ -151,8 +151,7 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
             height: 48,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               children: [
                 _chipCategoria(null, esquema),
                 for (final c in Categoria.values) _chipCategoria(c, esquema),
@@ -163,8 +162,7 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
             height: 44,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               children: [
                 for (final e in Estacion.values) _chipEstacion(e, esquema),
                 const SizedBox(width: 8),
@@ -187,12 +185,14 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
                 // Filtros estructurales + búsqueda natural, en memoria
                 // (instantáneo hasta 1.000 prendas).
                 if (_categoria != null) {
-                  prendas =
-                      prendas.where((p) => p.categoria == _categoria).toList();
+                  prendas = prendas
+                      .where((p) => p.categoria == _categoria)
+                      .toList();
                 }
                 if (_estacion != null) {
-                  prendas =
-                      prendas.where((p) => p.estaciones.contains(_estacion)).toList();
+                  prendas = prendas
+                      .where((p) => p.estaciones.contains(_estacion))
+                      .toList();
                 }
                 if (_disponibilidad != null) {
                   prendas = prendas
@@ -200,16 +200,19 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
                       .toList();
                 }
                 if (_estilo != null) {
-                  prendas =
-                      prendas.where((p) => p.estilo == _estilo).toList();
+                  prendas = prendas.where((p) => p.estilo == _estilo).toList();
                 }
                 if (_colorFiltro != null) {
                   prendas = prendas
-                      .where((p) =>
-                          coloresParecidos(
-                              _colorFiltro!, colorDeHex(p.colorPrincipal)) ||
-                          coloresSecundariosDe(p.coloresSecundarios).any(
-                              (c) => coloresParecidos(_colorFiltro!, c)))
+                      .where(
+                        (p) =>
+                            coloresParecidos(
+                              _colorFiltro!,
+                              colorDeHex(p.colorPrincipal),
+                            ) ||
+                            coloresSecundariosDe(p.coloresSecundarios)
+                                .any((c) => coloresParecidos(_colorFiltro!, c)),
+                      )
                       .toList();
                 }
                 if (_texto.trim().isNotEmpty) {
@@ -220,9 +223,11 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
                   } else {
                     final t = _texto.trim().toLowerCase();
                     prendas = prendas
-                        .where((p) =>
-                            p.nombre.toLowerCase().contains(t) ||
-                            p.subcategoria.toLowerCase().contains(t))
+                        .where(
+                          (p) =>
+                              p.nombre.toLowerCase().contains(t) ||
+                              p.subcategoria.toLowerCase().contains(t),
+                        )
                         .toList();
                   }
                 }
@@ -233,8 +238,7 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
                 }
                 return GridView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
-                  gridDelegate:
-                      const SliverGridDelegateWithMaxCrossAxisExtent(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 200,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
@@ -353,8 +357,10 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [
-              Text('Ordenar por',
-                  style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                'Ordenar por',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
               const SizedBox(height: 8),
               RadioGroup<OrdenArmario>(
                 groupValue: _orden,
@@ -382,8 +388,10 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
                 ),
               ),
               const Divider(),
-              Text('Filtro por color',
-                  style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                'Filtro por color',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
@@ -393,10 +401,12 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
                     GestureDetector(
                       onTap: () {
                         Navigator.of(context).pop();
-                        setState(() =>
-                            _colorFiltro = _colorFiltro == colorDePaleta(valor)
-                                ? null
-                                : colorDePaleta(valor));
+                        setState(
+                          () => _colorFiltro =
+                              _colorFiltro == colorDePaleta(valor)
+                              ? null
+                              : colorDePaleta(valor),
+                        );
                       },
                       child: CirculoColor(
                         color: colorDePaleta(valor),
@@ -410,7 +420,8 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
                       final elegido = await showDialog<Color>(
                         context: context,
                         builder: (_) => DialogoPaleta(
-                          colorInicial: _colorFiltro ?? colorDePaleta(0xFF1976D2),
+                          colorInicial:
+                              _colorFiltro ?? colorDePaleta(0xFF1976D2),
                           titulo: 'Filtrar por un color exacto',
                         ),
                       );
@@ -441,37 +452,102 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
   }
 
   Widget _estadoVacio(ColorScheme esquema) {
-    final conFiltros = _texto.isNotEmpty ||
+    final conFiltros =
+        _texto.isNotEmpty ||
         _categoria != null ||
         _estacion != null ||
         _disponibilidad != null ||
         _estilo != null ||
         _colorFiltro != null;
+    final tokens = context.tokens;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              conFiltros ? Icons.search_off : Icons.checkroom,
-              size: 56,
-              color: esquema.onSurfaceVariant,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Container(
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: esquema.surface,
+              borderRadius: BorderRadius.circular(tokens.radioTarjetaGrande),
+              border: Border.all(
+                color: esquema.outlineVariant.withValues(alpha: 0.45),
+              ),
             ),
-            const SizedBox(height: 16),
-            Text(
-              conFiltros ? 'Sin resultados' : 'Tu armario está vacío',
-              style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 84,
+                  height: 84,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppTheme.champagne.withValues(alpha: 0.14),
+                    border: Border.all(
+                      color: AppTheme.champagne.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Icon(
+                    conFiltros ? Icons.search_off : Icons.checkroom,
+                    size: 38,
+                    color: AppTheme.champagne,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  conFiltros ? 'Sin resultados' : 'Tu armario está vacío',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  conFiltros
+                      ? 'Ninguna prenda coincide con estos filtros. '
+                            'Prueba a quitar alguno o busca de otra forma.'
+                      : 'Añade tu primera prenda con una foto: el modelo '
+                            'local reconocerá el tipo y el color sin conexión.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: esquema.onSurfaceVariant),
+                ),
+                const SizedBox(height: 20),
+                if (conFiltros)
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      _buscador.clear();
+                      setState(() {
+                        _texto = '';
+                        _interpretacion = FiltrosBusqueda();
+                        _categoria = null;
+                        _estacion = null;
+                        _disponibilidad = null;
+                        _estilo = null;
+                        _colorFiltro = null;
+                      });
+                    },
+                    icon: const Icon(Icons.filter_alt_off_outlined),
+                    label: const Text('Quitar filtros'),
+                  )
+                else ...[
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ItemFormScreen()),
+                    ),
+                    icon: const Icon(Icons.add_a_photo_outlined),
+                    label: const Text('Añadir prenda'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ImportarScreen()),
+                    ),
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: const Text('Importar fotografías'),
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              conFiltros
-                  ? 'Prueba a quitar algún filtro o a buscar de otra forma.'
-                  : 'Pulsa «Añadir prenda» o importa fotografías para empezar.',
-              textAlign: TextAlign.center,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -503,17 +579,16 @@ Future<void> _hojaDisponibilidad(
           const SizedBox(height: 4),
           for (final d in Disponibilidad.values)
             ListTile(
-              leading: Icon(
-                switch (d) {
-                  Disponibilidad.disponible => Icons.check_circle_outline,
-                  Disponibilidad.enUso => Icons.accessibility_new,
-                  Disponibilidad.lavandose => Icons.local_laundry_service,
-                  Disponibilidad.noDisponible => Icons.block,
-                },
-              ),
+              leading: Icon(switch (d) {
+                Disponibilidad.disponible => Icons.check_circle_outline,
+                Disponibilidad.enUso => Icons.accessibility_new,
+                Disponibilidad.lavandose => Icons.local_laundry_service,
+                Disponibilidad.noDisponible => Icons.block,
+              }),
               title: Text(d.etiqueta),
-              trailing:
-                  prenda.disponibilidad == d ? const Icon(Icons.check) : null,
+              trailing: prenda.disponibilidad == d
+                  ? const Icon(Icons.check)
+                  : null,
               onTap: () {
                 repo.cambiarDisponibilidad(prenda.id, d);
                 Navigator.of(context).pop();
@@ -525,11 +600,12 @@ Future<void> _hojaDisponibilidad(
               prenda.favorita ? Icons.favorite : Icons.favorite_outline,
               color: Theme.of(context).colorScheme.primary,
             ),
-            title: Text(prenda.favorita
-                ? 'Quitar de favoritas'
-                : 'Marcar como favorita'),
+            title: Text(
+              prenda.favorita ? 'Quitar de favoritas' : 'Marcar como favorita',
+            ),
             subtitle: const Text(
-                'El motor la priorizará en las recomendaciones'),
+              'El motor la priorizará en las recomendaciones',
+            ),
             onTap: () {
               repo.cambiarFavorita(prenda.id, !prenda.favorita);
               Navigator.of(context).pop();
@@ -542,25 +618,30 @@ Future<void> _hojaDisponibilidad(
                   ? Theme.of(context).colorScheme.error
                   : null,
             ),
-            title: Text(prenda.enDescarte
-                ? 'Volver a usar en recomendaciones'
-                : 'No encaja con mi estilo'),
-            subtitle: const Text(
-                'Excluida del motor; sigue en el armario'),
+            title: Text(
+              prenda.enDescarte
+                  ? 'Volver a usar en recomendaciones'
+                  : 'No encaja con mi estilo',
+            ),
+            subtitle: const Text('Excluida del motor; sigue en el armario'),
             onTap: () {
               repo.cambiarEnDescarte(prenda.id, !prenda.enDescarte);
               Navigator.of(context).pop();
             },
           ),
           ListTile(
-            leading: Icon(Icons.edit_outlined,
-                color: Theme.of(context).colorScheme.primary),
+            leading: Icon(
+              Icons.edit_outlined,
+              color: Theme.of(context).colorScheme.primary,
+            ),
             title: const Text('Editar ficha'),
             onTap: () {
               Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => ItemFormScreen(prendaId: prenda.id),
-              ));
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ItemFormScreen(prendaId: prenda.id),
+                ),
+              );
             },
           ),
           const SizedBox(height: 8),

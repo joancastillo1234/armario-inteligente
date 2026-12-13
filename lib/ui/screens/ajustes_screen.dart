@@ -2,6 +2,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/build_info.dart';
+import '../../core/theme/app_theme.dart';
+import '../../data/services/clasificador_local.dart';
 import '../../data/services/meteo_service.dart';
 import '../../data/services/reconocimiento_service.dart';
 import '../../domain/models/enums.dart';
@@ -34,6 +37,7 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
   bool _iaActivada = false;
   bool _iaVisible = false;
   bool _exportando = false;
+  bool _verificandoMotor = false;
   int _diasSinRepetir = 60;
   bool _cargandoAjustes = true;
 
@@ -115,6 +119,8 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
             _seccionCopiaSeguridad(),
             const SizedBox(height: 16),
             _seccionPrivacidad(),
+            const SizedBox(height: 16),
+            _seccionAcercaDe(),
             const SizedBox(height: 24),
           ],
         ),
@@ -518,9 +524,50 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
   }
 
   Widget _seccionIA() {
-    final endpointHttpInseguro = _endpoint.text.trim().startsWith('http://') &&
-        !(_endpoint.text.trim().startsWith('http://localhost') ||
-            _endpoint.text.trim().startsWith('http://127.0.0.1'));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _seccionMotorLocal(),
+        const SizedBox(height: 12),
+        _seccionProveedorExterno(),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------
+  // Motor local (primario)
+  // ---------------------------------------------------------------------
+
+  Widget _seccionMotorLocal() {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final info = ClasificadorLocal.info;
+    final estado = ClasificadorLocal.estado;
+    final diagnostico = ClasificadorLocal.diagnostico;
+    final ultimo = ClasificadorLocal.ultimoAnalisis;
+
+    final (icono, color, etiqueta) = switch (estado) {
+      EstadoMotorLocal.listo => (
+          Icons.check_circle,
+          const Color(0xFF2E7D32),
+          'Cargado y verificado'
+        ),
+      EstadoMotorLocal.cargando => (
+          Icons.hourglass_top,
+          cs.tertiary,
+          'Cargando…'
+        ),
+      EstadoMotorLocal.error => (
+          Icons.error,
+          cs.error,
+          'Error de carga'
+        ),
+      EstadoMotorLocal.noIniciado => (
+          Icons.power_settings_new,
+          cs.onSurfaceVariant,
+          'Sin inicializar'
+        ),
+    };
 
     return Card(
       child: Padding(
@@ -528,132 +575,357 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _tituloSeccion('Identificación con IA', Icons.auto_awesome),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Activar identificación de prendas'),
-              subtitle: const Text(
-                  'Al añadir una foto se analizará automáticamente. '
-                  'Requiere conexión (o un servicio local como Ollama).'),
-              value: _iaActivada,
-              onChanged: _cargandoAjustes
-                  ? null
-                  : (v) => setState(() => _iaActivada = v),
+            _tituloSeccion('Identificación en el dispositivo',
+                Icons.memory_outlined),
+            const SizedBox(height: 4),
+            Text(
+              'La clasificación de prendas se ejecuta íntegramente en el '
+              'teléfono con un modelo ONNX incluido en la app. No se envía '
+              'ninguna fotografía a Internet ni se necesita clave API.',
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
-            if (_iaActivada) ...[
-              const Text(
-                'La clave se guarda en el almacenamiento seguro del '
-                'sistema (cifrada), nunca en la base de datos ni en las '
-                'copias de seguridad.',
-                style: TextStyle(fontSize: 12),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: color.withValues(alpha: 0.35)),
               ),
-              const SizedBox(height: 8),
-              InputDecorator(
-                decoration: const InputDecoration(
-                  labelText: 'Proveedor preconfigurado',
-                  isDense: true,
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<PresetProveedor>(
-                    isExpanded: true,
-                    isDense: true,
-                    hint: const Text('Elegir un proveedor…'),
-                    items: [
-                      for (final pr in presetsProveedores)
-                        DropdownMenuItem(
-                            value: pr, child: Text(pr.nombre)),
-                    ],
-                    onChanged: (pr) {
-                      if (pr == null) return;
-                      setState(() {
-                        _endpoint.text = pr.endpoint;
-                        if (pr.modelo.isNotEmpty) _modelo.text = pr.modelo;
-                      });
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _endpoint,
-                decoration: const InputDecoration(
-                  labelText: 'Punto de acceso (endpoint)',
-                  isDense: true,
-                ),
-              ),
-              if (endpointHttpInseguro)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Row(
-                    children: [
-                      Icon(Icons.warning_amber_rounded,
-                          size: 15,
-                          color: Theme.of(context).colorScheme.error),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          'Endpoint sin cifrar (http): la foto y la clave '
-                          'viajarían en claro. Usa https salvo en tu '
-                          'propia red local.',
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: Theme.of(context).colorScheme.error),
-                        ),
+              child: Row(
+                children: [
+                  Icon(icono, color: color, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      etiqueta,
+                      style: tt.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: color,
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _modelo,
-                decoration: const InputDecoration(
-                  labelText: 'Modelo',
-                  hintText: 'Ej.: gpt-4o-mini',
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _clave,
-                obscureText: !_iaVisible,
-                decoration: InputDecoration(
-                  labelText: _claveGuardada.isEmpty
-                      ? 'Clave API'
-                      : 'Clave API (guardada: $_resumenClave)',
-                  isDense: true,
-                  helperText: _claveGuardada.isEmpty
-                      ? null
-                      : 'Deja vacío para conservar la clave actual.',
-                  suffixIcon: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_claveGuardada.isNotEmpty)
-                        IconButton(
-                          tooltip: 'Borrar clave guardada',
-                          icon: const Icon(Icons.key_off, size: 20),
-                          onPressed: _borrarClave,
-                        ),
-                      IconButton(
-                        icon: Icon(_iaVisible
-                            ? Icons.visibility_off
-                            : Icons.visibility),
-                        onPressed: () =>
-                            setState(() => _iaVisible = !_iaVisible),
-                      ),
-                    ],
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: cs.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                          color: cs.outlineVariant.withValues(alpha: 0.6)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.wifi_off, size: 13, color: cs.onSurfaceVariant),
+                        const SizedBox(width: 4),
+                        Text('sin conexión',
+                            style: tt.labelSmall
+                                ?.copyWith(color: cs.onSurfaceVariant)),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: _guardarIA,
-                icon: const Icon(Icons.save_outlined),
-                label: const Text('Guardar configuración de IA'),
+            ),
+            if (estado == EstadoMotorLocal.error &&
+                ClasificadorLocal.mensajeEstado != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                ClasificadorLocal.mensajeEstado!,
+                style: tt.bodySmall?.copyWith(color: cs.error),
               ),
             ],
+            const SizedBox(height: 12),
+            _filaDato('Modelo', info.nombre),
+            _filaDato('Arquitectura', info.arquitectura),
+            _filaDato('Origen', info.origen),
+            _filaDato('Licencia', info.licencia),
+            _filaDato('Tamaño', info.tamanoLegible),
+            _filaDato('Entrada', info.entrada),
+            _filaDato('Salida', info.salida),
+            _filaDato('Cuantización', info.cuantizacion),
+            _filaDato('SHA-256', info.sha256, mono: true),
+            if (ClasificadorLocal.ultimaInicializacion != null)
+              _filaDato('Inicializado',
+                  _formatearFecha(ClasificadorLocal.ultimaInicializacion!)),
+            if (diagnostico != null) ...[
+              const Divider(height: 20),
+              _filaDato(
+                'Diagnóstico',
+                diagnostico.ok
+                    ? 'OK · ${diagnostico.latencia.inMilliseconds} ms · '
+                        'vector ${diagnostico.dimensionSalida}'
+                    : 'Fallo · ${diagnostico.mensaje}',
+                color: diagnostico.ok ? null : cs.error,
+              ),
+            ],
+            if (ultimo != null) ...[
+              const SizedBox(height: 4),
+              _filaDato(
+                'Último análisis',
+                '${_capitalizar(ultimo.resultado)}'
+                '${ultimo.confianza == null ? '' : ' · '
+                    '${(ultimo.confianza! * 100).round()}%'}'
+                ' · ${ultimo.latencia.inMilliseconds} ms',
+              ),
+              _filaDato('Momento', _formatearFecha(ultimo.momento)),
+            ],
+            if (ClasificadorLocal.analisisTotales > 0)
+              _filaDato(
+                'Rendimiento',
+                '${ClasificadorLocal.analisisTotales} análisis · media '
+                '${ClasificadorLocal.latenciaMedia?.inMilliseconds ?? 0} ms',
+              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                FilledButton.icon(
+                  onPressed: _verificandoMotor ? null : _verificarMotor,
+                  icon: _verificandoMotor
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(estado == EstadoMotorLocal.listo
+                          ? Icons.verified_outlined
+                          : Icons.play_arrow),
+                  label: Text(estado == EstadoMotorLocal.listo
+                      ? 'Verificar de nuevo'
+                      : 'Inicializar y verificar'),
+                ),
+                const SizedBox(width: 8),
+                if (estado == EstadoMotorLocal.listo)
+                  Text(
+                    'Listo para identificar',
+                    style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Umbral de confianza: ${(ClasificadorLocal.umbralFiable * 100).round()}% '
+              'para sugerencias fiables. Por debajo se muestran hipótesis y '
+              'nunca se rellena la prenda como si fuera un acierto.',
+              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _verificarMotor() async {
+    setState(() => _verificandoMotor = true);
+    final diagnostico = await ClasificadorLocal.verificar();
+    if (!mounted) return;
+    setState(() => _verificandoMotor = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          diagnostico.ok
+              ? 'Motor local verificado en '
+                  '${diagnostico.latencia.inMilliseconds} ms.'
+              : 'El motor local falló: ${diagnostico.mensaje}',
+        ),
+      ),
+    );
+  }
+
+  Widget _filaDato(String etiqueta, String valor,
+      {bool mono = false, Color? color}) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 118,
+            child: Text(
+              etiqueta,
+              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              valor,
+              style: tt.bodySmall?.copyWith(
+                color: color ?? cs.onSurface,
+                fontFamily: mono ? 'monospace' : null,
+                fontSize: mono ? 10.5 : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatearFecha(DateTime d) {
+    String dos(int v) => v.toString().padLeft(2, '0');
+    return '${dos(d.day)}/${dos(d.month)}/${d.year} '
+        '${dos(d.hour)}:${dos(d.minute)}:${dos(d.second)}';
+  }
+
+  String _capitalizar(String s) =>
+      s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
+  // ---------------------------------------------------------------------
+  // Proveedor externo (avanzado, independiente)
+  // ---------------------------------------------------------------------
+
+  Widget _seccionProveedorExterno() {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final endpointHttpInseguro = _endpoint.text.trim().startsWith('http://') &&
+        !(_endpoint.text.trim().startsWith('http://localhost') ||
+            _endpoint.text.trim().startsWith('http://127.0.0.1'));
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        leading: const Icon(Icons.cloud_outlined),
+        title: const Text('Avanzado · proveedor externo'),
+        subtitle: const Text('Opcional. No interviene en la identificación '
+            'automática.'),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: cs.tertiaryContainer.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline,
+                    size: 18, color: cs.onTertiaryContainer),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'La app identifica siempre con el motor local. Esta '
+                    'configuración solo conserva credenciales de un proveedor '
+                    'externo para pruebas manuales: añadir una prenda nunca '
+                    'las usa ni envía fotos.',
+                    style: tt.labelSmall
+                        ?.copyWith(color: cs.onTertiaryContainer),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'La clave se guarda en el almacenamiento seguro del sistema '
+            '(cifrada), nunca en la base de datos ni en las copias.',
+            style: tt.labelSmall,
+          ),
+          const SizedBox(height: 8),
+          InputDecorator(
+            decoration: const InputDecoration(
+              labelText: 'Proveedor preconfigurado',
+              isDense: true,
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<PresetProveedor>(
+                isExpanded: true,
+                isDense: true,
+                hint: const Text('Elegir un proveedor…'),
+                items: [
+                  for (final pr in presetsProveedores)
+                    DropdownMenuItem(value: pr, child: Text(pr.nombre)),
+                ],
+                onChanged: (pr) {
+                  if (pr == null) return;
+                  setState(() {
+                    _endpoint.text = pr.endpoint;
+                    if (pr.modelo.isNotEmpty) _modelo.text = pr.modelo;
+                  });
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _endpoint,
+            decoration: const InputDecoration(
+              labelText: 'Punto de acceso (endpoint)',
+              isDense: true,
+            ),
+          ),
+          if (endpointHttpInseguro)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.warning_amber_rounded,
+                      size: 15, color: cs.error),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Endpoint sin cifrar (http): la foto y la clave '
+                      'viajarían en claro. Usa https salvo en tu '
+                      'propia red local.',
+                      style: TextStyle(fontSize: 11, color: cs.error),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _modelo,
+            decoration: const InputDecoration(
+              labelText: 'Modelo',
+              hintText: 'Ej.: gpt-4o-mini',
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _clave,
+            obscureText: !_iaVisible,
+            decoration: InputDecoration(
+              labelText: _claveGuardada.isEmpty
+                  ? 'Clave API'
+                  : 'Clave API (guardada: $_resumenClave)',
+              isDense: true,
+              helperText: _claveGuardada.isEmpty
+                  ? null
+                  : 'Deja vacío para conservar la clave actual.',
+              suffixIcon: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_claveGuardada.isNotEmpty)
+                    IconButton(
+                      tooltip: 'Borrar clave guardada',
+                      icon: const Icon(Icons.key_off, size: 20),
+                      onPressed: _borrarClave,
+                    ),
+                  IconButton(
+                    icon: Icon(_iaVisible
+                        ? Icons.visibility_off
+                        : Icons.visibility),
+                    onPressed: () =>
+                        setState(() => _iaVisible = !_iaVisible),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _guardarIA,
+            icon: const Icon(Icons.save_outlined),
+            label: const Text('Guardar proveedor externo'),
+          ),
+        ],
       ),
     );
   }
@@ -675,7 +947,9 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
         _clave.clear();
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Configuración de IA guardada.')),
+        const SnackBar(
+            content:
+                Text('Proveedor externo guardado (no se usa al identificar).')),
       );
     }
   }
@@ -704,13 +978,80 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
             const SizedBox(height: 8),
             const Text(
               'Todo tu inventario, fotografías e historial se guardan '
-              'únicamente en este dispositivo. Solo se envía a Internet lo '
-              'estrictamente necesario: la previsión del tiempo y, si '
-              'tienes la IA activada, las fotografías que añadas se envían '
-              'ÚNICAMENTE al proveedor que configures (nunca a ningún otro '
-              'servicio). Sin IA activada, ninguna foto sale del '
-              'dispositivo.',
+              'únicamente en este dispositivo. Las fotografías NUNCA salen '
+              'del teléfono: la identificación de prendas se ejecuta con el '
+              'modelo local incluido en la app. La única conexión habitual '
+              'es la previsión del tiempo. Un proveedor externo, si lo '
+              'configuras en Opciones avanzadas, no se usa automáticamente '
+              'ni recibe fotos al añadir prendas.',
               style: TextStyle(fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _seccionAcercaDe() {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppTheme.champagne.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(Icons.checkroom,
+                      color: AppTheme.champagne, size: 24),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'TEVISTO',
+                        style: tt.titleMedium?.copyWith(
+                          fontFamily: 'Outfit',
+                          letterSpacing: 2,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        'Armario inteligente · sin anuncios ni cuentas',
+                        style: tt.labelSmall
+                            ?.copyWith(color: cs.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 24),
+            _filaDato('Versión', BuildInfo.version),
+            _filaDato('Canal', BuildInfo.canal),
+            _filaDato('Commit', BuildInfo.commit, mono: true),
+            _filaDato('Rama', BuildInfo.rama, mono: true),
+            if (BuildInfo.fecha.isNotEmpty)
+              _filaDato('Compilado', BuildInfo.fecha),
+            _filaDato('Firma', BuildInfo.firma, mono: true),
+            if (BuildInfo.apkSha256.isNotEmpty)
+              _filaDato('APK SHA-256', BuildInfo.apkSha256, mono: true),
+            const SizedBox(height: 10),
+            Text(
+              'Toda la identificación y los datos viven en este dispositivo. '
+              'La app no crea cuentas, no muestra anuncios y no comparte tu '
+              'armario.',
+              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ],
         ),

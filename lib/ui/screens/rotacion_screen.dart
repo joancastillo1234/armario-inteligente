@@ -27,373 +27,151 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
   Widget build(BuildContext context) {
     final esquema = Theme.of(context).colorScheme;
 
-    return ListView(
-      padding: const EdgeInsets.all(12),
-      children: [
-        FutureBuilder<_Estadisticas>(
-          future: _calcular(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: CircularProgressIndicator(),
-                ),
-              );
-            }
-            final e = snapshot.data;
-            if (e == null) {
-              return const Text('No se pudieron calcular las estadísticas.');
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Resumen general con círculo de uso como en la referencia.
-                Card(
+    return Scaffold(
+      appBar: AppBar(title: const Text('Estad\u00edsticas')),
+      body: ListView(
+        padding: const EdgeInsets.all(12),
+        children: [
+          FutureBuilder<_Estadisticas>(
+            future: _calcular(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.donut_small),
-                            const SizedBox(width: 8),
-                            const Text('Estadísticas del armario',
+                    padding: EdgeInsets.all(32),
+                    child: CircularProgressIndicator(),
+                  ),
+                );
+              }
+              final e = snapshot.data;
+              if (e == null) {
+                return const Text('No se pudieron calcular las estadísticas.');
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Resumen general con círculo de uso como en la referencia.
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.donut_small),
+                              const SizedBox(width: 8),
+                              const Text('Estadísticas del armario',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16)),
+                              const Spacer(),
+                              Text(
+                                '${e.total} prendas',
                                 style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 16)),
-                            const Spacer(),
-                            Text(
-                              '${e.total} prendas',
-                              style: TextStyle(
-                                  color: esquema.onSurfaceVariant,
-                                  fontSize: 13),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        // Círculo grande de uso del armario (referencia: 87%).
-                        Row(
-                          children: [
-                            SizedBox(
-                              width: 110,
-                              height: 110,
-                              child: Stack(
-                                children: [
-                                  CircularProgressIndicator(
-                                    value: e.total == 0 ? 0 : e.usadas / e.total,
-                                    strokeWidth: 10,
-                                    backgroundColor: esquema.surfaceContainerHigh,
-                                    color: AppTheme.exito,
-                                  ),
-                                  Center(
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                    color: esquema.onSurfaceVariant,
+                                    fontSize: 13),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          // Círculo grande de uso del armario (referencia: 87%).
+                          Row(
+                            children: [
+                              SizedBox(
+                                width: 110,
+                                height: 110,
+                                child: Stack(
+                                  children: [
+                                    CircularProgressIndicator(
+                                      value: e.total == 0 ? 0 : e.usadas / e.total,
+                                      strokeWidth: 10,
+                                      backgroundColor: esquema.surfaceContainerHigh,
+                                      color: AppTheme.exito,
+                                    ),
+                                    Center(
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            '${(e.total == 0 ? 0 : e.usadas * 100 / e.total).round()}%',
+                                            style: const TextStyle(
+                                              fontFamily: 'Outfit',
+                                              fontWeight: FontWeight.w800,
+                                              fontSize: 26,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Uso del armario',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: esquema.onSurfaceVariant,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Row(
                                       children: [
+                                        Expanded(
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(8),
+                                            child: LinearProgressIndicator(
+                                              value: e.total == 0 ? 0 : e.usadas / e.total,
+                                              minHeight: 8,
+                                              backgroundColor: esquema.surfaceContainerHigh,
+                                              color: AppTheme.exito,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
                                         Text(
                                           '${(e.total == 0 ? 0 : e.usadas * 100 / e.total).round()}%',
                                           style: const TextStyle(
-                                            fontFamily: 'Outfit',
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 26,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          'Uso del armario',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: esquema.onSurfaceVariant,
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                              fontWeight: FontWeight.w600),
                                         ),
                                       ],
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: ClipRRect(
-                                          borderRadius: BorderRadius.circular(8),
-                                          child: LinearProgressIndicator(
-                                            value: e.total == 0 ? 0 : e.usadas / e.total,
-                                            minHeight: 8,
-                                            backgroundColor: esquema.surfaceContainerHigh,
-                                            color: AppTheme.exito,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Text(
-                                        '${(e.total == 0 ? 0 : e.usadas * 100 / e.total).round()}%',
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w600),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    '${e.sinEstrenar} sin estrenar',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: esquema.onSurfaceVariant,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    '${e.menosDeUnaSemana} usadas esta semana',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: esquema.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _datoResumen(
-                                '${e.outfitsDistintos}', 'outfits distintos'),
-                            _datoResumen(
-                                '${e.sinEstrenar}', 'sin estrenar'),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // Posibles duplicados: misma categoría, nombre y color
-                // parecidos. El usuario decide si son el mismo artículo.
-                if (e.duplicados.isNotEmpty) ...[
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.copy_all_rounded,
-                                  size: 18,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .secondary),
-                              const SizedBox(width: 8),
-                              Text('Posibles duplicados',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Prendas con nombre y color muy parecidos: '
-                            'revísalas por si son la misma.',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 6),
-                          for (final (a, b, s) in e.duplicados.take(5))
-                            ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.compare, size: 20),
-                              title: Text(
-                                '${a.nombre} ↔ ${b.nombre}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 13),
-                              ),
-                              subtitle: Text(
-                                  'semejanza ${(s * 100).round()}%',
-                                  style: const TextStyle(fontSize: 11)),
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      ItemFormScreen(prendaId: a.id),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-
-                // Lavandería: prendas marcadas como «Lavándose» con
-                // retorno rápido a disponible.
-                if (e.lavandose.isNotEmpty) ...[
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.local_laundry_service,
-                                  size: 18,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .secondary),
-                              const SizedBox(width: 8),
-                              Text('Lavandería',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          for (final p in e.lavandose)
-                            ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.check_circle_outline,
-                                  size: 20),
-                              title: Text(p.nombre,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 13)),
-                              subtitle: const Text('Lavándose',
-                                  style: TextStyle(fontSize: 11)),
-                              trailing: TextButton(
-                                onPressed: () async {
-                                  await ref
-                                      .read(itemRepoProvider)
-                                      .cambiarDisponibilidad(
-                                          p.id, Disponibilidad.disponible);
-                                  setState(() {});
-                                },
-                                child: const Text('Ya está limpia'),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-
-                // Filtros por categoría y temporada.
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    DropdownButton<Categoria?>(
-                      value: _categoria,
-                      hint: const Text('Todas las categorías'),
-                      items: [
-                        const DropdownMenuItem(
-                            value: null, child: Text('Todas las categorías')),
-                        for (final c in Categoria.values)
-                          DropdownMenuItem(value: c, child: Text(c.etiqueta)),
-                      ],
-                      onChanged: (c) => setState(() => _categoria = c),
-                    ),
-                    DropdownButton<Estacion?>(
-                      value: _estacion,
-                      hint: const Text('Todas las temporadas'),
-                      items: [
-                        const DropdownMenuItem(
-                            value: null, child: Text('Todas las temporadas')),
-                        for (final s in Estacion.values)
-                          DropdownMenuItem(
-                              value: s, child: Text(s.etiqueta)),
-                      ],
-                      onChanged: (s) => setState(() => _estacion = s),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                // Prendas sin estrenar.
-                if (e.sinEstrenarLista.isNotEmpty) ...[
-                  _tituloLista(
-                      'Sin estrenar', Icons.new_releases_outlined,
-                      conteo: e.sinEstrenarLista.length),
-                  _filaPrendas(e.sinEstrenarLista),
-                ],
-
-                // Menos usadas.
-                if (e.menosUsadas.isNotEmpty) ...[
-                  _tituloLista('Las menos usadas', Icons.trending_down,
-                      conteo: e.menosUsadas.length),
-                  _filaPrendas(e.menosUsadas),
-                ],
-
-                // Mucho tiempo sin usar.
-                if (e.sinUsarHaceMucho.isNotEmpty) ...[
-                  _tituloLista('Hace mucho que no se usan', Icons.schedule,
-                      conteo: e.sinUsarHaceMucho.length),
-                  _filaPrendas(e.sinUsarHaceMucho),
-                ],
-
-                // Las más usadas: útil para detectar concentración de uso.
-                if (e.masUsadas.isNotEmpty) ...[
-                  _tituloLista('Las que más usas', Icons.trending_up,
-                      conteo: e.masUsadas.take(8).length),
-                  _filaPrendas(e.masUsadas.take(8).toList()),
-                ],
-
-                // Colores predominantes del armario.
-                if (e.coloresPredominantes.isNotEmpty) ...[
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.palette_outlined,
-                                  size: 18,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .secondary),
-                              const SizedBox(width: 8),
-                              Text('Colores predominantes',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 10,
-                            runSpacing: 6,
-                            children: [
-                              for (final entrada
-                                  in e.coloresPredominantes)
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    CirculoColor(
-                                      color: colorDeNombre(entrada.key) ??
-                                          Colors.grey,
-                                      tamano: 18,
-                                    ),
-                                    const SizedBox(width: 4),
+                                    const SizedBox(height: 8),
                                     Text(
-                                        '${entrada.key} (${entrada.value})',
-                                        style: const TextStyle(
-                                            fontSize: 12)),
+                                      '${e.sinEstrenar} sin estrenar',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: esquema.onSurfaceVariant,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      '${e.menosDeUnaSemana} usadas esta semana',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: esquema.onSurfaceVariant,
+                                      ),
+                                    ),
                                   ],
                                 ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              _datoResumen(
+                                  '${e.outfitsDistintos}', 'outfits distintos'),
+                              _datoResumen(
+                                  '${e.sinEstrenar}', 'sin estrenar'),
                             ],
                           ),
                         ],
@@ -401,27 +179,252 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                ],
-
-                if (e.sinEstrenarLista.isEmpty &&
-                    e.menosUsadas.isEmpty &&
-                    e.total == 0)
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text(
-                        'Añade prendas al armario para ver aquí cómo de '
-                        'bien estás aprovechando tu ropa.',
-                        textAlign: TextAlign.center,
+  
+                  // Posibles duplicados: misma categoría, nombre y color
+                  // parecidos. El usuario decide si son el mismo artículo.
+                  if (e.duplicados.isNotEmpty) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.copy_all_rounded,
+                                    size: 18,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .secondary),
+                                const SizedBox(width: 8),
+                                Text('Posibles duplicados',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Prendas con nombre y color muy parecidos: '
+                              'revísalas por si son la misma.',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            const SizedBox(height: 6),
+                            for (final (a, b, s) in e.duplicados.take(5))
+                              ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.compare, size: 20),
+                                title: Text(
+                                  '${a.nombre} ↔ ${b.nombre}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                                subtitle: Text(
+                                    'semejanza ${(s * 100).round()}%',
+                                    style: const TextStyle(fontSize: 11)),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        ItemFormScreen(prendaId: a.id),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                  ],
+  
+                  // Lavandería: prendas marcadas como «Lavándose» con
+                  // retorno rápido a disponible.
+                  if (e.lavandose.isNotEmpty) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.local_laundry_service,
+                                    size: 18,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .secondary),
+                                const SizedBox(width: 8),
+                                Text('Lavandería',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            for (final p in e.lavandose)
+                              ListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.check_circle_outline,
+                                    size: 20),
+                                title: Text(p.nombre,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 13)),
+                                subtitle: const Text('Lavándose',
+                                    style: TextStyle(fontSize: 11)),
+                                trailing: TextButton(
+                                  onPressed: () async {
+                                    await ref
+                                        .read(itemRepoProvider)
+                                        .cambiarDisponibilidad(
+                                            p.id, Disponibilidad.disponible);
+                                    setState(() {});
+                                  },
+                                  child: const Text('Ya está limpia'),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+  
+                  // Filtros por categoría y temporada.
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      DropdownButton<Categoria?>(
+                        value: _categoria,
+                        hint: const Text('Todas las categorías'),
+                        items: [
+                          const DropdownMenuItem(
+                              value: null, child: Text('Todas las categorías')),
+                          for (final c in Categoria.values)
+                            DropdownMenuItem(value: c, child: Text(c.etiqueta)),
+                        ],
+                        onChanged: (c) => setState(() => _categoria = c),
+                      ),
+                      DropdownButton<Estacion?>(
+                        value: _estacion,
+                        hint: const Text('Todas las temporadas'),
+                        items: [
+                          const DropdownMenuItem(
+                              value: null, child: Text('Todas las temporadas')),
+                          for (final s in Estacion.values)
+                            DropdownMenuItem(
+                                value: s, child: Text(s.etiqueta)),
+                        ],
+                        onChanged: (s) => setState(() => _estacion = s),
+                      ),
+                    ],
                   ),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 24),
-      ],
+                  const SizedBox(height: 8),
+  
+                  // Prendas sin estrenar.
+                  if (e.sinEstrenarLista.isNotEmpty) ...[
+                    _tituloLista(
+                        'Sin estrenar', Icons.new_releases_outlined,
+                        conteo: e.sinEstrenarLista.length),
+                    _filaPrendas(e.sinEstrenarLista),
+                  ],
+  
+                  // Menos usadas.
+                  if (e.menosUsadas.isNotEmpty) ...[
+                    _tituloLista('Las menos usadas', Icons.trending_down,
+                        conteo: e.menosUsadas.length),
+                    _filaPrendas(e.menosUsadas),
+                  ],
+  
+                  // Mucho tiempo sin usar.
+                  if (e.sinUsarHaceMucho.isNotEmpty) ...[
+                    _tituloLista('Hace mucho que no se usan', Icons.schedule,
+                        conteo: e.sinUsarHaceMucho.length),
+                    _filaPrendas(e.sinUsarHaceMucho),
+                  ],
+  
+                  // Las más usadas: útil para detectar concentración de uso.
+                  if (e.masUsadas.isNotEmpty) ...[
+                    _tituloLista('Las que más usas', Icons.trending_up,
+                        conteo: e.masUsadas.take(8).length),
+                    _filaPrendas(e.masUsadas.take(8).toList()),
+                  ],
+  
+                  // Colores predominantes del armario.
+                  if (e.coloresPredominantes.isNotEmpty) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.palette_outlined,
+                                    size: 18,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .secondary),
+                                const SizedBox(width: 8),
+                                Text('Colores predominantes',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 6,
+                              children: [
+                                for (final entrada
+                                    in e.coloresPredominantes)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      CirculoColor(
+                                        color: colorDeNombre(entrada.key) ??
+                                            Colors.grey,
+                                        tamano: 18,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                          '${entrada.key} (${entrada.value})',
+                                          style: const TextStyle(
+                                              fontSize: 12)),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+  
+                  if (e.sinEstrenarLista.isEmpty &&
+                      e.menosUsadas.isEmpty &&
+                      e.total == 0)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text(
+                          'Añade prendas al armario para ver aquí cómo de '
+                          'bien estás aprovechando tu ropa.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
     );
   }
 
