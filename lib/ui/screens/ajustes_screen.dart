@@ -240,9 +240,15 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
       children: [
         Icon(icono, size: 20),
         const SizedBox(width: 8),
-        Text(texto,
+        Expanded(
+          child: Text(
+            texto,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style:
-                const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
       ],
     );
   }

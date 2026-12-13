@@ -166,42 +166,56 @@ class SeccionOutfitDiario extends ConsumerWidget {
         const SizedBox(height: 8),
         // Valoraciones: alimentan el aprendizaje local del motor.
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            TextButton.icon(
-              onPressed: () async {
-                await notificador.valorar(ValoracionOutfit.gusto);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text(
-                          'Guardado: recomendaré combinaciones parecidas.')));
-                }
-              },
-              icon: const Icon(Icons.favorite_outline, size: 18),
-              label: const Text('Me gusta', style: TextStyle(fontSize: 12)),
+            Expanded(
+              child: TextButton.icon(
+                onPressed: () async {
+                  await notificador.valorar(ValoracionOutfit.gusto);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text(
+                            'Guardado: recomendaré combinaciones parecidas.')));
+                  }
+                },
+                icon: const Icon(Icons.favorite_outline, size: 18),
+                label: const Text('Me gusta',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12)),
+              ),
             ),
-            TextButton.icon(
-              onPressed: () async {
-                await notificador.valorar(ValoracionOutfit.disgusto);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text(
-                          'Guardado: evitaré combinaciones parecidas.')));
-                }
-              },
-              icon: const Icon(Icons.thumb_down_outlined, size: 18),
-              label: const Text('No me gusta', style: TextStyle(fontSize: 12)),
+            Expanded(
+              child: TextButton.icon(
+                onPressed: () async {
+                  await notificador.valorar(ValoracionOutfit.disgusto);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text(
+                            'Guardado: evitaré combinaciones parecidas.')));
+                  }
+                },
+                icon: const Icon(Icons.thumb_down_outlined, size: 18),
+                label: const Text('No me gusta',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12)),
+              ),
             ),
-            TextButton.icon(
-              onPressed: () async {
-                await notificador.valorar(ValoracionOutfit.cambiado);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text('Guardado: lo tendré en cuenta.')));
-                }
-              },
-              icon: const Icon(Icons.swap_horiz, size: 18),
-              label: const Text('Cambié algo', style: TextStyle(fontSize: 12)),
+            Expanded(
+              child: TextButton.icon(
+                onPressed: () async {
+                  await notificador.valorar(ValoracionOutfit.cambiado);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        content: Text('Guardado: lo tendré en cuenta.')));
+                  }
+                },
+                icon: const Icon(Icons.swap_horiz, size: 18),
+                label: const Text('Cambié algo',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12)),
+              ),
             ),
           ],
         ),

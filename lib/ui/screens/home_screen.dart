@@ -232,15 +232,19 @@ class HomeScreen extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          'Conjunto recomendado',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                fontFamily: 'Outfit',
-                                fontWeight: FontWeight.w700,
-                              ),
+                        Expanded(
+                          child: Text(
+                            'Conjunto recomendado',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  fontFamily: 'Outfit',
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         GestureDetector(
                           onTap: () => _hojaMarcarPrenda(context),
                           child: Row(
@@ -566,7 +570,13 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 Icon(Icons.cloud_off_outlined),
                 SizedBox(width: 8),
-                Text('Meteorología no disponible'),
+                Expanded(
+                  child: Text(
+                    'Meteorología no disponible',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 8),
