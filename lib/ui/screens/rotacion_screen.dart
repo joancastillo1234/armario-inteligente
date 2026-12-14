@@ -61,11 +61,17 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
                             children: [
                               const Icon(Icons.donut_small),
                               const SizedBox(width: 8),
-                              const Text('Estadísticas del armario',
-                                  style: TextStyle(
+                              Expanded(
+                                child: Text(
+                                  'Resumen del armario',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
                                       fontWeight: FontWeight.w600,
-                                      fontSize: 16)),
-                              const Spacer(),
+                                      fontSize: 16),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
                               Text(
                                 '${e.total} prendas',
                                 style: TextStyle(
@@ -86,7 +92,8 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
                                     CircularProgressIndicator(
                                       value: e.total == 0 ? 0 : e.usadas / e.total,
                                       strokeWidth: 10,
-                                      backgroundColor: esquema.surfaceContainerHigh,
+                                      backgroundColor: esquema.onSurface
+                                          .withValues(alpha: 0.12),
                                       color: AppTheme.exito,
                                     ),
                                     Center(
@@ -122,56 +129,26 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(8),
-                                            child: LinearProgressIndicator(
-                                              value: e.total == 0 ? 0 : e.usadas / e.total,
-                                              minHeight: 8,
-                                              backgroundColor: esquema.surfaceContainerHigh,
-                                              color: AppTheme.exito,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Text(
-                                          '${(e.total == 0 ? 0 : e.usadas * 100 / e.total).round()}%',
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w600),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
+                                    _lineaDato(
+                                      context,
+                                      Icons.fiber_new_outlined,
                                       '${e.sinEstrenar} sin estrenar',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: esquema.onSurfaceVariant,
-                                      ),
                                     ),
-                                    const SizedBox(height: 6),
-                                    Text(
+                                    const SizedBox(height: 9),
+                                    _lineaDato(
+                                      context,
+                                      Icons.event_available_outlined,
                                       '${e.menosDeUnaSemana} usadas esta semana',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: esquema.onSurfaceVariant,
-                                      ),
+                                    ),
+                                    const SizedBox(height: 9),
+                                    _lineaDato(
+                                      context,
+                                      Icons.checkroom_outlined,
+                                      '${e.outfitsDistintos} outfits distintos',
                                     ),
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              _datoResumen(
-                                  '${e.outfitsDistintos}', 'outfits distintos'),
-                              _datoResumen(
-                                  '${e.sinEstrenar}', 'sin estrenar'),
                             ],
                           ),
                         ],
@@ -292,32 +269,35 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
                     const SizedBox(height: 12),
                   ],
   
-                  // Filtros por categoría y temporada.
+                  // Filtros por categoría y temporada, como píldoras.
                   Wrap(
                     spacing: 8,
+                    runSpacing: 8,
                     children: [
-                      DropdownButton<Categoria?>(
-                        value: _categoria,
-                        hint: const Text('Todas las categorías'),
-                        items: [
+                      _pildoraFiltro<Categoria?>(
+                        context,
+                        valor: _categoria,
+                        etiqueta: 'Todas las categorías',
+                        elementos: [
                           const DropdownMenuItem(
                               value: null, child: Text('Todas las categorías')),
                           for (final c in Categoria.values)
                             DropdownMenuItem(value: c, child: Text(c.etiqueta)),
                         ],
-                        onChanged: (c) => setState(() => _categoria = c),
+                        alCambiar: (c) => setState(() => _categoria = c),
                       ),
-                      DropdownButton<Estacion?>(
-                        value: _estacion,
-                        hint: const Text('Todas las temporadas'),
-                        items: [
+                      _pildoraFiltro<Estacion?>(
+                        context,
+                        valor: _estacion,
+                        etiqueta: 'Todas las temporadas',
+                        elementos: [
                           const DropdownMenuItem(
                               value: null, child: Text('Todas las temporadas')),
                           for (final s in Estacion.values)
                             DropdownMenuItem(
                                 value: s, child: Text(s.etiqueta)),
                         ],
-                        onChanged: (s) => setState(() => _estacion = s),
+                        alCambiar: (s) => setState(() => _estacion = s),
                       ),
                     ],
                   ),
@@ -493,7 +473,7 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
 
   Widget _filaPrendas(List<Prenda> prendas) {
     return SizedBox(
-      height: 170,
+      height: 176,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: prendas.length,
@@ -501,7 +481,7 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
         itemBuilder: (context, i) {
           final p = prendas[i];
           return SizedBox(
-            width: 120,
+            width: 132,
             child: PrendaCard(
               prenda: p,
               onTap: () => Navigator.of(context).push(MaterialPageRoute(
@@ -514,14 +494,71 @@ class _RotacionScreenState extends ConsumerState<RotacionScreen> {
     );
   }
 
-  Widget _datoResumen(String valor, String etiqueta) {
-    return Column(
+  Widget _lineaDato(BuildContext context, IconData icono, String texto) {
+    final esquema = Theme.of(context).colorScheme;
+    return Row(
       children: [
-        Text(valor,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-        Text(etiqueta,
-            style: const TextStyle(fontSize: 11), textAlign: TextAlign.center),
+        Icon(icono, size: 16, color: AppTheme.exito),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            texto,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.2,
+              color: esquema.onSurfaceVariant,
+            ),
+          ),
+        ),
       ],
+    );
+  }
+
+  /// Filtro desplegable con aspecto de píldora (como la referencia).
+  Widget _pildoraFiltro<T>(
+    BuildContext context, {
+    required T valor,
+    required String etiqueta,
+    required List<DropdownMenuItem<T>> elementos,
+    required ValueChanged<T?> alCambiar,
+  }) {
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final esquema = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.only(left: 14, right: 6),
+      decoration: BoxDecoration(
+        color: oscuro ? AppTheme.chipInactivo : const Color(0xFFF1EDE6),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: oscuro ? AppTheme.borde : Colors.black.withValues(alpha: 0.06),
+        ),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          value: valor,
+          hint: Text(
+            etiqueta,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: esquema.onSurfaceVariant,
+            ),
+          ),
+          icon: Icon(Icons.keyboard_arrow_down,
+              size: 18, color: esquema.onSurfaceVariant),
+          dropdownColor: oscuro ? AppTheme.superficie : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: esquema.onSurface,
+          ),
+          items: elementos,
+          onChanged: alCambiar,
+        ),
+      ),
     );
   }
 

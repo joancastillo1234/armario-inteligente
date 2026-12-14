@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
 import '../../data/services/analisis_prenda_service.dart';
@@ -199,7 +200,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(enEdicion ? 'Editar prenda' : 'Nueva prenda'),
+          title: Text(enEdicion ? _existente!.nombre : 'Nueva prenda'),
+          actions: [
+            if (enEdicion)
+              IconButton(
+                tooltip:
+                    _favorita ? 'Quitar de favoritas' : 'Marcar como favorita',
+                onPressed: () => setState(() => _favorita = !_favorita),
+                icon: Icon(
+                  _favorita ? Icons.favorite : Icons.favorite_border,
+                  color: _favorita ? AppTheme.melocoton : null,
+                ),
+              ),
+          ],
         ),
         body: _cargando
             ? const Center(child: CircularProgressIndicator())
@@ -213,6 +226,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                       children: [
                     _seccionFoto(),
                     const SizedBox(height: 16),
+                    if (enEdicion) ...[
+                      _resumenDetalles(context),
+                      const SizedBox(height: 16),
+                    ],
                     _tarjeta('Identificación', Icons.label_outline, [
                       TextFormField(
                         controller: _nombre,
@@ -705,6 +722,145 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     );
   }
 
+  /// Resumen de la ficha: temporada, estilo, formalidad y colores reales.
+  /// No inventa campos: solo muestra lo que ya tiene la prenda.
+  Widget _resumenDetalles(BuildContext context) {
+    final esquema = Theme.of(context).colorScheme;
+    final temporadas = _estaciones.length == Estacion.values.length
+        ? 'Todas'
+        : Estacion.values
+            .where(_estaciones.contains)
+            .map((e) => e.etiqueta)
+            .join(' · ');
+
+    return _tarjeta('Detalles', Icons.info_outline, [
+      _filaResumen(
+        context,
+        icono: Icons.wb_sunny_outlined,
+        etiqueta: 'Temporada',
+        valor: temporadas.isEmpty ? 'Sin definir' : temporadas,
+      ),
+      const SizedBox(height: 8),
+      _filaResumen(
+        context,
+        icono: Icons.style_outlined,
+        etiqueta: 'Estilo',
+        valor: '${_estilo.etiqueta} · formalidad ${_formalidad.round()}/5',
+      ),
+      if (_material.text.trim().isNotEmpty) ...[
+        const SizedBox(height: 8),
+        _filaResumen(
+          context,
+          icono: Icons.texture,
+          etiqueta: 'Material',
+          valor: _material.text.trim(),
+        ),
+      ],
+      const SizedBox(height: 14),
+      Text('Colores', style: Theme.of(context).textTheme.labelMedium),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        children: [
+          for (final c in [_colorPrincipal, ..._secundarios])
+            Tooltip(
+              message: hexDeColor(c),
+              child: CirculoColor(color: c, tamano: 26),
+            ),
+        ],
+      ),
+      if (_detalles.text.trim().isNotEmpty) ...[
+        const SizedBox(height: 14),
+        Text('Notas', style: Theme.of(context).textTheme.labelMedium),
+        const SizedBox(height: 4),
+        Text(
+          _detalles.text.trim(),
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: esquema.onSurfaceVariant),
+        ),
+      ],
+    ]);
+  }
+
+  Widget _filaResumen(
+    BuildContext context, {
+    required IconData icono,
+    required String etiqueta,
+    required String valor,
+  }) {
+    final esquema = Theme.of(context).colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icono, size: 17, color: esquema.onSurfaceVariant),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 92,
+          child: Text(
+            etiqueta,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: esquema.onSurfaceVariant,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            valor,
+            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _chipFicha(String texto, IconData icono, {Color? colorPunto}) {
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final esquema = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: oscuro ? AppTheme.chipInactivo : const Color(0xFFF1EDE6),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: oscuro ? AppTheme.borde : Colors.black.withValues(alpha: 0.06),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (colorPunto != null)
+            Container(
+              width: 11,
+              height: 11,
+              decoration: BoxDecoration(
+                color: colorPunto,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.5),
+                  width: 1,
+                ),
+              ),
+            )
+          else
+            Icon(icono, size: 13, color: esquema.onSurfaceVariant),
+          const SizedBox(width: 5),
+          Text(
+            texto,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: esquema.onSurface,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _seccionFoto() {
     final ruta = _rutaEfectivaFoto;
     final oscuro = Theme.of(context).brightness == Brightness.dark;
@@ -718,7 +874,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
               GestureDetector(
                 onTap: () => _elegirFoto(false),
                 child: Container(
-                  height: 260,
+                  height: 286,
                   width: double.infinity,
                   color: Theme.of(context)
                       .colorScheme
@@ -802,6 +958,26 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                   ),
                 ),
             ],
+          ),
+          // Chips editoriales de la ficha (categoría, color, material).
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _chipFicha(_categoria.etiqueta, Icons.checkroom),
+                if (nombreDeColor(_colorPrincipal) != null)
+                  _chipFicha(
+                    nombreDeColor(_colorPrincipal)!,
+                    Icons.circle,
+                    colorPunto: _colorPrincipal,
+                  ),
+                if (_material.text.trim().isNotEmpty)
+                  _chipFicha(_material.text.trim(), Icons.texture),
+                _chipFicha(_estilo.etiqueta, Icons.style_outlined),
+              ],
+            ),
           ),
           // Resultado del análisis local: éxito, confianza baja o error.
           ..._bannerAnalisis(context),

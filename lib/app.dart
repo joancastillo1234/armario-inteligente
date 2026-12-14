@@ -17,7 +17,8 @@ class TevistoApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.clara,
       darkTheme: AppTheme.oscura,
-      themeMode: ThemeMode.system,
+      // Dirección de arte de referencia: dark luxury editorial.
+      themeMode: ThemeMode.dark,
       locale: const Locale('es', 'ES'),
       builder: (context, child) => MediaQuery.withClampedTextScaling(
         // El diseño editorial tolera hasta un 20 % de escalado de texto sin

@@ -247,16 +247,18 @@ class _IntroduccionAvatar extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(24),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: oscuro
-                  ? const [Color(0xFF1B1512), Color(0xFF0F0D0B)]
-                  : const [Color(0xFFF6EFE5), Color(0xFFEADDC9)],
+                  ? const [Color(0xFF1E2026), Color(0xFF14161A)]
+                  : const [Color(0xFFFFFFFF), Color(0xFFF6F2EC)],
             ),
             border: Border.all(
-              color: AppTheme.champagne.withValues(alpha: 0.22),
+              color: oscuro
+                  ? AppTheme.borde
+                  : AppTheme.champagne.withValues(alpha: 0.22),
             ),
           ),
           child: Column(

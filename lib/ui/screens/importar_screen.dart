@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
 import '../../data/services/analisis_prenda_service.dart';
@@ -111,6 +112,278 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
     if (mounted) setState(() => _total = total);
   }
 
+  /// Visor de escaneado de la referencia: fotografía de la prenda en curso,
+  /// esquinas de encuadre en melocotón, progreso y características ya
+  /// detectadas por el modelo local.
+  Widget _visorEscaner(
+    BuildContext context, {
+    required bool enProceso,
+    required int listas,
+  }) {
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final item = _pendientes.isEmpty ? null : _pendientes.first;
+    final foto = item?.fotoPath;
+    final tieneFoto = foto != null && foto.isNotEmpty;
+    final progreso =
+        _pendientes.isEmpty ? 0.0 : (listas / _pendientes.length).clamp(0.0, 1.0);
+
+    final detectadas = <String>[];
+    if (item != null && item.estado != EstadoPendiente.esperando) {
+      if (item.categoria != Categoria.otrosComplementos) {
+        detectadas.add(item.categoria.etiqueta);
+      }
+      final color = nombreDeColor(item.principal);
+      if (color != null) detectadas.add(color);
+      if (item.material.trim().isNotEmpty) detectadas.add(item.material.trim());
+      if (item.estilo != Estilo.casual) detectadas.add(item.estilo.etiqueta);
+    }
+
+    return Container(
+      height: 232,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: const Color(0xFF191B20),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: oscuro ? AppTheme.borde : Colors.black.withValues(alpha: 0.08),
+        ),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (tieneFoto)
+            Image.file(
+              File(foto),
+              fit: BoxFit.cover,
+              cacheWidth: 900,
+              errorBuilder: (_, _, _) => _fondoVisor(),
+            )
+          else
+            _fondoVisor(),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.25),
+                  Colors.black.withValues(alpha: 0.55),
+                  Colors.black.withValues(alpha: 0.82),
+                ],
+                stops: const [0.0, 0.55, 1.0],
+              ),
+            ),
+          ),
+          Positioned.fill(child: _marcoEscaner()),
+          Positioned(
+            top: 12,
+            right: 12,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppTheme.melocoton.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: AppTheme.melocoton.withValues(alpha: 0.45),
+                ),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.auto_awesome, size: 12, color: AppTheme.melocoton),
+                  SizedBox(width: 4),
+                  Text(
+                    'IA local',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.melocoton,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            left: 18,
+            right: 18,
+            top: enProceso ? 70 : 82,
+            child: Column(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppTheme.melocoton.withValues(alpha: 0.18),
+                    border: Border.all(
+                      color: AppTheme.melocoton.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.center_focus_strong,
+                    size: 22,
+                    color: AppTheme.melocoton,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  enProceso
+                      ? 'Analizando tu prenda...'
+                      : tieneFoto
+                      ? 'Prenda lista para revisar'
+                      : 'Encuadra la prenda',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Outfit',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                if (enProceso) ...[
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: progreso,
+                      minHeight: 4,
+                      backgroundColor: Colors.white.withValues(alpha: 0.14),
+                      valueColor:
+                          const AlwaysStoppedAnimation(AppTheme.melocoton),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (detectadas.isNotEmpty)
+            Positioned(
+              left: 14,
+              right: 14,
+              bottom: 12,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Características detectadas:',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white70,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      for (final texto in detectadas.take(3))
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.18),
+                            ),
+                          ),
+                          child: Text(
+                            texto,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _fondoVisor() {
+    return Container(
+      color: const Color(0xFF191B20),
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.checkroom,
+        size: 72,
+        color: AppTheme.melocoton.withValues(alpha: 0.18),
+      ),
+    );
+  }
+
+  /// Esquinas de encuadre del escáner (trazo fino melocotón).
+  Widget _marcoEscaner() {
+    Widget esquina({
+      required Alignment alignment,
+      required BorderRadius radius,
+      required Border border,
+    }) {
+      return Align(
+        alignment: alignment,
+        child: Container(
+          width: 28,
+          height: 28,
+          margin: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: border,
+          ),
+        ),
+      );
+    }
+
+    const color = AppTheme.melocoton;
+    return IgnorePointer(
+      child: Stack(
+        children: [
+          esquina(
+            alignment: Alignment.topLeft,
+            radius: const BorderRadius.only(topLeft: Radius.circular(8)),
+            border: const Border(
+              top: BorderSide(color: color, width: 2),
+              left: BorderSide(color: color, width: 2),
+            ),
+          ),
+          esquina(
+            alignment: Alignment.topRight,
+            radius: const BorderRadius.only(topRight: Radius.circular(8)),
+            border: const Border(
+              top: BorderSide(color: color, width: 2),
+              right: BorderSide(color: color, width: 2),
+            ),
+          ),
+          esquina(
+            alignment: Alignment.bottomLeft,
+            radius: const BorderRadius.only(bottomLeft: Radius.circular(8)),
+            border: const Border(
+              bottom: BorderSide(color: color, width: 2),
+              left: BorderSide(color: color, width: 2),
+            ),
+          ),
+          esquina(
+            alignment: Alignment.bottomRight,
+            radius: const BorderRadius.only(bottomRight: Radius.circular(8)),
+            border: const Border(
+              bottom: BorderSide(color: color, width: 2),
+              right: BorderSide(color: color, width: 2),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final esquema = Theme.of(context).colorScheme;
@@ -120,7 +393,7 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Importar fotografías',
+          'Añadir prenda',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontFamily: 'Outfit',
                 fontWeight: FontWeight.w700,
@@ -130,80 +403,40 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: esquema.primaryContainer.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: esquema.outline.withValues(alpha: 0.10),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.photo_library, size: 20),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'Importar fotografías',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(
-                                          fontFamily: 'Outfit',
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Cada foto se optimiza automáticamente y se '
-                              'detectan sus colores y atributos.',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                      color: esquema.onSurfaceVariant),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
+                _visorEscaner(context, enProceso: enProceso, listas: listas),
+                const SizedBox(height: 14),
                 Row(
                   children: [
                     Expanded(
                       child: FilledButton.icon(
                         onPressed: enProceso ? null : _elegirFotos,
-                        icon: const Icon(Icons.photo_library),
-                        label: const Text('Elegir fotografías'),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 14),
+                        ),
+                        icon: const Icon(Icons.photo_library, size: 18),
+                        label: const Text(
+                          'Elegir fotos',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                     if (Platform.isAndroid) ...[
                       const SizedBox(width: 8),
-                      FilledButton.tonalIcon(
+                      OutlinedButton.icon(
                         onPressed: enProceso ? null : _hacerFoto,
-                        icon: const Icon(Icons.photo_camera),
+                        icon: const Icon(Icons.photo_camera, size: 18),
                         label: const Text('Cámara'),
                       ),
                     ],
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
                   'Prendas en el armario: $_total de 1 000.',
                   style: Theme.of(context).textTheme.bodySmall,

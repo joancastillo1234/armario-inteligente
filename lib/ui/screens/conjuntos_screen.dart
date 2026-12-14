@@ -31,17 +31,21 @@ class _ConjuntosScreenState extends ConsumerState<ConjuntosScreen> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: context.tokens.anchoContenido),
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
           children: [
-            SegmentedButton<int>(
-              segments: [
-                for (final (i, nombre) in _nombres.indexed)
-                  ButtonSegment(value: i, label: Text(nombre)),
-              ],
-              selected: {_pestana},
-              showSelectedIcon: false,
-              onSelectionChanged: (seleccion) =>
-                  setState(() => _pestana = seleccion.first),
+            Text(
+              'Conjuntos',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontFamily: 'Outfit',
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                  ),
+            ),
+            const SizedBox(height: 12),
+            _PestanasPildora(
+              nombres: _nombres,
+              seleccionada: _pestana,
+              alElegir: (i) => setState(() => _pestana = i),
             ),
             const SizedBox(height: 16),
             switch (_pestana) {
@@ -288,6 +292,75 @@ class _Favoritos extends ConsumerWidget {
             );
           },
         );
+  }
+}
+
+// --------------------------- Pestañas píldora ----------------------------
+
+/// Pestañas segmentadas de la referencia: contenedor píldora pizarra y la
+/// pestaña activa en melocotón sólido con texto oscuro.
+class _PestanasPildora extends StatelessWidget {
+  const _PestanasPildora({
+    required this.nombres,
+    required this.seleccionada,
+    required this.alElegir,
+  });
+
+  final List<String> nombres;
+  final int seleccionada;
+  final ValueChanged<int> alElegir;
+
+  @override
+  Widget build(BuildContext context) {
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final esquema = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: oscuro ? AppTheme.superficieAlt : const Color(0xFFF1EDE6),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: oscuro ? AppTheme.borde : Colors.black.withValues(alpha: 0.06),
+        ),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < nombres.length; i++)
+            Expanded(
+              child: InkWell(
+                onTap: () => alElegir(i),
+                borderRadius: BorderRadius.circular(999),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: seleccionada == i
+                        ? AppTheme.melocoton
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    nombres[i],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Outfit',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: seleccionada == i
+                          ? const Color(0xFF1A1512)
+                          : esquema.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

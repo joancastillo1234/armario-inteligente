@@ -104,6 +104,15 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Text(
+              'Perfil',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontFamily: 'Outfit',
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                  ),
+            ),
+            const SizedBox(height: 12),
             _cabeceraPerfil(context, ref),
             const SizedBox(height: 16),
             _seccionAccesos(context),
@@ -138,11 +147,10 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: (oscuro ? Colors.white : Colors.brown)
-            .withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(22),
+        color: oscuro ? AppTheme.superficie : Colors.white,
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: (oscuro ? Colors.white : Colors.brown).withValues(alpha: 0.08),
+          color: oscuro ? AppTheme.borde : const Color(0xFFE6E0D6),
         ),
       ),
       child: Row(
@@ -197,7 +205,7 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
           ListTile(
             leading: const Icon(Icons.accessibility_new),
             title: const Text('Mi avatar'),
-            subtitle: const Text('Medidas corporales y tallas'),
+            subtitle: const Text('Medidas y tallas'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const AvatarScreen()),
@@ -223,8 +231,8 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.donut_small_outlined),
-            title: const Text('Estadísticas de rotación'),
-            subtitle: const Text('Uso, sin estrenar y duplicados'),
+            title: const Text('Estadísticas'),
+            subtitle: const Text('Uso, estreno y rotación'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const RotacionScreen()),

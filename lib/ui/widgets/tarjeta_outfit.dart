@@ -76,11 +76,13 @@ class TarjetaOutfit extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: oscuro
-              ? const [Color(0xFF33271B), Color(0xFF241C13)]
-              : const [Color(0xFFF6E7D0), Color(0xFFEFD9BA)],
+              ? const [Color(0xFF1E2026), Color(0xFF14161A)]
+              : const [Color(0xFFFFFFFF), Color(0xFFF6F2EC)],
         ),
         border: Border.all(
-          color: (oscuro ? Colors.white : Colors.brown).withValues(alpha: 0.08),
+          color: oscuro
+              ? AppTheme.borde
+              : Colors.black.withValues(alpha: 0.06),
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -112,9 +114,7 @@ class TarjetaOutfit extends StatelessWidget {
                                 .textTheme
                                 .bodySmall
                                 ?.copyWith(
-                                    color: oscuro
-                                        ? const Color(0xFFC9B9A2)
-                                        : const Color(0xFF6B5A42)),
+                                    color: esquema.onSurfaceVariant),
                           ),
                       ],
                     ),
@@ -124,11 +124,15 @@ class TarjetaOutfit extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: (oscuro
-                                ? Colors.black
-                                : Colors.white)
-                            .withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(20),
+                        color: oscuro
+                            ? AppTheme.chipInactivo
+                            : const Color(0xFFF1EDE6),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: oscuro
+                              ? AppTheme.borde
+                              : Colors.black.withValues(alpha: 0.06),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -186,9 +190,15 @@ class TarjetaOutfit extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: (oscuro ? Colors.white : Colors.brown)
-                            .withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(20),
+                        color: oscuro
+                            ? AppTheme.chipInactivo
+                            : const Color(0xFFF1EDE6),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: oscuro
+                              ? AppTheme.borde
+                              : Colors.black.withValues(alpha: 0.05),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -287,7 +297,9 @@ class TarjetaOutfit extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: (oscuro ? const Color(0xFF4A2E1A) : const Color(0xFFF3E6D2)),
+                  color: oscuro
+                      ? AppTheme.superficieAlt
+                      : const Color(0xFFF3E6D2),
                   borderRadius: BorderRadius.circular(tokens.radioCampo),
                   border: Border.all(
                     color: AppTheme.champagneOscuro.withValues(alpha: 0.45),

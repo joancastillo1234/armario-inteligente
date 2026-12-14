@@ -2,28 +2,48 @@ import 'package:material_ui/material_ui.dart';
 
 /// Sistema de diseño de TEVISTO.
 ///
-/// Dirección artística: **noir cálido** — negro casi puro con temperatura
-/// de moda, champagne como color de marca, fotografía protagonista y
-/// tipografía geométrica única (Outfit) con Inter para el cuerpo.
+/// Dirección artística: **dark luxury editorial fashion tech** — negro
+/// profundo `#111215`, superficies pizarra `#1E2026`, borde sutil `#282B33`,
+/// acento melocotón/arena `#DFB28D` (botones, pestañas activas, badges),
+/// éxito aguamarina `#00D2B4` (progreso y confirmaciones), texto blanco y
+/// gris frío `#8E95A2`. Tarjetas con radio 16-20 px, botones y chips en
+/// cápsula, iconografía de trazo fino y fotografías de catálogo protagonistas.
 ///
 /// Voz tipográfica:
 /// - **Outfit**: titulares, cifras y etiquetas destacadas (marca).
 /// - **Inter**: cuerpo de texto y microinformación.
-///
-/// Verde de éxito reservado a confirmaciones (registro del día, datos
-/// verificados); champagne no se usa para errores ni avisos.
 abstract final class AppTheme {
-  /// Color de marca: champagne cálido (versión clara del acento).
-  static const Color champagne = Color(0xFFE5BE93);
+  /// Fondo principal (negro profundo con temperatura).
+  static const Color fondo = Color(0xFF111215);
 
-  /// Champagne tostado: versión con contraste AA sobre fondos claros.
-  static const Color champagneOscuro = Color(0xFF96632F);
+  /// Superficie de tarjetas y contenedores.
+  static const Color superficie = Color(0xFF1E2026);
 
-  /// Latón: acento editorial para destacados (cifras, líneas, iconos).
-  static const Color laton = Color(0xFF9C7A3C);
+  /// Tarjeta alternativa / campos (slate ligeramente más claro).
+  static const Color superficieAlt = Color(0xFF1C1E23);
 
-  /// Confirmaciones y datos verificados.
-  static const Color exito = Color(0xFF4CAF7D);
+  /// Borde sutil de tarjetas e inputs (1 px, blanco al 4 %).
+  static const Color borde = Color(0xFF282B33);
+
+  /// Chip o píldora inactiva.
+  static const Color chipInactivo = Color(0xFF24272F);
+
+  /// Acento primario: melocotón/arena (CTA, tabs activas, badges).
+  static const Color melocoton = Color(0xFFDFB28D);
+
+  /// Versión viva del acento para brillos y gradientes.
+  static const Color melocotonVivo = Color(0xFFE5AC82);
+
+  /// Éxito y progreso: aguamarina.
+  static const Color exito = Color(0xFF00D2B4);
+
+  /// Texto secundario (subtítulos, descripciones).
+  static const Color textoSecundario = Color(0xFF8E95A2);
+
+  /// Alias retrocompatibles hacia el nuevo sistema de color.
+  static const Color champagne = melocoton;
+  static const Color champagneOscuro = Color(0xFF9A6538);
+  static const Color laton = Color(0xFFB27A3E);
 
   /// Tokens no color del sistema, disponibles vía ThemeExtension.
   static const AppTokens tokens = AppTokens();
@@ -31,7 +51,7 @@ abstract final class AppTheme {
   static ThemeData _base(Brightness brillo) {
     final oscuro = brillo == Brightness.dark;
 
-    final semilla = oscuro ? champagne : champagneOscuro;
+    final semilla = oscuro ? melocoton : melocotonVivo;
     final esquema = ColorScheme.fromSeed(
       seedColor: semilla,
       brightness: brillo,
@@ -39,29 +59,37 @@ abstract final class AppTheme {
 
     final texto = ThemeData(brightness: brillo).textTheme;
 
-    // Editorial cálido: marfil/piedra en claro; tinta con temperatura en
-    // oscuro (nunca negro puro ni azul).
-    final fondo = oscuro ? const Color(0xFF161310) : const Color(0xFFF5F1EA);
-    final superficie = oscuro ? const Color(0xFF1E1B16) : const Color(0xFFFDFBF7);
+    // Dark luxury: negro profundo con acento arena. La variante clara
+    // deriva del mismo acento manteniendo la misma estructura.
+    final fondo = oscuro ? AppTheme.fondo : const Color(0xFFF6F2EC);
+    final superficie = oscuro ? AppTheme.superficie : const Color(0xFFFFFFFF);
     final esquemaAjustado = esquema.copyWith(
-      primary: oscuro ? champagne : laton,
-      onPrimary: oscuro ? const Color(0xFF2A1B08) : Colors.white,
-      primaryContainer:
-          oscuro ? const Color(0xFF4A3620) : const Color(0xFFF1E4CE),
+      primary: oscuro ? melocoton : const Color(0xFFB27A3E),
+      onPrimary: oscuro ? const Color(0xFF1A1512) : Colors.white,
+      primaryContainer: oscuro ? const Color(0xFF3A2A1D) : const Color(0xFFF4E2CC),
       onPrimaryContainer:
-          oscuro ? const Color(0xFFF6E4CD) : const Color(0xFF3A2A12),
-      secondary: esquema.secondary,
+          oscuro ? const Color(0xFFF7E7D5) : const Color(0xFF2E1F0E),
+      secondary: oscuro ? exito : const Color(0xFF008A76),
+      onSecondary: oscuro ? const Color(0xFF002A24) : Colors.white,
+      secondaryContainer:
+          oscuro ? const Color(0xFF0E3A33) : const Color(0xFFC7F2EA),
+      onSecondaryContainer:
+          oscuro ? const Color(0xFFBFF5EB) : const Color(0xFF0A2A24),
       surface: superficie,
       surfaceContainerLowest: superficie,
-      surfaceContainerLow: oscuro ? const Color(0xFF242019) : const Color(0xFFF9F6F0),
+      surfaceContainerLow:
+          oscuro ? const Color(0xFF191B20) : const Color(0xFFFBFAF7),
       surfaceContainer:
-          oscuro ? const Color(0xFF2B271F) : const Color(0xFFEFE9DF),
+          oscuro ? const Color(0xFF1E2026) : const Color(0xFFF1EDE6),
       surfaceContainerHigh:
-          oscuro ? const Color(0xFF332E25) : const Color(0xFFEAE2D4),
-      onSurface: oscuro ? const Color(0xFFF1EAE0) : const Color(0xFF241F1A),
+          oscuro ? const Color(0xFF262932) : const Color(0xFFEAE4DA),
+      onSurface: oscuro ? const Color(0xFFF3F4F6) : const Color(0xFF1C1917),
       onSurfaceVariant:
-          oscuro ? const Color(0xFFC9BFB2) : const Color(0xFF5D554A),
-      outline: oscuro ? const Color(0xFF8C8377) : const Color(0xFF83796C),
+          oscuro ? textoSecundario : const Color(0xFF6B655C),
+      outline: oscuro ? borde : const Color(0xFF9A9188),
+      outlineVariant:
+          oscuro ? const Color(0xFF2E313A) : const Color(0xFFE0D9CE),
+      surfaceTint: oscuro ? melocoton : const Color(0xFFB27A3E),
     );
 
     // Voz de marca para titulares y cifras (tipo editorial display).
@@ -82,20 +110,21 @@ abstract final class AppTheme {
       fontFamily: 'Inter',
       extensions: [tokens],
       textTheme: texto.copyWith(
-        displayLarge: marca(texto.displayLarge, peso: FontWeight.w700,
+        displayLarge: marca(texto.displayLarge, peso: FontWeight.w800,
             tamano: 56),
-        displayMedium: marca(texto.displayMedium, peso: FontWeight.w700,
+        displayMedium: marca(texto.displayMedium, peso: FontWeight.w800,
             tamano: 44),
-        displaySmall: marca(texto.displaySmall, peso: FontWeight.w700,
-            tamano: 38),
+        displaySmall: marca(texto.displaySmall, peso: FontWeight.w800,
+            tamano: 34),
         headlineLarge: marca(texto.headlineLarge, peso: FontWeight.w700,
-            tamano: 30),
-        headlineMedium: marca(texto.headlineMedium, tamano: 26),
+            tamano: 28),
+        headlineMedium: marca(texto.headlineMedium, peso: FontWeight.w700,
+            tamano: 24),
         headlineSmall: marca(texto.headlineSmall, peso: FontWeight.w700,
-            tamano: 22),
-        titleLarge: marca(texto.titleLarge, peso: FontWeight.w700, tamano: 19),
-        titleMedium: marca(texto.titleMedium, tamano: 16),
-        titleSmall: marca(texto.titleSmall)
+            tamano: 20),
+        titleLarge: marca(texto.titleLarge, peso: FontWeight.w700, tamano: 22),
+        titleMedium: marca(texto.titleMedium, peso: FontWeight.w600, tamano: 17),
+        titleSmall: marca(texto.titleSmall, peso: FontWeight.w600, tamano: 14)
             ?.copyWith(letterSpacing: 0, color: esquemaAjustado.onSurface),
         bodyLarge: texto.bodyLarge?.copyWith(height: 1.5),
         bodyMedium: texto.bodyMedium?.copyWith(height: 1.5),
@@ -130,8 +159,8 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(tokens.radioTarjeta),
           side: BorderSide(
-            color: (oscuro ? Colors.white : Colors.black)
-                .withValues(alpha: oscuro ? 0.10 : 0.08),
+            color: oscuro ? borde : const Color(0xFFE2DCD1),
+            width: 1,
           ),
         ),
         margin: EdgeInsets.zero,
@@ -142,15 +171,24 @@ abstract final class AppTheme {
           foregroundColor: esquemaAjustado.onPrimary,
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(tokens.radioBoton)),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          textStyle: const TextStyle(
+              fontFamily: 'Outfit',
+              fontWeight: FontWeight.w700,
+              fontSize: 15,
+              letterSpacing: 0.2),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(tokens.radioBoton)),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           side: BorderSide(color: esquemaAjustado.outline.withValues(alpha: 0.5)),
+          textStyle: const TextStyle(
+              fontFamily: 'Outfit',
+              fontWeight: FontWeight.w600,
+              fontSize: 15),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -163,14 +201,25 @@ abstract final class AppTheme {
         ),
         filled: true,
         fillColor: oscuro
-            ? Colors.white.withValues(alpha: 0.05)
+            ? const Color(0xFF191B20)
             : Colors.black.withValues(alpha: 0.03),
       ),
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(tokens.radioChip)),
-        side: BorderSide(color: esquemaAjustado.outline.withValues(alpha: 0.4)),
-        labelStyle: const TextStyle(fontSize: 12.5),
+        side: BorderSide(
+            color: oscuro
+                ? borde
+                : Colors.black.withValues(alpha: 0.08)),
+        backgroundColor: oscuro ? chipInactivo : const Color(0xFFF1EDE6),
+        selectedColor: oscuro ? const Color(0xFF3A2A1D) : const Color(0xFFF4E2CC),
+        checkmarkColor: oscuro ? melocoton : const Color(0xFFB27A3E),
+        labelStyle: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: esquemaAjustado.onSurface,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       snackBarTheme: const SnackBarThemeData(
           behavior: SnackBarBehavior.floating),
@@ -241,9 +290,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
   const AppTokens({
     this.radioTarjeta = 18,
     this.radioTarjetaGrande = 26,
-    this.radioBoton = 14,
+    this.radioBoton = 999,
     this.radioCampo = 14,
-    this.radioChip = 10,
+    this.radioChip = 999,
     this.radioDialogo = 24,
     this.radioPildora = 20,
     this.espaciadoXs = 4,

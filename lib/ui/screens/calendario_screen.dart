@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../data/repositories/outfit_repository.dart';
 import '../../data/services/meteo_service.dart';
 import '../../domain/models/enums.dart';
@@ -62,7 +63,20 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
 
         return Column(
           children: [
-            const SizedBox(height: 4),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Calendario',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                      ),
+                ),
+              ),
+            ),
             Card(
               margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
               child: TableCalendar<ConjuntoDeDia>(
@@ -86,35 +100,90 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
                     setState(() => _formato = formato),
                 availableGestures: AvailableGestures.all,
                 calendarBuilders: CalendarBuilders<ConjuntoDeDia>(
-                  headerTitleBuilder: (context, dia) => Text(
-                    DateFormat('MMMM yyyy', 'es').format(dia).toUpperCase(),
-                    style: TextStyle(
-                      fontFamily: 'Outfit',
-                      fontWeight: FontWeight.w700,
-                      fontSize: 17,
-                      letterSpacing: 0.6,
-                      color: esquema.onSurface,
-                    ),
-                  ),
+                  headerTitleBuilder: (context, dia) {
+                    final mes = DateFormat('MMMM yyyy', 'es').format(dia);
+                    return Text(
+                      mes[0].toUpperCase() + mes.substring(1),
+                      style: TextStyle(
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                        letterSpacing: -0.2,
+                        color: esquema.onSurface,
+                      ),
+                    );
+                  },
                 ),
-                headerStyle: const HeaderStyle(
+                headerStyle: HeaderStyle(
                   formatButtonVisible: true,
                   titleCentered: true,
                   formatButtonShowsNext: false,
+                  formatButtonTextStyle: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: esquema.onSurfaceVariant,
+                  ),
                   formatButtonDecoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(20)),
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF24272F)
+                        : const Color(0xFFF1EDE6),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppTheme.borde
+                          : Colors.black.withValues(alpha: 0.06),
+                    ),
+                  ),
+                  leftChevronIcon: Icon(Icons.chevron_left,
+                      size: 20, color: esquema.onSurfaceVariant),
+                  rightChevronIcon: Icon(Icons.chevron_right,
+                      size: 20, color: esquema.onSurfaceVariant),
+                ),
+                daysOfWeekStyle: DaysOfWeekStyle(
+                  weekdayStyle: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: esquema.onSurfaceVariant,
+                  ),
+                  weekendStyle: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: esquema.onSurfaceVariant,
                   ),
                 ),
                 calendarStyle: CalendarStyle(
+                  outsideDaysVisible: false,
+                  defaultTextStyle: TextStyle(
+                    fontSize: 13,
+                    color: esquema.onSurface,
+                  ),
+                  weekendTextStyle: TextStyle(
+                    fontSize: 13,
+                    color: esquema.onSurfaceVariant,
+                  ),
                   todayDecoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer,
+                    color: AppTheme.melocoton.withValues(alpha: 0.22),
                     shape: BoxShape.circle,
+                  ),
+                  todayTextStyle: TextStyle(
+                    color: esquema.primary,
+                    fontWeight: FontWeight.w700,
                   ),
                   selectedDecoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary,
+                    color: AppTheme.melocoton,
                     shape: BoxShape.circle,
                   ),
-                  markerSize: 6,
+                  selectedTextStyle: const TextStyle(
+                    color: Color(0xFF1A1512),
+                    fontWeight: FontWeight.w800,
+                  ),
+                  markerDecoration: BoxDecoration(
+                    color: AppTheme.exito,
+                    shape: BoxShape.circle,
+                  ),
+                  markersMaxCount: 2,
+                  markerSize: 5,
+                  cellMargin: const EdgeInsets.all(3),
                 ),
               ),
             ),
@@ -122,30 +191,8 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(12),
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          DateFormat(
-                            'EEEE, d \'de\' MMMM',
-                            'es',
-                          ).format(claveSeleccionada),
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                fontFamily: 'Outfit',
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: () =>
-                            setState(() => _diaSeleccionado = DateTime.now()),
-                        icon: const Icon(Icons.today, size: 16),
-                        label: const Text('Hoy'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
+                  _tarjetaDia(context, claveSeleccionada),
+                  const SizedBox(height: 10),
                   if (_planificando)
                     const Card(
                       child: Padding(
@@ -185,6 +232,65 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
           ],
         );
       },
+    );
+  }
+
+  /// Tarjeta del día seleccionado con el rótulo «Hoy, 3 de diciembre».
+  Widget _tarjetaDia(BuildContext context, DateTime dia) {
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final esquema = Theme.of(context).colorScheme;
+    final esHoy = DateUtils.isSameDay(dia, DateTime.now());
+    final fecha = DateFormat('d \'de\' MMMM', 'es').format(dia);
+    final diaSemana = DateFormat('EEEE', 'es').format(dia);
+    final titulo = esHoy
+        ? 'Hoy, $fecha'
+        : '${diaSemana[0].toUpperCase()}${diaSemana.substring(1)}, $fecha';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: oscuro ? AppTheme.superficie : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: oscuro ? AppTheme.borde : Colors.black.withValues(alpha: 0.06),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: AppTheme.melocoton.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              esHoy ? Icons.wb_sunny_outlined : Icons.event_outlined,
+              size: 18,
+              color: AppTheme.melocoton,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              titulo,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontFamily: 'Outfit',
+                    fontWeight: FontWeight.w700,
+                    color: esquema.onSurface,
+                  ),
+            ),
+          ),
+          if (!esHoy)
+            TextButton(
+              onPressed: () =>
+                  setState(() => _diaSeleccionado = DateTime.now()),
+              child: const Text('Hoy', style: TextStyle(fontSize: 12)),
+            ),
+        ],
+      ),
     );
   }
 

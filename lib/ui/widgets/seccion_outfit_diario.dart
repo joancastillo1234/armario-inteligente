@@ -168,8 +168,11 @@ class SeccionOutfitDiario extends ConsumerWidget {
         Row(
           children: [
             Expanded(
-              child: TextButton.icon(
-                onPressed: () async {
+              child: _botonValoracion(
+                context,
+                icono: Icons.favorite_outline,
+                texto: 'Me gusta',
+                alPulsar: () async {
                   await notificador.valorar(ValoracionOutfit.gusto);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -177,16 +180,14 @@ class SeccionOutfitDiario extends ConsumerWidget {
                             'Guardado: recomendaré combinaciones parecidas.')));
                   }
                 },
-                icon: const Icon(Icons.favorite_outline, size: 18),
-                label: const Text('Me gusta',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12)),
               ),
             ),
             Expanded(
-              child: TextButton.icon(
-                onPressed: () async {
+              child: _botonValoracion(
+                context,
+                icono: Icons.thumb_down_outlined,
+                texto: 'No me gusta',
+                alPulsar: () async {
                   await notificador.valorar(ValoracionOutfit.disgusto);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -194,32 +195,57 @@ class SeccionOutfitDiario extends ConsumerWidget {
                             'Guardado: evitaré combinaciones parecidas.')));
                   }
                 },
-                icon: const Icon(Icons.thumb_down_outlined, size: 18),
-                label: const Text('No me gusta',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12)),
               ),
             ),
             Expanded(
-              child: TextButton.icon(
-                onPressed: () async {
+              child: _botonValoracion(
+                context,
+                icono: Icons.swap_horiz,
+                texto: 'Cambié algo',
+                alPulsar: () async {
                   await notificador.valorar(ValoracionOutfit.cambiado);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                         content: Text('Guardado: lo tendré en cuenta.')));
                   }
                 },
-                icon: const Icon(Icons.swap_horiz, size: 18),
-                label: const Text('Cambié algo',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12)),
               ),
             ),
           ],
         ),
       ],
+    );
+  }
+  /// Botón de valoración con etiqueta flexible: los textos largos se
+  /// recortan sin desbordar en pantallas estrechas.
+  Widget _botonValoracion(
+    BuildContext context, {
+    required IconData icono,
+    required String texto,
+    required Future<void> Function() alPulsar,
+  }) {
+    return TextButton(
+      onPressed: alPulsar,
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        minimumSize: const Size(0, 40),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icono, size: 17),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              texto,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11.5),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

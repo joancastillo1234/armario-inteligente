@@ -72,26 +72,51 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
         _colorFiltro != null;
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => const ItemFormScreen())),
-        icon: const Icon(Icons.add),
-        label: const Text('Añadir prenda'),
-      ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 2),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Mi Armario',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontFamily: 'Outfit',
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
+                    ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: Row(
               children: [
                 Expanded(
                   child: TextField(
                     controller: _buscador,
                     decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
-                      hintText:
-                          'Busca: «camiseta azul», «ropa frío», «deportivo»…',
+                      prefixIcon: const Icon(Icons.search, size: 20),
+                      hintText: 'Buscar prendas…',
                       isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(999),
+                        borderSide: BorderSide(
+                          color: esquema.outline.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(999),
+                        borderSide: BorderSide(
+                          color: esquema.outline.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      filled: true,
+                      fillColor: Theme.of(context).brightness == Brightness.dark
+                          ? AppTheme.chipInactivo
+                          : const Color(0xFFF1EDE6),
                       suffixIcon: _texto.isNotEmpty
                           ? IconButton(
                               icon: const Icon(Icons.clear, size: 20),
@@ -108,15 +133,9 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
                     onChanged: _cambiarTexto,
                   ),
                 ),
+                const SizedBox(width: 8),
                 IconButton(
-                  tooltip: 'Importar fotografías',
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const ImportarScreen()),
-                  ),
-                  icon: const Icon(Icons.photo_library_outlined),
-                ),
-                IconButton(
-                  tooltip: 'Ordenar y filtrar',
+                  tooltip: 'Filtrar y ordenar',
                   onPressed: () => _hojaOrden(context),
                   icon: Badge(
                     isLabelVisible: hayFiltros,
@@ -236,28 +255,67 @@ class _ArmarioScreenState extends ConsumerState<ArmarioScreen> {
                 if (prendas.isEmpty) {
                   return _estadoVacio(esquema);
                 }
-                return GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 200,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.78,
-                  ),
-                  itemCount: prendas.length,
-                  itemBuilder: (context, i) {
-                    final prenda = prendas[i];
-                    return PrendaCard(
-                      prenda: prenda,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ItemFormScreen(prendaId: prenda.id),
-                        ),
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 12, 2),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              prendas.length == 1
+                                  ? '1 prenda'
+                                  : '${prendas.length} prendas',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(
+                                    fontFamily: 'Outfit',
+                                    fontWeight: FontWeight.w700,
+                                    color: esquema.onSurface,
+                                  ),
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => _hojaOrden(context),
+                            icon: const Icon(Icons.swap_vert, size: 16),
+                            label: const Text(
+                              'Ordenar',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ],
                       ),
-                      onLongPress: () =>
-                          _hojaDisponibilidad(context, ref, prenda),
-                    );
-                  },
+                    ),
+                    Expanded(
+                      child: GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        gridDelegate:
+                            const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 220,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: 0.78,
+                        ),
+                        itemCount: prendas.length,
+                        itemBuilder: (context, i) {
+                          final prenda = prendas[i];
+                          return PrendaCard(
+                            prenda: prenda,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    ItemFormScreen(prendaId: prenda.id),
+                              ),
+                            ),
+                            onLongPress: () =>
+                                _hojaDisponibilidad(context, ref, prenda),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 );
               },
             ),

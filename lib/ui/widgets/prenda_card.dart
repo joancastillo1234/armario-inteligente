@@ -139,14 +139,14 @@ class PrendaCard extends StatelessWidget {
                 children: [
                   Text(
                     prenda.nombre,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
                       fontFamily: 'Outfit',
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
-                      height: 1.15,
+                      height: 1.1,
                       shadows: [
                         Shadow(color: Colors.black, blurRadius: 6),
                       ],
