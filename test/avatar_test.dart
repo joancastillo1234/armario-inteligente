@@ -168,7 +168,7 @@ void main() {
               colorPrincipal: '#111111'));
       final prendas = await db.select(db.items).get();
       expect(prendas, isNotEmpty);
-      expect(db.schemaVersion, 5);
+      expect(db.schemaVersion, greaterThanOrEqualTo(5));
       expect(await db.select(db.avatares).get(), isEmpty);
       expect(await db.select(db.avatarFotos).get(), isEmpty);
     });

@@ -186,6 +186,24 @@ void main() {
           await (db.select(db.items)..where((t) => t.id.equals(id)))
               .getSingle();
       expect(nueva.manga, 'sin manga');
+
+      // v6 (aditiva): columnas de sastrería/capas vacías en datos antiguos,
+      // propietario nulo (herencia local) y tablas de cuentas creadas.
+      expect(camisa.propietarioId, isNull);
+      expect(camisa.nivelCapa, isNull);
+      expect(camisa.estructura, isNull);
+      expect(camisa.origenAtributos, isNull);
+      expect(camisa.confianzaAtributos, isNull);
+      expect(nueva.propietarioId, isNull);
+      expect(await db.select(db.usuarios).get(), isEmpty);
+      expect(await db.select(db.perfiles).get(), isEmpty);
+      expect(await db.select(db.sesiones).get(), isEmpty);
+      expect(await db.select(db.sincronizaciones).get(), isEmpty);
+      expect(
+        (await db.select(db.items).get()).length,
+        3,
+        reason: 'La migración v6 no elimina ni duplica prendas',
+      );
     } finally {
       await db.close();
     }

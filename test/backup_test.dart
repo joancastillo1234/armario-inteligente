@@ -327,4 +327,81 @@ void main() {
         .toList();
     expect(restos, isEmpty);
   });
+
+  group('Copia automática mensual', () {
+    test('No crea nada si la opción está desactivada', () async {
+      final ruta = await servicio.backupMensualAutomaticoSiToca(
+        ahora: DateTime(2026, 12, 16, 9),
+      );
+      expect(ruta, isNull);
+    });
+
+    test('Crea una sola copia por mes y la registra en ajustes', () async {
+      await db.into(db.ajustes).insertOnConflictUpdate(
+            AjustesCompanion.insert(
+              clave: CopiaSeguridadService.claveBackupMensualActivado,
+              valor: 'true',
+            ),
+          );
+      final diciembre = await servicio.backupMensualAutomaticoSiToca(
+        ahora: DateTime(2026, 12, 16, 9),
+      );
+      expect(diciembre, isNotNull);
+      expect(File(diciembre!).existsSync(), isTrue);
+      expect(File(diciembre).path, endsWith('.zip'));
+
+      // El mismo mes no vuelve a crear otra.
+      final repetida = await servicio.backupMensualAutomaticoSiToca(
+        ahora: DateTime(2026, 12, 28, 20),
+      );
+      expect(repetida, isNull);
+
+      final fila = await (db.select(db.ajustes)
+            ..where((t) =>
+                t.clave.equals(CopiaSeguridadService.claveUltimoBackupMensual)))
+          .getSingle();
+      expect(fila.valor, '2026-12');
+
+      // El mes siguiente sí crea una nueva copia.
+      final enero = await servicio.backupMensualAutomaticoSiToca(
+        ahora: DateTime(2027, 1, 1, 0, 5),
+      );
+      expect(enero, isNotNull);
+      expect(enero, isNot(diciembre));
+      expect(File(enero!).existsSync(), isTrue);
+    });
+
+    test('El ZIP mensual se puede restaurar en otro dispositivo', () async {
+      await db.into(db.items).insert(
+            ItemsCompanion.insert(
+              nombre: 'Abrigo camel',
+              categoria: Categoria.abrigos,
+              colorPrincipal: '#C09A62',
+            ),
+          );
+      await db.into(db.ajustes).insertOnConflictUpdate(
+            AjustesCompanion.insert(
+              clave: CopiaSeguridadService.claveBackupMensualActivado,
+              valor: 'true',
+            ),
+          );
+      final ruta = await servicio.backupMensualAutomaticoSiToca(
+        ahora: DateTime(2026, 12, 1, 8),
+      );
+      expect(ruta, isNotNull);
+
+      // Simula otro dispositivo: base de datos nueva y vacía.
+      final otro = AppDatabase.paraPruebas(NativeDatabase.memory());
+      addTearDown(otro.close);
+      final servicioOtro = CopiaSeguridadService(
+        otro,
+        destinoExportacion: temporal,
+        baseFotos: temporal,
+      );
+      final resultado = await servicioOtro.restaurar(ruta!);
+      expect(resultado.prendas, 1);
+      final prendas = await otro.select(otro.items).get();
+      expect(prendas.single.nombre, 'Abrigo camel');
+    });
+  });
 }

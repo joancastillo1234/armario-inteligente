@@ -1,33 +1,12 @@
 import 'package:flutter/foundation.dart';
 
-import '../../domain/models/enums.dart';import 'atributos_locales.dart';
+import '../../domain/models/enums.dart';
+import 'atributos_locales.dart';
 import 'clasificador_local.dart';
 import 'image_service.dart';
+import 'origen_atributo.dart';
 
-/// Procedencia de un dato de la ficha de una prenda.
-enum OrigenAtributo {
-  /// Confirmado visualmente por el modelo de visión (categoría, subcategoría
-  /// con margen de confianza, colores de la paleta).
-  detectado,
-
-  /// Estimado por el detector de color con confianza media (un tono con
-  /// poca presencia o sin separación del fondo).
-  estimado,
-
-  /// Inferido por reglas locales deterministas (material probable, cuello,
-  /// cierre, formalidad…): conocimiento de vestuario, nunca detección.
-  regla,
-
-  /// Escrito o corregido por el usuario.
-  usuario;
-
-  String get etiqueta => switch (this) {
-        OrigenAtributo.detectado => 'detectado',
-        OrigenAtributo.estimado => 'estimado',
-        OrigenAtributo.regla => 'inferido por reglas',
-        OrigenAtributo.usuario => 'escrito por ti',
-      };
-}
+export 'origen_atributo.dart';
 
 /// Resultado completo del pipeline único de análisis de una fotografía.
 ///
@@ -40,6 +19,8 @@ class ResultadoAnalisisPrenda {
     this.reconocimiento,
     this.nombreSugerido,
     this.atributos = const {},
+    this.origenesAtributos = const {},
+    this.confianzasAtributos = const {},
     this.tiempoAnalisis,
   });
 
@@ -57,6 +38,13 @@ class ResultadoAnalisisPrenda {
 
   /// Atributos inferidos por reglas locales, listos para la ficha.
   final Map<String, Object> atributos;
+
+  /// Origen independiente por atributo (detectado, estimado o regla).
+  final Map<String, OrigenAtributo> origenesAtributos;
+
+  /// Confianza independiente por atributo (0..1). Un atributo puede ser muy
+  /// fiable y otro dudoso dentro del mismo análisis.
+  final Map<String, double> confianzasAtributos;
 
   /// Medición de tiempos, para los diagnósticos de Ajustes.
   final Map<String, Duration>? tiempoAnalisis;
@@ -154,6 +142,54 @@ class AnalisisPrendaService {
             tieneColoresSecundarios: colores.$2.isNotEmpty,
           );
 
+    // Origen y confianza INDEPENDIENTES por atributo: la categoría puede ser
+    // una detección fiable mientras el material es solo una regla estimada.
+    final origenes = <String, OrigenAtributo>{};
+    final confianzas = <String, double>{};
+    final ok = reconocimiento;
+    if (ok is AnalisisLocalOk) {
+      final origenTipo = ok.fiable
+          ? OrigenAtributo.detectado
+          : OrigenAtributo.estimado;
+      origenes['categoria'] = origenTipo;
+      confianzas['categoria'] = ok.confianza.clamp(0.0, 1.0);
+      if (ok.subcategoria.trim().isNotEmpty) {
+        origenes['subcategoria'] = origenTipo;
+        confianzas['subcategoria'] = (ok.confianza - 0.05).clamp(0.0, 1.0);
+      }
+      if (nombreSugerido != null) {
+        origenes['nombre'] = OrigenAtributo.detectado;
+        confianzas['nombre'] = ok.confianza.clamp(0.0, 1.0);
+      }
+    }
+    if (colores.paleta.isNotEmpty) {
+      final principal = colores.paleta.first;
+      final fiableColor = colores.fondoSeparado &&
+          principal.confianza >= 0.5 &&
+          principal.porcentaje >= 0.25;
+      origenes['colorPrincipal'] =
+          fiableColor ? OrigenAtributo.detectado : OrigenAtributo.estimado;
+      confianzas['colorPrincipal'] = (principal.confianza *
+              (0.55 + 0.45 * principal.porcentaje))
+          .clamp(0.0, 1.0);
+      if (colores.paleta.length > 1) {
+        origenes['coloresSecundarios'] = colores.fondoSeparado
+            ? OrigenAtributo.detectado
+            : OrigenAtributo.estimado;
+        confianzas['coloresSecundarios'] = colores.paleta[1]
+            .confianza
+            .clamp(0.0, 1.0);
+      }
+    }
+    final confReglas = AtributosLocales.confianzas(
+      categoria: categoria,
+      subcategoria: subcategoria ?? '',
+    );
+    for (final clave in atributos.keys) {
+      origenes[clave] = OrigenAtributo.regla;
+      confianzas[clave] = confReglas[clave] ?? 0.5;
+    }
+
     tiempos['atributos'] = reloj.elapsed;
 
     return ResultadoAnalisisPrenda(
@@ -162,6 +198,8 @@ class AnalisisPrendaService {
       reconocimiento: reconocimiento,
       nombreSugerido: nombreSugerido,
       atributos: atributos,
+      origenesAtributos: origenes,
+      confianzasAtributos: confianzas,
       tiempoAnalisis: tiempos,
     );
   }

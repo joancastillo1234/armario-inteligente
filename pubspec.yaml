@@ -1,13 +1,14 @@
 name: tevisto
 description: "Armario Inteligente: asesor de vestuario personal con IA."
 publish_to: 'none'
-version: 0.7.0+3013
+version: 0.8.0+3014
 
 environment:
   sdk: ^3.14.0
 
 dependencies:
   archive: ^4.7.1
+  crypto: ^3.0.8
   cupertino_ui: ^1.1.7
   drift: ^2.35.4
   file_picker: ^13.4.1

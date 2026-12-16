@@ -409,6 +409,140 @@ class ImageService {
     return Uint8List.fromList(img.encodePng(recortada));
   }
 
+  /// Recorta la prenda de su fondo y devuelve un PNG con transparencia real.
+  ///
+  /// Estrategia local y determinista (sin modelos de segmentación):
+  /// 1. Estima hasta tres colores de fondo a partir de los bordes.
+  /// 2. Rellena desde los bordes todo píxel conectado parecido al fondo.
+  /// 3. Suaviza el borde de la máscara (alfa parcial en el contorno) y
+  ///    recorta al rectángulo mínimo de la prenda.
+  ///
+  /// Si no se distingue un fondo claro (la prenda ocupa casi todo o el
+  /// fondo es demasiado heterogéneo), devuelve la imagen recortada sin
+  /// transparencia en lugar de borrar zonas de la prenda por error. Es una
+  /// segmentación aproximada, no una varita mágica: se indica como tal en
+  /// la interfaz.
+  Uint8List recortarPrenda(Uint8List bytes, {int maxLado = 560}) {
+    final original = img.decodeImage(bytes);
+    if (original == null) return bytes;
+    final imagen = _redimensionarIsolate(original, maxLado);
+    final w = imagen.width;
+    final h = imagen.height;
+    final rgb = List<Uint8List>.generate(h, (y) {
+      final fila = Uint8List(w * 3);
+      for (int x = 0; x < w; x++) {
+        final px = imagen.getPixel(x, y);
+        fila[x * 3] = px.r.toInt();
+        fila[x * 3 + 1] = px.g.toInt();
+        fila[x * 3 + 2] = px.b.toInt();
+      }
+      return fila;
+    });
+
+    final borde = <(int, int, int)>[];
+    for (int x = 0; x < w; x++) {
+      for (final y in [0, h - 1]) {
+        borde.add((rgb[y][x * 3], rgb[y][x * 3 + 1], rgb[y][x * 3 + 2]));
+      }
+    }
+    for (int y = 0; y < h; y++) {
+      for (final x in [0, w - 1]) {
+        borde.add((rgb[y][x * 3], rgb[y][x * 3 + 1], rgb[y][x * 3 + 2]));
+      }
+    }
+    final coloresFondo = _agrupar(borde, 3, 4);
+    final esFondo = List.generate(h, (_) => List.filled(w, false));
+    final cola = <(int, int)>[];
+    bool parecidoAlFondo(int r, int g, int b) {
+      for (final f in coloresFondo) {
+        if (_distancia(r, g, b, f.$1, f.$2, f.$3) < 0.12) return true;
+      }
+      return false;
+    }
+
+    void probar(int x, int y) {
+      if (esFondo[y][x]) return;
+      if (parecidoAlFondo(
+          rgb[y][x * 3], rgb[y][x * 3 + 1], rgb[y][x * 3 + 2])) {
+        esFondo[y][x] = true;
+        cola.add((x, y));
+      }
+    }
+
+    for (int x = 0; x < w; x++) {
+      probar(x, 0);
+      probar(x, h - 1);
+    }
+    for (int y = 0; y < h; y++) {
+      probar(0, y);
+      probar(w - 1, y);
+    }
+    while (cola.isNotEmpty) {
+      final (x, y) = cola.removeLast();
+      for (final (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+        final nx = x + dx;
+        final ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        if (esFondo[ny][nx]) continue;
+        if (parecidoAlFondo(
+            rgb[ny][nx * 3], rgb[ny][nx * 3 + 1], rgb[ny][nx * 3 + 2])) {
+          esFondo[ny][nx] = true;
+          cola.add((nx, ny));
+        }
+      }
+    }
+
+    var fondo = 0;
+    var x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (int y = 0; y < h; y++) {
+      for (int x = 0; x < w; x++) {
+        if (esFondo[y][x]) {
+          fondo++;
+        } else {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    final proporcionFondo = fondo / (w * h);
+    final hayFondoClaro = proporcionFondo >= 0.04 && proporcionFondo <= 0.96;
+    if (!hayFondoClaro || x1 < x0 || y1 < y0) {
+      final png = img.encodePng(imagen);
+      return Uint8List.fromList(png);
+    }
+
+    final bw = x1 - x0 + 1;
+    final bh = y1 - y0 + 1;
+    final salida = img.Image(width: bw, height: bh, numChannels: 4);
+    for (int y = y0; y <= y1; y++) {
+      for (int x = x0; x <= x1; x++) {
+        final r = rgb[y][x * 3];
+        final g = rgb[y][x * 3 + 1];
+        final b = rgb[y][x * 3 + 2];
+        if (esFondo[y][x]) {
+          salida.setPixelRgba(x - x0, y - y0, r, g, b, 0);
+          continue;
+        }
+        // Borde suavizado: si algún vecino es fondo, alfa parcial.
+        var tocaFondo = false;
+        for (final (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+          final nx = x + dx;
+          final ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          if (esFondo[ny][nx]) {
+            tocaFondo = true;
+            break;
+          }
+        }
+        salida.setPixelRgba(
+            x - x0, y - y0, r, g, b, tocaFondo ? 165 : 255);
+      }
+    }
+    return Uint8List.fromList(img.encodePng(salida));
+  }
+
   /// Borra la fotografía y la miniatura si existen.
   Future<void> borrar(String? foto, String? miniatura) async {
     for (final ruta in [foto, miniatura]) {

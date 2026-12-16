@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:drift/drift.dart' show Value;
 import 'package:file_picker/file_picker.dart';
@@ -67,6 +68,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   Color _colorPrincipal = colorDeHex('#9E9E9E');
   final List<Color> _secundarios = [];
   final List<String> _usos = [];
+
+  // ---- Metadatos de sastrería y capas (editables) ------------------------
+  String? _estructura; // estructurada | semiestructurada | fluida | null
+  int? _aislamiento; // 0..4
+  int? _nivelCapa; // 1..4
+  String? _rolEstructural;
+  String? _solapa;
+  String? _modoUso;
+  bool _estacionesEditadas = false;
+
+  /// Origen (detectado/estimado/regla/usuario) y confianza por atributo.
+  final Map<String, String> _origenes = {};
+  final Map<String, double> _confianzas = {};
 
   // ---- Ciclo de vida de la fotografía -----------------------------------
   // _fotoOriginal/_thumbOriginal: archivos que referenciaba la ficha.
@@ -168,6 +182,54 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       _estaciones = prenda.estaciones;
       _estilo = prenda.estilo;
       _formalidad = prenda.formalidad.toDouble();
+      _estructura = prenda.estructura;
+      _aislamiento = prenda.aislamiento;
+      _nivelCapa = prenda.nivelCapa;
+      _rolEstructural = prenda.rolEstructural;
+      _solapa = prenda.solapa;
+      _modoUso = prenda.modoUso;
+      _estacionesEditadas = true;
+      _origenes.clear();
+      _confianzas.clear();
+      _camposIA.clear();
+      _camposReglaLocal.clear();
+      _leerMapaOrigenes(prenda.origenAtributos, prenda.confianzaAtributos);
+      // Los datos ya guardados se tratan como escritos por el usuario si no
+      // consta otro origen: un nuevo análisis no debe pisarlos sin permiso.
+      void legado(String campo, bool tieneValor) {
+        if (tieneValor && !_origenes.containsKey(campo)) {
+          _registrarUsuario(campo);
+        }
+      }
+
+      legado('nombre', prenda.nombre.trim().isNotEmpty);
+      legado('categoria', true);
+      legado('subcategoria', prenda.subcategoria.trim().isNotEmpty);
+      legado('colorPrincipal', true);
+      legado('coloresSecundarios', prenda.coloresSecundarios.isNotEmpty);
+      legado('material', (prenda.material ?? '').trim().isNotEmpty);
+      legado('manga', (prenda.manga ?? '').trim().isNotEmpty);
+      legado('cuello', (prenda.cuello ?? '').trim().isNotEmpty);
+      legado('corte', (prenda.corte ?? '').trim().isNotEmpty);
+      legado('ajuste', (prenda.ajuste ?? '').trim().isNotEmpty);
+      legado('longitud', (prenda.longitud ?? '').trim().isNotEmpty);
+      legado('cierre', (prenda.cierre ?? '').trim().isNotEmpty);
+      legado('estampado', (prenda.estampado ?? '').trim().isNotEmpty);
+      legado('textura', (prenda.textura ?? '').trim().isNotEmpty);
+      legado('usos', prenda.usos != null && prenda.usos!.trim().isNotEmpty);
+      legado('estilo', true);
+      legado('formalidad', true);
+      legado('estaciones', true);
+      legado('tempMin', prenda.tempMin != null);
+      legado('tempMax', prenda.tempMax != null);
+      legado('estructura', _estructura != null);
+      legado('aislamiento', _aislamiento != null);
+      legado('nivelCapa', _nivelCapa != null);
+      legado('rolEstructural', _rolEstructural != null);
+      legado('solapa', _solapa != null);
+      legado('modoUso', _modoUso != null);
+      _tempsEditadas = prenda.tempMin != null || prenda.tempMax != null;
+      _colorEditadoManual = true;
       _disponibilidad = prenda.disponibilidad;
       _favorita = prenda.favorita;
       _enDescarte = prenda.enDescarte;
@@ -182,6 +244,85 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       _cargando = false;
     });
   }
+
+  /// Reconstruye los mapas de origen/confianza guardados en la ficha.
+  void _leerMapaOrigenes(String? origenJson, String? confianzaJson) {
+    try {
+      if (origenJson != null && origenJson.trim().isNotEmpty) {
+        final mapa = jsonDecode(origenJson);
+        if (mapa is Map) {
+          for (final e in mapa.entries) {
+            final clave = e.key.toString();
+            final valor = e.value.toString();
+            _origenes[clave] = valor;
+            if (valor == OrigenAtributo.regla.name) {
+              _camposReglaLocal.add(clave);
+            } else if (valor == OrigenAtributo.detectado.name ||
+                valor == OrigenAtributo.estimado.name) {
+              _camposIA.add(clave);
+            }
+          }
+        }
+      }
+    } catch (_) {}
+    try {
+      if (confianzaJson != null && confianzaJson.trim().isNotEmpty) {
+        final mapa = jsonDecode(confianzaJson);
+        if (mapa is Map) {
+          for (final e in mapa.entries) {
+            if (e.value is num) {
+              _confianzas[e.key.toString()] =
+                  (e.value as num).toDouble().clamp(0.0, 1.0);
+            }
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  /// Registra el origen de un atributo sin abrir un setState (se llama
+  /// dentro de setState o de callbacks de edición).
+  void _registrarOrigen(
+    String campo,
+    OrigenAtributo origen, {
+    double? confianza,
+  }) {
+    _origenes[campo] = origen.name;
+    if (confianza != null) {
+      _confianzas[campo] = confianza.clamp(0.0, 1.0);
+    }
+    if (origen == OrigenAtributo.regla) {
+      _camposReglaLocal.add(campo);
+      _camposIA.remove(campo);
+    } else if (origen == OrigenAtributo.detectado ||
+        origen == OrigenAtributo.estimado) {
+      _camposIA.add(campo);
+      _camposReglaLocal.remove(campo);
+    } else {
+      _camposIA.remove(campo);
+      _camposReglaLocal.remove(campo);
+    }
+  }
+
+  /// Una edición del usuario invalida cualquier sugerencia previa: a partir
+  /// de aquí la IA o las reglas no pueden pisar ese campo.
+  void _registrarUsuario(String campo) {
+    _registrarOrigen(campo, OrigenAtributo.usuario, confianza: 1.0);
+  }
+
+  void _marcarUsuario(String campo) {
+    if (_origenes[campo] == OrigenAtributo.usuario.name) return;
+    if (!mounted) return;
+    setState(() => _registrarUsuario(campo));
+  }
+
+  String? _origenDe(String campo) =>
+      _origenes[campo] ??
+      (_camposIA.contains(campo)
+          ? OrigenAtributo.detectado.name
+          : (_camposReglaLocal.contains(campo)
+              ? OrigenAtributo.regla.name
+              : null));
 
   // ---------------------------- Construcción ------------------------------
 
@@ -275,6 +416,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                           suffixIcon: _marcadorIA('subcategoria'),
                         ),
                         textCapitalization: TextCapitalization.sentences,
+                        onChanged: (_) => _marcarUsuario('subcategoria'),
                       ),
                     ]),
                     const SizedBox(height: 14),
@@ -370,8 +512,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                                 label: Text(hexDeColor(c),
                                     style:
                                         const TextStyle(fontSize: 11)),
-                                onDeleted: () =>
-                                    setState(() => _secundarios.remove(c)),
+                                onDeleted: () => setState(() {
+                                  _secundarios.remove(c);
+                                  _registrarUsuario('coloresSecundarios');
+                                }),
                               ),
                             ),
                           OutlinedButton.icon(
@@ -420,6 +564,195 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                           ia: 'material',
                           ayuda: 'La IA solo propone lo que parece a la '
                               'vista: confirma la composición si la conoces.'),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<String?>(
+                        initialValue: _estructura,
+                        decoration: InputDecoration(
+                          labelText: 'Estructura aparente',
+                          suffixIcon: _marcadorIA('estructura'),
+                        ),
+                        items: const [
+                          DropdownMenuItem<String?>(
+                              value: null, child: Text('Sin definir')),
+                          DropdownMenuItem<String?>(
+                              value: 'estructurada',
+                              child: Text('Estructurada')),
+                          DropdownMenuItem<String?>(
+                              value: 'semiestructurada',
+                              child: Text('Semiestructurada')),
+                          DropdownMenuItem<String?>(
+                              value: 'fluida', child: Text('Fluida')),
+                        ],
+                        onChanged: (v) => setState(() {
+                          _estructura = v;
+                          _registrarUsuario('estructura');
+                        }),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Grosor o aislamiento: '
+                        '${_aislamiento == null ? 'sin definir' : '${_aislamiento! + 1} de 5'}'
+                        '${_marcadorTexto('aislamiento')}',
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                      Slider(
+                        value: (_aislamiento ?? 1).toDouble(),
+                        min: 0,
+                        max: 4,
+                        divisions: 4,
+                        label: switch (_aislamiento) {
+                          0 => 'Muy ligero',
+                          1 => 'Ligero',
+                          2 => 'Medio',
+                          3 => 'Grueso',
+                          _ => 'Mucho abrigo',
+                        },
+                        onChanged: (v) => setState(() {
+                          _aislamiento = v.round();
+                          _registrarUsuario('aislamiento');
+                        }),
+                      ),
+                      Text(
+                        'Nivel de capa: '
+                        '${_nivelCapa == null ? 'sin definir' : _nivelCapa == 1 ? '1 · base' : _nivelCapa == 2 ? '2 · intermedia' : _nivelCapa == 3 ? '3 · exterior ligera' : '4 · abrigo'}'
+                        '${_marcadorTexto('nivelCapa')}',
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                      Wrap(
+                        spacing: 6,
+                        children: [
+                          ChoiceChip(
+                            label: const Text('Auto'),
+                            selected: _nivelCapa == null,
+                            onSelected: (_) => setState(() {
+                              _nivelCapa = null;
+                              _registrarUsuario('nivelCapa');
+                            }),
+                          ),
+                          for (var n = 1; n <= 4; n++)
+                            ChoiceChip(
+                              label: Text('N$n'),
+                              selected: _nivelCapa == n,
+                              onSelected: (_) => setState(() {
+                                _nivelCapa = n;
+                                _registrarUsuario('nivelCapa');
+                              }),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<String?>(
+                        initialValue: _rolEstructural,
+                        decoration: InputDecoration(
+                          labelText: 'Rol estructural',
+                          suffixIcon: _marcadorIA('rolEstructural'),
+                        ),
+                        items: const [
+                          DropdownMenuItem<String?>(
+                              value: null, child: Text('Sin definir')),
+                          DropdownMenuItem(
+                              value: 'camiseta', child: Text('Camiseta')),
+                          DropdownMenuItem(
+                              value: 'camisa', child: Text('Camisa')),
+                          DropdownMenuItem(value: 'polo', child: Text('Polo')),
+                          DropdownMenuItem(
+                              value: 'jersey', child: Text('Jersey')),
+                          DropdownMenuItem(
+                              value: 'cardigan', child: Text('Cárdigan')),
+                          DropdownMenuItem(
+                              value: 'sudadera', child: Text('Sudadera')),
+                          DropdownMenuItem(
+                              value: 'chaqueta', child: Text('Chaqueta')),
+                          DropdownMenuItem(
+                              value: 'cazadora', child: Text('Cazadora')),
+                          DropdownMenuItem(
+                              value: 'blazer', child: Text('Blazer')),
+                          DropdownMenuItem(
+                              value: 'abrigo', child: Text('Abrigo')),
+                          DropdownMenuItem(
+                              value: 'pantalon', child: Text('Pantalón')),
+                          DropdownMenuItem(
+                              value: 'bermuda', child: Text('Bermuda')),
+                          DropdownMenuItem(
+                              value: 'deportiva',
+                              child: Text('Ropa deportiva')),
+                          DropdownMenuItem(
+                              value: 'calzado', child: Text('Calzado')),
+                          DropdownMenuItem(
+                              value: 'reloj', child: Text('Reloj')),
+                          DropdownMenuItem(
+                              value: 'cinturon', child: Text('Cinturón')),
+                          DropdownMenuItem(
+                              value: 'sombrero', child: Text('Sombrero')),
+                          DropdownMenuItem(
+                              value: 'gorra', child: Text('Gorra')),
+                          DropdownMenuItem(
+                              value: 'bufanda', child: Text('Bufanda')),
+                          DropdownMenuItem(
+                              value: 'guantes', child: Text('Guantes')),
+                          DropdownMenuItem(
+                              value: 'gafas', child: Text('Gafas')),
+                          DropdownMenuItem(
+                              value: 'complemento',
+                              child: Text('Complemento')),
+                        ],
+                        onChanged: (v) => setState(() {
+                          _rolEstructural = v;
+                          _registrarUsuario('rolEstructural');
+                        }),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: DropdownButtonFormField<String?>(
+                              initialValue: _solapa,
+                              decoration: InputDecoration(
+                                labelText: 'Solapa',
+                                suffixIcon: _marcadorIA('solapa'),
+                              ),
+                              items: const [
+                                DropdownMenuItem<String?>(
+                                    value: null, child: Text('Sin definir')),
+                                DropdownMenuItem(
+                                    value: 'si', child: Text('Con solapa')),
+                                DropdownMenuItem(
+                                    value: 'no', child: Text('Sin solapa')),
+                              ],
+                              onChanged: (v) => setState(() {
+                                _solapa = v;
+                                _registrarUsuario('solapa');
+                              }),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: DropdownButtonFormField<String?>(
+                              initialValue: _modoUso,
+                              decoration: InputDecoration(
+                                labelText: 'Modo de uso',
+                                suffixIcon: _marcadorIA('modoUso'),
+                              ),
+                              items: const [
+                                DropdownMenuItem<String?>(
+                                    value: null, child: Text('Sin definir')),
+                                DropdownMenuItem(
+                                    value: 'abierta',
+                                    child: Text('Abierta')),
+                                DropdownMenuItem(
+                                    value: 'cerrada',
+                                    child: Text('Cerrada')),
+                                DropdownMenuItem(
+                                    value: 'ambas', child: Text('Ambas')),
+                              ],
+                              onChanged: (v) => setState(() {
+                                _modoUso = v;
+                                _registrarUsuario('modoUso');
+                              }),
+                            ),
+                          ),
+                        ],
+                      ),
                     ]),
                     const SizedBox(height: 14),
                     _tarjeta('Clasificación', Icons.category_outlined, [
@@ -432,12 +765,15 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                           for (final e in Estilo.values)
                             DropdownMenuItem(value: e, child: Text(e.etiqueta)),
                         ],
-                        onChanged: (e) => setState(() => _estilo = e!),
+                        onChanged: (e) => setState(() {
+                          _estilo = e!;
+                          _registrarUsuario('estilo');
+                        }),
                       ),
                       const SizedBox(height: 14),
                       Text(
                           'Formalidad: ${_formalidad.round()} de 5'
-                          '${_camposIA.contains('formalidad') ? '  · sugerido por IA' : ''}',
+                          '${_marcadorTexto('formalidad')}',
                           style: Theme.of(context).textTheme.labelMedium),
                       Slider(
                         value: _formalidad,
@@ -451,10 +787,14 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                           4 => 'Formal',
                           _ => 'Muy formal',
                         },
-                        onChanged: (v) => setState(() => _formalidad = v),
+                        onChanged: (v) => setState(() {
+                          _formalidad = v;
+                          _registrarUsuario('formalidad');
+                        }),
                       ),
                       const SizedBox(height: 8),
-                      Text('Estaciones recomendadas',
+                      Text(
+                          'Estaciones recomendadas${_marcadorTexto('estaciones')}',
                           style: Theme.of(context).textTheme.labelMedium),
                       const SizedBox(height: 6),
                       Wrap(
@@ -468,6 +808,8 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                                 sel
                                     ? _estaciones.add(e)
                                     : _estaciones.remove(e);
+                                _estacionesEditadas = true;
+                                _registrarUsuario('estaciones');
                               }),
                             ),
                         ],
@@ -518,24 +860,32 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                           Expanded(
                             child: TextFormField(
                               controller: _tempMin,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 labelText: 'Mínima',
                                 suffixText: '°C',
+                                suffixIcon: _marcadorIA('tempMin'),
                               ),
                               keyboardType: TextInputType.number,
-                              onChanged: (_) => _tempsEditadas = true,
+                              onChanged: (_) {
+                                _tempsEditadas = true;
+                                _marcarUsuario('tempMin');
+                              },
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: TextFormField(
                               controller: _tempMax,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 labelText: 'Máxima',
                                 suffixText: '°C',
+                                suffixIcon: _marcadorIA('tempMax'),
                               ),
                               keyboardType: TextInputType.number,
-                              onChanged: (_) => _tempsEditadas = true,
+                              onChanged: (_) {
+                                _tempsEditadas = true;
+                                _marcarUsuario('tempMax');
+                              },
                             ),
                           ),
                         ],
@@ -672,31 +1022,50 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   bool _seccionConIA(String titulo) => switch (titulo) {
         'Identificación' => _camposIA
             .intersection({'nombre', 'categoria', 'subcategoria'}).isNotEmpty,
-        'Colores' => _camposIA.contains('colores'),
+        'Colores' => _camposIA.intersection(
+            {'colorPrincipal', 'coloresSecundarios', 'colores'}).isNotEmpty,
         'Características' => _camposIA.intersection({
             'manga', 'cuello', 'corte', 'ajuste', 'longitud', 'cierre',
-            'estampado', 'textura', 'material',
+            'estampado', 'textura', 'material', 'estructura', 'aislamiento',
+            'nivelCapa',
           }).isNotEmpty,
         'Clasificación' => _camposIA.intersection({
             'estilo', 'formalidad', 'estaciones', 'usos',
           }).isNotEmpty,
         'Temperatura de uso (°C)' =>
-          _camposIA.intersection({'temp_min', 'temp_max'}).isNotEmpty,
+          _camposIA.intersection({'tempMin', 'tempMax', 'temp_min',
+              'temp_max'}).isNotEmpty,
         _ => false,
       };
 
+  OrigenAtributo? _origenAtributoDe(String campo) =>
+      OrigenAtributo.desdeClave(_origenDe(campo));
+
+  /// Texto breve de procedencia y confianza para cabeceras de sección.
+  String _marcadorTexto(String campo) {
+    final origen = _origenAtributoDe(campo);
+    if (origen == null || origen == OrigenAtributo.usuario) return '';
+    final conf = _confianzas[campo];
+    final pct = conf == null ? '' : ' · ${(conf * 100).round()}%';
+    return '  · ${origen.etiqueta}$pct';
+  }
+
   Widget _marcadorIA(String campo) {
-    if (!_camposIA.contains(campo) && !_camposReglaLocal.contains(campo)) {
+    final origen = _origenAtributoDe(campo);
+    if (origen == null || origen == OrigenAtributo.usuario) {
       return const SizedBox.shrink();
     }
-    final regla = _camposReglaLocal.contains(campo) &&
-        !_camposIA.contains(campo);
+    final conf = _confianzas[campo];
+    final pct = conf == null ? '' : ' · ${(conf * 100).round()}% de confianza';
     return Tooltip(
-      message: regla
-          ? 'Inferido por reglas locales (editable)'
-          : 'Detectado por el modelo en el dispositivo (editable)',
+      message: '${origen.etiqueta}$pct (editable)',
       child: Icon(
-        regla ? Icons.auto_fix_high : Icons.auto_awesome,
+        switch (origen) {
+          OrigenAtributo.detectado => Icons.auto_awesome,
+          OrigenAtributo.estimado => Icons.help_outline,
+          OrigenAtributo.regla => Icons.auto_fix_high,
+          OrigenAtributo.usuario => Icons.edit,
+        },
         size: 16,
       ),
     );
@@ -719,6 +1088,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         suffixIcon: ia == null ? null : _marcadorIA(ia),
       ),
       textCapitalization: TextCapitalization.sentences,
+      onChanged: ia == null ? null : (_) => _marcarUsuario(ia),
     );
   }
 
@@ -1134,6 +1504,29 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             ..clear()
             ..addAll(analisis.$2.map(colorDeHex).take(3));
           _paletaMuestras = analisis.paleta;
+          final confPrincipal = analisis.paleta.isEmpty
+              ? 0.4
+              : analisis.paleta.first.confianza;
+          _registrarOrigen(
+            'colorPrincipal',
+            analisis.fondoSeparado &&
+                    confPrincipal >= 0.5 &&
+                    analisis.paleta.first.porcentaje >= 0.25
+                ? OrigenAtributo.detectado
+                : OrigenAtributo.estimado,
+            confianza: confPrincipal,
+          );
+          if (_secundarios.isNotEmpty) {
+            _registrarOrigen(
+              'coloresSecundarios',
+              analisis.fondoSeparado
+                  ? OrigenAtributo.detectado
+                  : OrigenAtributo.estimado,
+              confianza: analisis.paleta.length > 1
+                  ? analisis.paleta[1].confianza
+                  : 0.4,
+            );
+          }
           if (!analisis.fondoSeparado) {
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
               content: Text(
@@ -1180,6 +1573,25 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           _secundarios
             ..clear()
             ..addAll(pipeline.colores.$2.map(colorDeHex).take(3));
+          final origenColor =
+              pipeline.origenesAtributos['colorPrincipal'] ??
+                  (pipeline.colores.fondoSeparado
+                      ? OrigenAtributo.detectado
+                      : OrigenAtributo.estimado);
+          _registrarOrigen(
+            'colorPrincipal',
+            origenColor,
+            confianza: pipeline.confianzasAtributos['colorPrincipal'],
+          );
+          if (_secundarios.isNotEmpty) {
+            _registrarOrigen(
+              'coloresSecundarios',
+              pipeline.origenesAtributos['coloresSecundarios'] ??
+                  origenColor,
+              confianza:
+                  pipeline.confianzasAtributos['coloresSecundarios'],
+            );
+          }
           if (!pipeline.colores.fondoSeparado) {
             _analizandoColores = false;
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -1203,10 +1615,19 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           // detección fiable y nunca sobre un nombre escrito a mano.
           if (!_nombreEditadoManual && pipeline.nombreSugerido != null) {
             _nombre.text = _mayusculaPrimera(pipeline.nombreSugerido!);
-            _camposIA.add('nombre');
+            _campoIA('nombre');
+            _registrarOrigen(
+              'nombre',
+              OrigenAtributo.detectado,
+              confianza: resultado.confianza,
+            );
           }
           _aplicarSugerenciaLocal(sugerencia);
-          _aplicarAtributosPipeline(pipeline.atributos);
+          _aplicarAtributosPipeline(
+            pipeline.atributos,
+            origenes: pipeline.origenesAtributos,
+            confianzas: pipeline.confianzasAtributos,
+          );
         } else {
           // Sin coincidencia o error: no se conserva una confianza antigua
           // que ya no corresponde a esta foto.
@@ -1237,16 +1658,34 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     setState(() {
       _nombreEditadoManual = false;
       _nombre.text = _mayusculaPrimera(pipeline.nombreSugerido!);
-      _camposIA.add('nombre');
+      final r = pipeline.reconocimiento;
+      _registrarOrigen(
+        'nombre',
+        OrigenAtributo.detectado,
+        confianza: r is AnalisisLocalOk ? r.confianza : 0.5,
+      );
     });
   }
 
   /// Aplica los atributos inferidos por reglas locales, sin pisar campos
   /// que el usuario ya haya corregido.
-  void _aplicarAtributosPipeline(Map<String, Object> atributos) {
+  void _aplicarAtributosPipeline(
+    Map<String, Object> atributos, {
+    Map<String, OrigenAtributo> origenes = const {},
+    Map<String, double> confianzas = const {},
+  }) {
+    void origenDe(String clave) {
+      final o = origenes[clave] ?? OrigenAtributo.regla;
+      _registrarOrigen(clave, o, confianza: confianzas[clave]);
+    }
+
+    bool esUsuario(String clave) =>
+        _origenes[clave] == OrigenAtributo.usuario.name;
+
     void poner(String clave, void Function(Object) aplicar) {
       final valor = atributos[clave];
       if (valor == null) return;
+      if (esUsuario(clave)) return;
       aplicar(valor);
     }
 
@@ -1254,7 +1693,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       poner(clave, (v) {
         if (control.text.trim().isEmpty) {
           control.text = v as String;
-          _camposReglaLocal.add(clave);
+          origenDe(clave);
         }
       });
     }
@@ -1268,19 +1707,57 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     texto('cierre', _cierre);
     texto('estampado', _estampado);
     texto('textura', _textura);
+    poner('rolEstructural', (v) {
+      _rolEstructural = v as String;
+      origenDe('rolEstructural');
+    });
+    poner('estructura', (v) {
+      _estructura = v as String;
+      origenDe('estructura');
+    });
+    poner('aislamiento', (v) {
+      _aislamiento = v as int;
+      origenDe('aislamiento');
+    });
+    poner('nivelCapa', (v) {
+      _nivelCapa = v as int;
+      origenDe('nivelCapa');
+    });
+    poner('solapa', (v) {
+      _solapa = v as String;
+      origenDe('solapa');
+    });
+    poner('modoUso', (v) {
+      _modoUso = v as String;
+      origenDe('modoUso');
+    });
+    poner('estaciones', (v) {
+      if (_estacionesEditadas) return;
+      _estaciones = (v as Set<Estacion>).toSet();
+      origenDe('estaciones');
+    });
+    poner('tempMin', (v) {
+      if (_tempsEditadas) return;
+      _tempMin.text = (v as num).toStringAsFixed(0);
+      origenDe('tempMin');
+    });
+    poner('tempMax', (v) {
+      if (_tempsEditadas) return;
+      _tempMax.text = (v as num).toStringAsFixed(0);
+      origenDe('tempMax');
+    });
     poner('estilo', (v) {
-      if (!_camposReglaLocal.contains('estilo')) {
-        _estilo = v as Estilo;
-        _camposReglaLocal.add('estilo');
-      }
+      _estilo = v as Estilo;
+      origenDe('estilo');
     });
     poner('formalidad', (v) {
-      if (!_camposReglaLocal.contains('formalidad')) {
-        _formalidad = (v as int).toDouble();
-        _camposReglaLocal.add('formalidad');
-      }
+      _formalidad = (v as int).toDouble();
+      origenDe('formalidad');
     });
   }
+
+  /// Marca un campo como sugerido por IA sin tocar su origen explícito.
+  void _campoIA(String campo) => _camposIA.add(campo);
 
   /// Aviso explícito del resultado del análisis local: éxito con confianza,
   /// sugerencia débil o error con posibilidad de reintentar. Nunca se oculta
@@ -1491,8 +1968,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   void _elegirAlternativa(HipotesisPrenda alternativa) {
     setState(() {
       _categoria = alternativa.categoria;
+      _registrarUsuario('categoria');
       if (alternativa.subcategoria.isNotEmpty) {
         _subcategoria.text = alternativa.subcategoria;
+        _registrarUsuario('subcategoria');
       }
       final colorNombre = nombreDeColor(_colorPrincipal);
       final base = alternativa.subcategoria.isNotEmpty
@@ -1561,16 +2040,30 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
   /// Aplica la sugerencia local: solo rellena campos vacíos y respeta las
   /// correcciones manuales.
   void _aplicarSugerenciaLocal(SugerenciaReconocimiento s) {
-    if (s.categoria != null) {
+    final origenIA = s.esLocal && s.confianza >= 0.5
+        ? OrigenAtributo.detectado
+        : OrigenAtributo.estimado;
+    if (s.categoria != null &&
+        _origenes['categoria'] != OrigenAtributo.usuario.name) {
       _categoria = s.categoria!;
-      _camposIA.add('categoria');
+      _registrarOrigen('categoria', origenIA, confianza: s.confianza);
     }
-    if (s.subcategoria != null && _subcategoria.text.trim().isEmpty) {
+    if (s.subcategoria != null &&
+        _subcategoria.text.trim().isEmpty &&
+        _origenes['subcategoria'] != OrigenAtributo.usuario.name) {
       _subcategoria.text = s.subcategoria!;
-      _camposIA.add('subcategoria');
+      _registrarOrigen(
+        'subcategoria',
+        origenIA,
+        confianza: (s.confianza - 0.05).clamp(0.0, 1.0),
+      );
     }
-    if (!_tempsEditadas) {
+    if (!_tempsEditadas &&
+        _origenes['tempMin'] != OrigenAtributo.usuario.name) {
       _tempMin.text = _categoria.tempMinDefecto.toStringAsFixed(0);
+    }
+    if (!_tempsEditadas &&
+        _origenes['tempMax'] != OrigenAtributo.usuario.name) {
       _tempMax.text = _categoria.tempMaxDefecto.toStringAsFixed(0);
     }
 
@@ -1588,23 +2081,66 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       subcategoria: _subcategoria.text.trim().toLowerCase(),
       tieneColoresSecundarios: _secundarios.isNotEmpty,
     );
+    final confianzas = AtributosLocales.confianzas(
+      categoria: _categoria,
+      subcategoria: _subcategoria.text.trim().toLowerCase(),
+    );
+    bool esUsuario(String clave) =>
+        _origenes[clave] == OrigenAtributo.usuario.name;
+    void regla(String clave) => _registrarOrigen(
+          clave,
+          OrigenAtributo.regla,
+          confianza: confianzas[clave],
+        );
+
     for (final entrada in atributos.entries) {
-      switch (entrada.key) {
+      final clave = entrada.key;
+      if (esUsuario(clave)) continue;
+      switch (clave) {
         case 'estilo':
-          if (_camposReglaLocal.contains('estilo') || _estilo == Estilo.casual) {
-            _estilo = entrada.value as Estilo;
-            _camposReglaLocal.add('estilo');
-          }
+          _estilo = entrada.value as Estilo;
+          regla('estilo');
         case 'formalidad':
-          if (!_camposReglaLocal.contains('formalidad')) {
-            _formalidad = (entrada.value as int).toDouble();
-            _camposReglaLocal.add('formalidad');
-          }
+          _formalidad = (entrada.value as int).toDouble();
+          regla('formalidad');
         case 'usos':
           if (_usos.isEmpty) {
             _usos.addAll(entrada.value as List<String>);
-            _camposReglaLocal.add('usos');
+            regla('usos');
           }
+        case 'estaciones':
+          if (!_estacionesEditadas) {
+            _estaciones = (entrada.value as Set<Estacion>).toSet();
+            regla('estaciones');
+          }
+        case 'tempMin':
+          if (!_tempsEditadas) {
+            _tempMin.text = (entrada.value as num).toStringAsFixed(0);
+            regla('tempMin');
+          }
+        case 'tempMax':
+          if (!_tempsEditadas) {
+            _tempMax.text = (entrada.value as num).toStringAsFixed(0);
+            regla('tempMax');
+          }
+        case 'rolEstructural':
+          _rolEstructural = entrada.value as String;
+          regla('rolEstructural');
+        case 'estructura':
+          _estructura = entrada.value as String;
+          regla('estructura');
+        case 'aislamiento':
+          _aislamiento = entrada.value as int;
+          regla('aislamiento');
+        case 'nivelCapa':
+          _nivelCapa = entrada.value as int;
+          regla('nivelCapa');
+        case 'solapa':
+          _solapa = entrada.value as String;
+          regla('solapa');
+        case 'modoUso':
+          _modoUso = entrada.value as String;
+          regla('modoUso');
         default:
           final campo = {
             'material': _material,
@@ -1615,10 +2151,10 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
             'cierre': _cierre,
             'estampado': _estampado,
             'textura': _textura,
-          }[entrada.key];
+          }[clave];
           if (campo != null && campo.text.trim().isEmpty) {
             campo.text = entrada.value as String;
-            _camposReglaLocal.add(entrada.key);
+            regla(clave);
           }
       }
     }
@@ -1638,6 +2174,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       setState(() {
         _colorPrincipal = elegido;
         _colorEditadoManual = true;
+        _registrarUsuario('colorPrincipal');
       });
     }
   }
@@ -1654,6 +2191,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       setState(() {
         _secundarios.add(elegido);
         _colorEditadoManual = true;
+        _registrarUsuario('coloresSecundarios');
       });
     }
   }
@@ -1675,6 +2213,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           _secundarios.add(elegido);
         }
         _colorEditadoManual = true;
+        _registrarUsuario('coloresSecundarios');
       });
     }
   }
@@ -1685,12 +2224,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
     setState(() {
       _usos.add(t);
       _uso.clear();
+      _registrarUsuario('usos');
     });
   }
 
   void _cambiarCategoria(Categoria? c) {
     if (c == null) return;
-    setState(() => _categoria = c);
+    setState(() {
+      _categoria = c;
+      _registrarUsuario('categoria');
+    });
     if (!_tempsEditadas && !_camposIA.contains('temp_min')) {
       setState(() {
         _tempMin.text = c.tempMinDefecto.toStringAsFixed(0);
@@ -1744,6 +2287,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           detalles: Value(_vacioANull(_detalles.text)),
           usos: Value(_usos.isEmpty ? null : _usos.join(',')),
           confianzaIA: Value(_sugerencia?.confianza),
+          nivelCapa: Value(_nivelCapa),
+          rolEstructural: Value(_rolEstructural),
+          estructura: Value(_estructura),
+          aislamiento: Value(_aislamiento),
+          solapa: Value(_solapa),
+          modoUso: Value(_modoUso),
+          origenAtributos: Value(
+              _origenes.isEmpty ? null : jsonEncode(_origenes)),
+          confianzaAtributos: Value(
+              _confianzas.isEmpty ? null : jsonEncode(_confianzas)),
         ));
       } else {
         await repo.insertar(ItemsCompanion.insert(
@@ -1778,6 +2331,16 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
           detalles: Value(_vacioANull(_detalles.text)),
           usos: Value(_usos.isEmpty ? null : _usos.join(',')),
           confianzaIA: Value(_sugerencia?.confianza),
+          nivelCapa: Value(_nivelCapa),
+          rolEstructural: Value(_rolEstructural),
+          estructura: Value(_estructura),
+          aislamiento: Value(_aislamiento),
+          solapa: Value(_solapa),
+          modoUso: Value(_modoUso),
+          origenAtributos: Value(
+              _origenes.isEmpty ? null : jsonEncode(_origenes)),
+          confianzaAtributos: Value(
+              _confianzas.isEmpty ? null : jsonEncode(_confianzas)),
         ));
       }
 

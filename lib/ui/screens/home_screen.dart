@@ -34,7 +34,7 @@ class HomeScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _cabecera(context),
+            _cabecera(context, ref),
             const SizedBox(height: 14),
             // Sin conexión o sin ubicación: aviso compacto; si hay datos, la
             // meteorología vive integrada en el chip del hero del outfit.
@@ -106,11 +106,17 @@ class HomeScreen extends ConsumerWidget {
 
   /// Marca, saludo personal y fecha de hoy sobre una tarjeta pizarra con
   /// acento melocotón, como la cabecera editorial de la referencia.
-  Widget _cabecera(BuildContext context) {
+  Widget _cabecera(BuildContext context, WidgetRef ref) {
     final ahora = DateTime.now();
     final fecha = DateFormat('EEEE d \'de\' MMMM', 'es').format(ahora);
     final esquema = Theme.of(context).colorScheme;
     final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final sesion = ref.watch(sesionProvider);
+    final estiloSaludo = Theme.of(context).textTheme.headlineLarge?.copyWith(
+          fontFamily: 'Outfit',
+          fontWeight: FontWeight.w800,
+          color: esquema.onSurface,
+        );
 
     return Container(
       width: double.infinity,
@@ -159,13 +165,36 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 18),
-          Text(
-            '¡Hola, Joan!',
-            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  fontFamily: 'Outfit',
-                  fontWeight: FontWeight.w800,
-                  color: esquema.onSurface,
+          // Saludo personalizado: SIEMPRE sale del perfil de la sesión
+          // vigente. Mientras carga se muestra solo un indicador discreto
+          // (nunca el nombre de una sesión anterior); sin sesión o sin
+          // nombre, el saludo es «Hola».
+          sesion.when(
+            loading: () => SizedBox(
+              key: const Key('saludo-cargando'),
+              height: 36,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: esquema.primary,
+                  ),
                 ),
+              ),
+            ),
+            error: (_, _) => Text(
+              'Hola',
+              key: const Key('saludo-home'),
+              style: estiloSaludo,
+            ),
+            data: (estado) => Text(
+              estado.saludo,
+              key: const Key('saludo-home'),
+              style: estiloSaludo,
+            ),
           ),
           const SizedBox(height: 4),
           Text(

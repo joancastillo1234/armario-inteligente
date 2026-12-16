@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
+import 'package:path/path.dart' as p;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/build_info.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/tema_app.dart';
 import '../../data/services/clasificador_local.dart';
 import '../../data/services/meteo_service.dart';
 import '../../data/services/reconocimiento_service.dart';
@@ -14,6 +18,7 @@ import '../../providers/meteo_providers.dart';
 import '../../providers/outfit_diario_providers.dart';
 import '../widgets/dialogo_paleta.dart';
 import 'avatar_screen.dart';
+import 'cuenta_screen.dart';
 import 'historial_screen.dart';
 import 'maleta_screen.dart';
 import 'probador_screen.dart';
@@ -41,6 +46,8 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
   bool _verificandoMotor = false;
   int _diasSinRepetir = 60;
   bool _cargandoAjustes = true;
+  bool _backupMensual = false;
+  String? _ultimoBackupMensual;
 
   PerfilEstilo _perfil = const PerfilEstilo();
 
@@ -67,6 +74,8 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
       final config = await ref.read(configIAProvider.future);
       final dias = await ajustes.diasSinRepetir();
       final perfil = await ajustes.leerPerfil();
+      final backupMensual = await ajustes.leerBackupMensualActivado();
+      final ultimoBackup = await ajustes.leerUltimoBackupMensual();
       if (!mounted) return;
       setState(() {
         _endpoint.text = config.endpoint;
@@ -77,6 +86,8 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
         _iaActivada = config.activado;
         _diasSinRepetir = dias;
         _perfil = perfil;
+        _backupMensual = backupMensual;
+        _ultimoBackupMensual = ultimoBackup;
         _cargandoAjustes = false;
       });
     } catch (_) {
@@ -116,6 +127,8 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
             const SizedBox(height: 12),
             _cabeceraPerfil(context, ref),
             const SizedBox(height: 16),
+            _seccionTema(context, ref),
+            const SizedBox(height: 16),
             _seccionAccesos(context),
             const SizedBox(height: 16),
             _seccionUbicacion(ubicacion),
@@ -138,62 +151,209 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
     );
   }
 
-  /// Cabecera de perfil: monograma, nombre y tamaño real del armario.
+  /// Cabecera de perfil: sale de la sesión y del perfil privado reales.
+  /// Sin sesión no se inventa ningún nombre; nunca aparece el nombre de un
+  /// desarrollador ni el de otra cuenta.
   Widget _cabeceraPerfil(BuildContext context, WidgetRef ref) {
     final total = ref.watch(totalPrendasProvider).value ?? 0;
+    final sesion = ref.watch(sesionProvider);
     final esquema = Theme.of(context).colorScheme;
     final oscuro = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: oscuro ? AppTheme.superficie : Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: oscuro ? AppTheme.borde : const Color(0xFFE6E0D6),
-        ),
-      ),
-      child: Row(
+    Widget cuerpo;
+    if (sesion.isLoading) {
+      cuerpo = const Row(
         children: [
-          CircleAvatar(
-            radius: 28,
-            backgroundColor: esquema.primary,
-            foregroundColor: esquema.onPrimary,
-            child: const Text(
-              'JC',
-              style: TextStyle(
-                fontFamily: 'Outfit',
-                fontWeight: FontWeight.w800,
-                fontSize: 20,
+          SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          SizedBox(width: 14),
+          Expanded(child: Text('Cargando perfil…')),
+        ],
+      );
+    } else if (sesion.hasError) {
+      cuerpo = _cabeceraSinSesion(
+        context,
+        esquema,
+        titulo: 'Perfil no disponible',
+        subtitulo: 'No se pudo leer la sesión local. Pulsa para reintentar.',
+      );
+    } else {
+      final estado = sesion.value ?? const SesionEstado.sinSesion();
+      if (!estado.autenticado) {
+        cuerpo = _cabeceraSinSesion(
+          context,
+          esquema,
+          titulo: 'Sin cuenta',
+          subtitulo: 'Entra o crea una cuenta para tu perfil privado',
+        );
+      } else {
+        final nombre = estado.nombreCompleto;
+        final titulo = nombre.isNotEmpty
+            ? nombre
+            : '@${estado.usuario?.username ?? 'cuenta'}';
+        final sub = estado.nombre == null
+            ? 'Añade tu nombre en tu perfil para personalizar el saludo'
+            : (total == 1
+                ? 'Mi armario · 1 prenda'
+                : 'Mi armario · $total prendas');
+        cuerpo = Row(
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: esquema.primary,
+              foregroundColor: esquema.onPrimary,
+              backgroundImage: estado.perfil?.fotoPath != null &&
+                      File(estado.perfil!.fotoPath!).existsSync()
+                  ? FileImage(File(estado.perfil!.fotoPath!))
+                  : null,
+              child: estado.perfil?.fotoPath == null ||
+                      !File(estado.perfil!.fotoPath!).existsSync()
+                  ? Text(
+                      estado.iniciales,
+                      style: const TextStyle(
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.w800,
+                        fontSize: 20,
+                      ),
+                    )
+                  : null,
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    titulo,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w700,
+                          color: esquema.onSurface,
+                        ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    sub,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: esquema.onSurfaceVariant,
+                        ),
+                  ),
+                ],
               ),
             ),
+            const Icon(Icons.chevron_right),
+          ],
+        );
+      }
+    }
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(24),
+      onTap: () {
+        if (sesion.hasError) {
+          ref.invalidate(sesionProvider);
+          return;
+        }
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const CuentaScreen()),
+        );
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: oscuro ? AppTheme.superficie : Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: oscuro ? AppTheme.borde : const Color(0xFFE6E0D6),
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        ),
+        child: cuerpo,
+      ),
+    );
+  }
+
+  Widget _cabeceraSinSesion(
+    BuildContext context,
+    ColorScheme esquema, {
+    required String titulo,
+    required String subtitulo,
+  }) {
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 28,
+          backgroundColor: esquema.surfaceContainerHigh,
+          foregroundColor: esquema.onSurfaceVariant,
+          child: const Icon(Icons.person_outline),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                titulo,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontFamily: 'Outfit',
+                      fontWeight: FontWeight.w700,
+                      color: esquema.onSurface,
+                    ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitulo,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: esquema.onSurfaceVariant,
+                    ),
+              ),
+            ],
+          ),
+        ),
+        const Icon(Icons.chevron_right),
+      ],
+    );
+  }
+
+  /// Tema de la aplicación: oscuro, claro o seguir al sistema. Se guarda en
+  /// ajustes y se aplica en toda la app al instante.
+  Widget _seccionTema(BuildContext context, WidgetRef ref) {
+    final tema = ref.watch(temaProvider).value ?? TemaApp.oscuro;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _tituloSeccion('Tema', Icons.palette_outlined),
+            const SizedBox(height: 8),
+            const Text(
+              'Elige entre el tema oscuro editorial (por defecto), el claro '
+              'o seguir el modo del dispositivo.',
+              style: TextStyle(fontSize: 13),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Text(
-                  'Joan Castillo',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontFamily: 'Outfit',
-                        fontWeight: FontWeight.w700,
-                        color: esquema.onSurface,
-                      ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  total == 1 ? 'Mi armario · 1 prenda'
-                      : 'Mi armario · $total prendas',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: esquema.onSurfaceVariant,
-                      ),
-                ),
+                for (final opcion in TemaApp.values)
+                  ChoiceChip(
+                    key: Key('tema-${opcion.name}'),
+                    avatar: Icon(opcion.icono, size: 17),
+                    label: Text(opcion.etiqueta),
+                    selected: tema == opcion,
+                    onSelected: (_) => ref
+                        .read(temaProvider.notifier)
+                        .cambiar(opcion),
+                  ),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -203,6 +363,17 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
     return Card(
       child: Column(
         children: [
+          ListTile(
+            leading: const Icon(Icons.manage_accounts_outlined),
+            title: const Text('Cuenta y perfil'),
+            subtitle: const Text(
+                'Iniciar sesión, registro, perfil privado y contraseña'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const CuentaScreen()),
+            ),
+          ),
+          const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.accessibility_new),
             title: const Text('Mi avatar'),
@@ -1100,11 +1271,36 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
               style: TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 12),
+            SwitchListTile(
+              key: const Key('backup-mensual'),
+              contentPadding: EdgeInsets.zero,
+              value: _backupMensual,
+              onChanged: _cargandoAjustes
+                  ? null
+                  : (v) async {
+                      setState(() => _backupMensual = v);
+                      await ref
+                          .read(ajustesRepoProvider)
+                          .guardarBackupMensualActivado(v);
+                    },
+              title: const Text('Copia automática mensual'),
+              subtitle: Text(
+                _backupMensual
+                    ? (_ultimoBackupMensual == null
+                        ? 'Se creará una copia la próxima vez que abras la app '
+                            'este mes.'
+                        : 'Última copia automática: $_ultimoBackupMensual')
+                    : 'Desactivada. Puedes exportar una copia manual cuando '
+                        'quieras.',
+              ),
+            ),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 FilledButton.icon(
+                  key: const Key('exportar-copia'),
                   onPressed: _exportando ? null : _exportarCopia,
                   icon: _exportando
                       ? const SizedBox(
@@ -1115,11 +1311,19 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
                   label: const Text('Exportar copia'),
                 ),
                 OutlinedButton.icon(
+                  key: const Key('restaurar-copia'),
                   onPressed: _exportando ? null : _restaurarCopia,
                   icon: const Icon(Icons.restore),
                   label: const Text('Restaurar copia'),
                 ),
               ],
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Tras exportar puedes guardar el ZIP en Descargas, en una '
+              'carpeta de tu nube o enviarlo a otro dispositivo para '
+              'restaurarlo allí con «Restaurar copia».',
+              style: TextStyle(fontSize: 12),
             ),
           ],
         ),
@@ -1129,21 +1333,80 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
 
   Future<void> _exportarCopia() async {
     setState(() => _exportando = true);
+    String ruta;
     try {
-      final ruta = await ref.read(copiaSeguridadProvider).exportar();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Copia creada:\n$ruta')),
-        );
-      }
+      ruta = await ref.read(copiaSeguridadProvider).exportar();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('No se pudo exportar: $e')),
         );
       }
+      return;
     } finally {
       if (mounted) setState(() => _exportando = false);
+    }
+    if (!mounted) return;
+
+    final guardar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Copia de seguridad creada'),
+        content: Text(
+          'Archivo ZIP:\n$ruta\n\nPuedes guardarlo en Descargas o en una '
+          'carpeta de tu nube para transferirlo a otro dispositivo.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cerrar'),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).pop(true),
+            icon: const Icon(Icons.folder_open),
+            label: const Text('Guardar en…'),
+          ),
+        ],
+      ),
+    );
+    if (guardar == true) {
+      await _guardarCopiaComo(ruta);
+      try {
+        final ultimo =
+            await ref.read(ajustesRepoProvider).leerUltimoBackupMensual();
+        if (mounted) setState(() => _ultimoBackupMensual = ultimo);
+      } catch (_) {}
+    }
+  }
+
+  /// Abre el selector del sistema para guardar el ZIP en una ubicación
+  /// visible (Descargas, nube, etc.) y que se pueda transferir fácilmente.
+  Future<void> _guardarCopiaComo(String ruta) async {
+    try {
+      final archivo = File(ruta);
+      final bytes = await archivo.readAsBytes();
+      final destino = await FilePicker.saveFile(
+        dialogTitle: 'Guardar copia de seguridad de TEVISTO',
+        fileName: p.basename(ruta),
+        bytes: bytes,
+      );
+      if (!mounted) return;
+      if (destino != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Copia guardada en:\n$destino')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'No se pudo abrir el selector de archivos: $e\n'
+              'La copia sigue disponible en:\n$ruta',
+            ),
+          ),
+        );
+      }
     }
   }
 

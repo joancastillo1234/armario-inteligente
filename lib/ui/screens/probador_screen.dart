@@ -5,18 +5,17 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/utils/colores.dart';
 import '../../data/database/app_database.dart';
 import '../../data/services/prenda_online_service.dart';
 import '../../domain/avatar/ajuste_talla.dart';
 import '../../domain/avatar/composicion_probador.dart';
 import '../../domain/avatar/medidas.dart';
 import '../../domain/models/enums.dart';
-import '../../domain/outfit/capas.dart';
 import '../../data/repositories/avatar_repository.dart'
     show AvatarConConfianza;
 import '../../providers/app_providers.dart';
 import '../widgets/avatar_foto_view.dart';
+import '../widgets/prenda_vestida.dart';
 import 'avatar_screen.dart';
 
 /// PROBADOR: ve el conjunto seleccionado sobre TU cuerpo real (la foto
@@ -60,6 +59,10 @@ class _ProbadorScreenState extends ConsumerState<ProbadorScreen>
 
   ResultadoAjuste? _ajuste;
 
+  /// Capa de visualización activa (prenda recortada real, color, textura o
+  /// colores por nivel de capa).
+  ModoVistaPrenda _modoVista = ModoVistaPrenda.prenda;
+
   @override
   void dispose() {
     _tabs.dispose();
@@ -101,8 +104,9 @@ class _ProbadorScreenState extends ConsumerState<ProbadorScreen>
   List<Prenda> _prendasDeOutfit() {
     final porRol = widget.porRol;
     if (porRol == null) return const [];
-    final orden = ordenVisualOutfit(porRol);
-    return orden;
+    // De dentro hacia fuera: así el jersey tapa la camisa y el abrigo tapa
+    // al jersey al pintarlos sobre la foto.
+    return ordenPintadoPrendas(porRol);
   }
 
   // ------------------------------ Tab 1: conjunto ---------------------------
@@ -119,8 +123,9 @@ class _ProbadorScreenState extends ConsumerState<ProbadorScreen>
       pie: prendas.isEmpty
           ? 'Elige un conjunto en la pestaña Conjuntos y pulsa '
               '«Probar en mi cuerpo».'
-          : 'Simulación 2D orientativa: la prenda se coloca sobre tu foto '
-              'con la pose detectada. No es un render fotorrealista.',
+          : 'Simulación 2D orientativa: cada prenda se recorta de su foto '
+              '(segmentación local aproximada) y se viste por capas sobre tu '
+              'cuerpo. No es un render fotorrealista.',
     );
 
     return ListView(
@@ -252,7 +257,8 @@ class _ProbadorScreenState extends ConsumerState<ProbadorScreen>
           escalaOnline: _ajuste?.escalaVisual,
           pie: _rutaImagenOnline == null
               ? 'Aún no hay prenda cargada.'
-              : 'Simulación 2D orientativa con la talla ${_tallaElegida ?? '—'}.',
+              : 'Simulación 2D orientativa con la talla ${_tallaElegida ?? '—'}; '
+                  'la prenda se recorta de su fondo y se ajusta a tu cuerpo.',
         ),
         const SizedBox(height: 14),
         // Tipo + talla.
@@ -505,6 +511,46 @@ class _ProbadorScreenState extends ConsumerState<ProbadorScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Capas de visualización de la ventana del probador: la prenda real
+        // recortada, teñida con su color, con textura de tejido o coloreada
+        // según el nivel de capa que ocupa sobre el cuerpo.
+        Row(
+          children: [
+            Icon(
+              Icons.layers_outlined,
+              size: 16,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              'Vista',
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final modo in ModoVistaPrenda.values)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoiceChip(
+                          key: Key('vista-${modo.name}'),
+                          avatar: Icon(modo.icono, size: 15),
+                          label: Text(modo.etiqueta),
+                          selected: _modoVista == modo,
+                          visualDensity: VisualDensity.compact,
+                          onSelected: (_) => setState(() => _modoVista = modo),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(22),
           child: AspectRatio(
@@ -520,17 +566,35 @@ class _ProbadorScreenState extends ConsumerState<ProbadorScreen>
                 if (foto != null) {
                   final composicion = const ComposicionProbador();
                   for (final p in prendas) {
-                    final region = composicion.regionPara(p.categoria, pose);
+                    final nivel = nivelVisualDePrenda(p);
+                    // Las capas interiores van ligeramente más recogidas y
+                    // las exteriores más amplias: el abrigo tapa al jersey y
+                    // el jersey a la camisa.
+                    final escalaCapa = switch (nivel) {
+                      1 => 0.94,
+                      2 => 0.99,
+                      3 => 1.03,
+                      _ => 1.05,
+                    };
+                    final region = composicion.regionPara(
+                      p.categoria,
+                      pose,
+                      escala: escalaCapa,
+                    );
                     capas.add(
                       Positioned(
                         left: region.izquierda * ancho,
                         top: region.arriba * alto,
                         width: region.ancho * ancho,
                         height: region.alto * alto,
-                        child: _PrendaSuperpuesta(
-                          ruta: p.thumbPath ?? p.fotoPath,
-                          nombre: p.nombre,
-                          color: p.colorPrincipal,
+                        child: PrendaVestida(
+                          key: ValueKey('prenda-${p.id}-${_modoVista.name}'),
+                          ruta: p.fotoPath ?? p.thumbPath,
+                          categoria: p.categoria,
+                          colorHex: p.colorPrincipal,
+                          material: p.material,
+                          nivelCapa: nivel,
+                          modo: _modoVista,
                         ),
                       ),
                     );
@@ -547,28 +611,19 @@ class _ProbadorScreenState extends ConsumerState<ProbadorScreen>
                         top: region.arriba * alto,
                         width: region.ancho * ancho,
                         height: region.alto * alto,
-                        child: _PrendaSuperpuesta(
+                        child: PrendaVestida(
+                          key: const ValueKey('prenda-online'),
                           ruta: prendaOnlineRuta,
-                          nombre: 'Talla ${_tallaElegida ?? '—'}',
-                          color: '#8E95A2',
-                          borde: _bordeAjuste(),
+                          categoria: categoriaOnline,
+                          colorHex: '#8E95A2',
+                          nivelCapa: categoriaOnline == Categoria.pantalones
+                              ? 1
+                              : 3,
+                          modo: _modoVista,
                         ),
                       ),
                     );
                   }
-                }
-
-                if (prendaOnlineRuta != null && _ajuste != null) {
-                  capas.add(
-                    Positioned(
-                      top: 10,
-                      right: 10,
-                      child: _InsigniaAjuste(
-                        ajuste: _ajuste!,
-                        color: _colorAjuste(_ajuste!.nivel),
-                      ),
-                    ),
-                  );
                 }
 
                 return Stack(
@@ -602,15 +657,6 @@ class _ProbadorScreenState extends ConsumerState<ProbadorScreen>
       ],
     );
   }
-
-  Color? _bordeAjuste() => switch (_ajuste?.nivel) {
-        NivelAjuste.muyAjustada => const Color(0xFFE05B4D),
-        NivelAjuste.ajustada => const Color(0xFFD9A13B),
-        NivelAjuste.bien => const Color(0xFF00D2B4),
-        NivelAjuste.holgada => const Color(0xFFD9A13B),
-        NivelAjuste.muyGrande => const Color(0xFFE05B4D),
-        null => null,
-      };
 
   Widget _bannerEstimacion(BuildContext context) {
     final oscuro = Theme.of(context).brightness == Brightness.dark;
@@ -755,122 +801,4 @@ class _ProbadorScreenState extends ConsumerState<ProbadorScreen>
       };
 }
 
-/// Pastilla flotante sobre el cuerpo que resume el resultado del ajuste
-/// de talla (p. ej. «XL · Muy grande»), para que se lea de un vistazo.
-class _InsigniaAjuste extends StatelessWidget {
-  const _InsigniaAjuste({required this.ajuste, required this.color});
 
-  final ResultadoAjuste ajuste;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 8,
-          ),
-        ],
-      ),
-      child: Text(
-        '${ajuste.talla} · ${ajuste.nivel.etiqueta}',
-        style: const TextStyle(
-          fontSize: 11.5,
-          fontWeight: FontWeight.w800,
-          color: Colors.black,
-        ),
-      ),
-    );
-  }
-}
-
-/// Imagen de la prenda superpuesta sobre el cuerpo, con borde del color
-/// del ajuste y su nombre en una pastilla.
-class _PrendaSuperpuesta extends StatelessWidget {
-  const _PrendaSuperpuesta({
-    required this.ruta,
-    required this.nombre,
-    required this.color,
-    this.borde,
-  });
-
-  final String? ruta;
-  final String nombre;
-  final String color;
-  final Color? borde;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: borde ?? Colors.white.withValues(alpha: 0.35),
-          width: 2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
-            blurRadius: 10,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Container(color: Colors.black.withValues(alpha: 0.25)),
-            if (ruta != null)
-              Opacity(
-                opacity: 0.92,
-                child: Image.file(
-                  File(ruta!),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => _marcador(),
-                ),
-              )
-            else
-              _marcador(),
-            Align(
-              alignment: Alignment.bottomLeft,
-              child: Container(
-                margin: const EdgeInsets.all(5),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.55),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  nombre,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _marcador() {
-    final c = colorDeHex(color);
-    return Container(
-      color: c.withValues(alpha: 0.35),
-      alignment: Alignment.center,
-      child: const Icon(Icons.checkroom, color: Colors.white70, size: 22),
-    );
-  }
-}

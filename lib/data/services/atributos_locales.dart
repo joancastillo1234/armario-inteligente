@@ -278,6 +278,232 @@ class AtributosLocales {
       poner('estampado', 'Multicolor');
     }
 
+    _agregarSastre(datos, categoria, subcategoria);
     return datos;
+  }
+
+  /// Estructura, capa, aislamiento, rol estructural, temporada y rango
+  /// térmico estimados por reglas locales a partir de la categoría y la
+  /// subcategoría. Son valores editables y marcados como «regla», nunca
+  /// como detectados por visión.
+  static void _agregarSastre(
+    Map<String, Object> datos,
+    Categoria categoria,
+    String subcategoria,
+  ) {
+    final sub = subcategoria.toLowerCase();
+    void poner(String clave, Object valor) => datos[clave] = valor;
+
+    // Rol estructural real (no solo la categoría comercial).
+    final rol = switch (categoria) {
+      Categoria.camisetas => 'camiseta',
+      Categoria.camisas => 'camisa',
+      Categoria.polos => 'polo',
+      Categoria.jerseys =>
+        (sub.contains('cardigan') || sub.contains('cárdigan'))
+            ? 'cardigan'
+            : 'jersey',
+      Categoria.sudaderas => 'sudadera',
+      Categoria.chaquetas => (sub.contains('americana') || sub.contains('blazer'))
+          ? 'blazer'
+          : ((sub.contains('vaquera') ||
+                  sub.contains('denim') ||
+                  sub.contains('bomber') ||
+                  sub.contains('cuero') ||
+                  sub.contains('moto'))
+              ? 'cazadora'
+              : 'chaqueta'),
+      Categoria.abrigos => 'abrigo',
+      Categoria.pantalones => 'pantalon',
+      Categoria.bermudas => 'bermuda',
+      Categoria.ropaDeportiva => 'deportiva',
+      Categoria.calzado => 'calzado',
+      Categoria.relojes => 'reloj',
+      Categoria.cinturones => 'cinturon',
+      Categoria.sombreros => 'sombrero',
+      Categoria.gorras => 'gorra',
+      Categoria.bufandas => 'bufanda',
+      Categoria.guantes => 'guantes',
+      Categoria.gafas => 'gafas',
+      Categoria.otrosComplementos => 'complemento',
+    };
+    poner('rolEstructural', rol);
+
+    // Nivel de capa (solo prendas de tronco superior).
+    final nivel = switch (categoria) {
+      Categoria.camisetas ||
+      Categoria.camisas ||
+      Categoria.polos =>
+        1,
+      Categoria.jerseys || Categoria.sudaderas => 2,
+      Categoria.chaquetas => 3,
+      Categoria.abrigos => 4,
+      _ => null,
+    };
+    if (nivel != null) poner('nivelCapa', nivel);
+
+    // Estructura real de la prenda.
+    final estructura = switch (categoria) {
+      Categoria.camisetas ||
+      Categoria.polos ||
+      Categoria.sudaderas ||
+      Categoria.jerseys =>
+        'fluida',
+      Categoria.camisas => (sub.contains('vestir') || sub.contains('oxford'))
+          ? 'estructurada'
+          : 'semiestructurada',
+      Categoria.chaquetas =>
+        (sub.contains('americana') || sub.contains('blazer'))
+            ? 'estructurada'
+            : ((sub.contains('vaquera') ||
+                    sub.contains('bomber') ||
+                    sub.contains('cuero') ||
+                    sub.contains('moto'))
+                ? 'semiestructurada'
+                : 'fluida'),
+      Categoria.abrigos =>
+        (sub.contains('plum') || sub.contains('parka') || sub.contains('gabardina') || sub.contains('trench'))
+            ? 'semiestructurada'
+            : 'estructurada',
+      Categoria.pantalones =>
+        (sub.contains('vestir') || sub.contains('traje'))
+            ? 'estructurada'
+            : 'semiestructurada',
+      Categoria.bermudas => 'fluida',
+      Categoria.ropaDeportiva => 'fluida',
+      Categoria.calzado => (sub.contains('vestir') || sub.contains('oxford'))
+          ? 'estructurada'
+          : 'semiestructurada',
+      _ => null,
+    };
+    if (estructura != null) poner('estructura', estructura);
+
+    // Grosor / aislamiento orientativo 0..4.
+    final aislamiento = switch (categoria) {
+      Categoria.camisetas => sub.contains('larga') ? 1 : 0,
+      Categoria.camisas => sub.contains('lino')
+          ? 0
+          : (sub.contains('franela') || sub.contains('lana') ? 2 : 1),
+      Categoria.polos => 0,
+      Categoria.jerseys => (sub.contains('grueso') ||
+              sub.contains('gordo') ||
+              sub.contains('lana'))
+          ? 3
+          : 2,
+      Categoria.sudaderas => 2,
+      Categoria.chaquetas => (sub.contains('plum') ||
+              sub.contains('acolchad') ||
+              sub.contains('invierno'))
+          ? 3
+          : (sub.contains('americana') || sub.contains('blazer')
+              ? 1
+              : 2),
+      Categoria.abrigos => (sub.contains('plum') || sub.contains('parka'))
+          ? 4
+          : ((sub.contains('gabardina') || sub.contains('trench')) ? 2 : 3),
+      Categoria.pantalones => sub.contains('denim') || sub.contains('vaquero')
+          ? 2
+          : (sub.contains('vestir') || sub.contains('lana') ? 2 : 1),
+      Categoria.bermudas => 0,
+      Categoria.ropaDeportiva => 0,
+      Categoria.guantes || Categoria.bufandas || Categoria.sombreros => 3,
+      Categoria.calzado => sub.contains('bota') ? 2 : 1,
+      _ => null,
+    };
+    if (aislamiento != null) poner('aislamiento', aislamiento);
+
+    // Solapa y modo de uso solo cuando la prenda exterior la tiene.
+    if (categoria == Categoria.chaquetas &&
+        (sub.contains('americana') ||
+            sub.contains('blazer') ||
+            sub.contains('chaqueta') ||
+            sub.contains('cazadora') ||
+            sub.contains('bomber'))) {
+      poner('solapa', (sub.contains('americana') || sub.contains('blazer'))
+          ? 'si'
+          : 'no');
+      poner('modoUso', 'ambas');
+    } else if (categoria == Categoria.abrigos) {
+      poner('solapa', 'si');
+      poner('modoUso', 'ambas');
+    } else if (categoria == Categoria.jerseys && datos['rolEstructural'] == 'cardigan') {
+      poner('modoUso', 'abierta');
+    }
+
+    // Temporada recomendada (estimada, editable).
+    final estaciones = switch (categoria) {
+      Categoria.abrigos ||
+      Categoria.bufandas ||
+      Categoria.guantes ||
+      Categoria.sombreros =>
+        {Estacion.otono, Estacion.invierno},
+      Categoria.jerseys ||
+      Categoria.sudaderas ||
+      Categoria.chaquetas =>
+        {Estacion.otono, Estacion.invierno, Estacion.primavera},
+      Categoria.bermudas || Categoria.ropaDeportiva =>
+        {Estacion.primavera, Estacion.verano},
+      Categoria.camisetas || Categoria.polos =>
+        {Estacion.primavera, Estacion.verano, Estacion.otono},
+      _ => sub.contains('lino') || sub.contains('liger')
+          ? {Estacion.primavera, Estacion.verano}
+          : Estacion.values.toSet(),
+    };
+    poner('estaciones', estaciones);
+
+    // Rango térmico orientativo: parte del valor de la categoría y se afina
+    // con el aislamiento estimado.
+    var tMin = categoria.tempMinDefecto;
+    var tMax = categoria.tempMaxDefecto;
+    if (aislamiento != null) {
+      if (aislamiento >= 3) {
+        tMin = tMin - 2;
+        tMax = tMax + 2;
+      } else if (aislamiento == 0) {
+        tMin = tMin + 2;
+        tMax = tMax + 2;
+      }
+    }
+    poner('tempMin', tMin);
+    poner('tempMax', tMax);
+  }
+
+  /// Confianza independiente (0..1) de cada atributo estimado por reglas.
+  /// La subcategoría concreta sube la confianza de los atributos que de ella
+  /// dependen; los valores genéricos quedan en una franja más baja.
+  static Map<String, double> confianzas({
+    required Categoria? categoria,
+    required String subcategoria,
+  }) {
+    if (categoria == null) return const {};
+    final concreta = subcategoria.trim().isNotEmpty;
+    final base = concreta ? 0.62 : 0.5;
+    final mapa = <String, double>{
+      'material': base,
+      'cuello': base + 0.04,
+      'manga': base + 0.03,
+      'corte': base - 0.02,
+      'ajuste': base - 0.08,
+      'longitud': base,
+      'cierre': base,
+      'estampado': base - 0.05,
+      'textura': base - 0.02,
+      'estilo': base,
+      'formalidad': base,
+      'usos': base,
+      'rolEstructural': base + 0.1,
+      'nivelCapa': base + 0.06,
+      'estructura': base - 0.04,
+      'aislamiento': base - 0.08,
+      'solapa': base - 0.1,
+      'modoUso': base - 0.1,
+      'estaciones': base - 0.06,
+      'tempMin': base - 0.1,
+      'tempMax': base - 0.1,
+    };
+    return {
+      for (final e in mapa.entries)
+        e.key: e.value.clamp(0.2, 0.85).toDouble(),
+    };
   }
 }

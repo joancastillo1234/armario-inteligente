@@ -349,6 +349,114 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _propietarioIdMeta = const VerificationMeta(
+    'propietarioId',
+  );
+  @override
+  late final GeneratedColumn<int> propietarioId = GeneratedColumn<int>(
+    'propietario_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nivelCapaMeta = const VerificationMeta(
+    'nivelCapa',
+  );
+  @override
+  late final GeneratedColumn<int> nivelCapa = GeneratedColumn<int>(
+    'nivel_capa',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rolEstructuralMeta = const VerificationMeta(
+    'rolEstructural',
+  );
+  @override
+  late final GeneratedColumn<String> rolEstructural = GeneratedColumn<String>(
+    'rol_estructural',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _estructuraMeta = const VerificationMeta(
+    'estructura',
+  );
+  @override
+  late final GeneratedColumn<String> estructura = GeneratedColumn<String>(
+    'estructura',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _aislamientoMeta = const VerificationMeta(
+    'aislamiento',
+  );
+  @override
+  late final GeneratedColumn<int> aislamiento = GeneratedColumn<int>(
+    'aislamiento',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _solapaMeta = const VerificationMeta('solapa');
+  @override
+  late final GeneratedColumn<String> solapa = GeneratedColumn<String>(
+    'solapa',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _modoUsoMeta = const VerificationMeta(
+    'modoUso',
+  );
+  @override
+  late final GeneratedColumn<String> modoUso = GeneratedColumn<String>(
+    'modo_uso',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _compatibilidadCapasMeta =
+      const VerificationMeta('compatibilidadCapas');
+  @override
+  late final GeneratedColumn<String> compatibilidadCapas =
+      GeneratedColumn<String>(
+        'compatibilidad_capas',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _origenAtributosMeta = const VerificationMeta(
+    'origenAtributos',
+  );
+  @override
+  late final GeneratedColumn<String> origenAtributos = GeneratedColumn<String>(
+    'origen_atributos',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _confianzaAtributosMeta =
+      const VerificationMeta('confianzaAtributos');
+  @override
+  late final GeneratedColumn<String> confianzaAtributos =
+      GeneratedColumn<String>(
+        'confianza_atributos',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -382,6 +490,16 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
     confianzaIA,
     favorita,
     enDescarte,
+    propietarioId,
+    nivelCapa,
+    rolEstructural,
+    estructura,
+    aislamiento,
+    solapa,
+    modoUso,
+    compatibilidadCapas,
+    origenAtributos,
+    confianzaAtributos,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -570,6 +688,84 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
         enDescarte.isAcceptableOrUnknown(data['en_descarte']!, _enDescarteMeta),
       );
     }
+    if (data.containsKey('propietario_id')) {
+      context.handle(
+        _propietarioIdMeta,
+        propietarioId.isAcceptableOrUnknown(
+          data['propietario_id']!,
+          _propietarioIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('nivel_capa')) {
+      context.handle(
+        _nivelCapaMeta,
+        nivelCapa.isAcceptableOrUnknown(data['nivel_capa']!, _nivelCapaMeta),
+      );
+    }
+    if (data.containsKey('rol_estructural')) {
+      context.handle(
+        _rolEstructuralMeta,
+        rolEstructural.isAcceptableOrUnknown(
+          data['rol_estructural']!,
+          _rolEstructuralMeta,
+        ),
+      );
+    }
+    if (data.containsKey('estructura')) {
+      context.handle(
+        _estructuraMeta,
+        estructura.isAcceptableOrUnknown(data['estructura']!, _estructuraMeta),
+      );
+    }
+    if (data.containsKey('aislamiento')) {
+      context.handle(
+        _aislamientoMeta,
+        aislamiento.isAcceptableOrUnknown(
+          data['aislamiento']!,
+          _aislamientoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('solapa')) {
+      context.handle(
+        _solapaMeta,
+        solapa.isAcceptableOrUnknown(data['solapa']!, _solapaMeta),
+      );
+    }
+    if (data.containsKey('modo_uso')) {
+      context.handle(
+        _modoUsoMeta,
+        modoUso.isAcceptableOrUnknown(data['modo_uso']!, _modoUsoMeta),
+      );
+    }
+    if (data.containsKey('compatibilidad_capas')) {
+      context.handle(
+        _compatibilidadCapasMeta,
+        compatibilidadCapas.isAcceptableOrUnknown(
+          data['compatibilidad_capas']!,
+          _compatibilidadCapasMeta,
+        ),
+      );
+    }
+    if (data.containsKey('origen_atributos')) {
+      context.handle(
+        _origenAtributosMeta,
+        origenAtributos.isAcceptableOrUnknown(
+          data['origen_atributos']!,
+          _origenAtributosMeta,
+        ),
+      );
+    }
+    if (data.containsKey('confianza_atributos')) {
+      context.handle(
+        _confianzaAtributosMeta,
+        confianzaAtributos.isAcceptableOrUnknown(
+          data['confianza_atributos']!,
+          _confianzaAtributosMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -711,6 +907,46 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, Prenda> {
         DriftSqlType.bool,
         data['${effectivePrefix}en_descarte'],
       )!,
+      propietarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}propietario_id'],
+      ),
+      nivelCapa: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}nivel_capa'],
+      ),
+      rolEstructural: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rol_estructural'],
+      ),
+      estructura: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estructura'],
+      ),
+      aislamiento: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}aislamiento'],
+      ),
+      solapa: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}solapa'],
+      ),
+      modoUso: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}modo_uso'],
+      ),
+      compatibilidadCapas: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}compatibilidad_capas'],
+      ),
+      origenAtributos: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origen_atributos'],
+      ),
+      confianzaAtributos: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}confianza_atributos'],
+      ),
     );
   }
 
@@ -779,6 +1015,36 @@ class Prenda extends DataClass implements Insertable<Prenda> {
 
   /// «No encaja con mi estilo»: excluida del motor, sigue en el armario.
   final bool enDescarte;
+
+  /// Propietario de la fila (null = propietario local heredado, id 1).
+  final int? propietarioId;
+
+  /// Nivel de capa: 1 base, 2 intermedia, 3 exterior ligera, 4 abrigo.
+  final int? nivelCapa;
+
+  /// Función estructural («camisa», «jersey», «blazer», «abrigo»…).
+  final String? rolEstructural;
+
+  /// Estructura: «estructurada», «semiestructurada» o «fluida».
+  final String? estructura;
+
+  /// Aislamiento térmico orientativo (0 = muy ligero, 4 = mucho abrigo).
+  final int? aislamiento;
+
+  /// Solapa: «si», «no» o tipo («notch», «pico»…).
+  final String? solapa;
+
+  /// Modo de uso exterior: «abierta», «cerrada» o «ambas».
+  final String? modoUso;
+
+  /// Notas de compatibilidad entre capas (texto breve).
+  final String? compatibilidadCapas;
+
+  /// Origen por atributo (JSON: campo → detectado/estimado/regla/usuario).
+  final String? origenAtributos;
+
+  /// Confianza por atributo (JSON: campo → 0..1).
+  final String? confianzaAtributos;
   const Prenda({
     required this.id,
     required this.nombre,
@@ -811,6 +1077,16 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     this.confianzaIA,
     required this.favorita,
     required this.enDescarte,
+    this.propietarioId,
+    this.nivelCapa,
+    this.rolEstructural,
+    this.estructura,
+    this.aislamiento,
+    this.solapa,
+    this.modoUso,
+    this.compatibilidadCapas,
+    this.origenAtributos,
+    this.confianzaAtributos,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -894,6 +1170,36 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     }
     map['favorita'] = Variable<bool>(favorita);
     map['en_descarte'] = Variable<bool>(enDescarte);
+    if (!nullToAbsent || propietarioId != null) {
+      map['propietario_id'] = Variable<int>(propietarioId);
+    }
+    if (!nullToAbsent || nivelCapa != null) {
+      map['nivel_capa'] = Variable<int>(nivelCapa);
+    }
+    if (!nullToAbsent || rolEstructural != null) {
+      map['rol_estructural'] = Variable<String>(rolEstructural);
+    }
+    if (!nullToAbsent || estructura != null) {
+      map['estructura'] = Variable<String>(estructura);
+    }
+    if (!nullToAbsent || aislamiento != null) {
+      map['aislamiento'] = Variable<int>(aislamiento);
+    }
+    if (!nullToAbsent || solapa != null) {
+      map['solapa'] = Variable<String>(solapa);
+    }
+    if (!nullToAbsent || modoUso != null) {
+      map['modo_uso'] = Variable<String>(modoUso);
+    }
+    if (!nullToAbsent || compatibilidadCapas != null) {
+      map['compatibilidad_capas'] = Variable<String>(compatibilidadCapas);
+    }
+    if (!nullToAbsent || origenAtributos != null) {
+      map['origen_atributos'] = Variable<String>(origenAtributos);
+    }
+    if (!nullToAbsent || confianzaAtributos != null) {
+      map['confianza_atributos'] = Variable<String>(confianzaAtributos);
+    }
     return map;
   }
 
@@ -962,6 +1268,36 @@ class Prenda extends DataClass implements Insertable<Prenda> {
           : Value(confianzaIA),
       favorita: Value(favorita),
       enDescarte: Value(enDescarte),
+      propietarioId: propietarioId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(propietarioId),
+      nivelCapa: nivelCapa == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nivelCapa),
+      rolEstructural: rolEstructural == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rolEstructural),
+      estructura: estructura == null && nullToAbsent
+          ? const Value.absent()
+          : Value(estructura),
+      aislamiento: aislamiento == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aislamiento),
+      solapa: solapa == null && nullToAbsent
+          ? const Value.absent()
+          : Value(solapa),
+      modoUso: modoUso == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modoUso),
+      compatibilidadCapas: compatibilidadCapas == null && nullToAbsent
+          ? const Value.absent()
+          : Value(compatibilidadCapas),
+      origenAtributos: origenAtributos == null && nullToAbsent
+          ? const Value.absent()
+          : Value(origenAtributos),
+      confianzaAtributos: confianzaAtributos == null && nullToAbsent
+          ? const Value.absent()
+          : Value(confianzaAtributos),
     );
   }
 
@@ -1010,6 +1346,20 @@ class Prenda extends DataClass implements Insertable<Prenda> {
       confianzaIA: serializer.fromJson<double?>(json['confianzaIA']),
       favorita: serializer.fromJson<bool>(json['favorita']),
       enDescarte: serializer.fromJson<bool>(json['enDescarte']),
+      propietarioId: serializer.fromJson<int?>(json['propietarioId']),
+      nivelCapa: serializer.fromJson<int?>(json['nivelCapa']),
+      rolEstructural: serializer.fromJson<String?>(json['rolEstructural']),
+      estructura: serializer.fromJson<String?>(json['estructura']),
+      aislamiento: serializer.fromJson<int?>(json['aislamiento']),
+      solapa: serializer.fromJson<String?>(json['solapa']),
+      modoUso: serializer.fromJson<String?>(json['modoUso']),
+      compatibilidadCapas: serializer.fromJson<String?>(
+        json['compatibilidadCapas'],
+      ),
+      origenAtributos: serializer.fromJson<String?>(json['origenAtributos']),
+      confianzaAtributos: serializer.fromJson<String?>(
+        json['confianzaAtributos'],
+      ),
     );
   }
   @override
@@ -1053,6 +1403,16 @@ class Prenda extends DataClass implements Insertable<Prenda> {
       'confianzaIA': serializer.toJson<double?>(confianzaIA),
       'favorita': serializer.toJson<bool>(favorita),
       'enDescarte': serializer.toJson<bool>(enDescarte),
+      'propietarioId': serializer.toJson<int?>(propietarioId),
+      'nivelCapa': serializer.toJson<int?>(nivelCapa),
+      'rolEstructural': serializer.toJson<String?>(rolEstructural),
+      'estructura': serializer.toJson<String?>(estructura),
+      'aislamiento': serializer.toJson<int?>(aislamiento),
+      'solapa': serializer.toJson<String?>(solapa),
+      'modoUso': serializer.toJson<String?>(modoUso),
+      'compatibilidadCapas': serializer.toJson<String?>(compatibilidadCapas),
+      'origenAtributos': serializer.toJson<String?>(origenAtributos),
+      'confianzaAtributos': serializer.toJson<String?>(confianzaAtributos),
     };
   }
 
@@ -1088,6 +1448,16 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     Value<double?> confianzaIA = const Value.absent(),
     bool? favorita,
     bool? enDescarte,
+    Value<int?> propietarioId = const Value.absent(),
+    Value<int?> nivelCapa = const Value.absent(),
+    Value<String?> rolEstructural = const Value.absent(),
+    Value<String?> estructura = const Value.absent(),
+    Value<int?> aislamiento = const Value.absent(),
+    Value<String?> solapa = const Value.absent(),
+    Value<String?> modoUso = const Value.absent(),
+    Value<String?> compatibilidadCapas = const Value.absent(),
+    Value<String?> origenAtributos = const Value.absent(),
+    Value<String?> confianzaAtributos = const Value.absent(),
   }) => Prenda(
     id: id ?? this.id,
     nombre: nombre ?? this.nombre,
@@ -1120,6 +1490,26 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     confianzaIA: confianzaIA.present ? confianzaIA.value : this.confianzaIA,
     favorita: favorita ?? this.favorita,
     enDescarte: enDescarte ?? this.enDescarte,
+    propietarioId: propietarioId.present
+        ? propietarioId.value
+        : this.propietarioId,
+    nivelCapa: nivelCapa.present ? nivelCapa.value : this.nivelCapa,
+    rolEstructural: rolEstructural.present
+        ? rolEstructural.value
+        : this.rolEstructural,
+    estructura: estructura.present ? estructura.value : this.estructura,
+    aislamiento: aislamiento.present ? aislamiento.value : this.aislamiento,
+    solapa: solapa.present ? solapa.value : this.solapa,
+    modoUso: modoUso.present ? modoUso.value : this.modoUso,
+    compatibilidadCapas: compatibilidadCapas.present
+        ? compatibilidadCapas.value
+        : this.compatibilidadCapas,
+    origenAtributos: origenAtributos.present
+        ? origenAtributos.value
+        : this.origenAtributos,
+    confianzaAtributos: confianzaAtributos.present
+        ? confianzaAtributos.value
+        : this.confianzaAtributos,
   );
   Prenda copyWithCompanion(ItemsCompanion data) {
     return Prenda(
@@ -1172,6 +1562,30 @@ class Prenda extends DataClass implements Insertable<Prenda> {
       enDescarte: data.enDescarte.present
           ? data.enDescarte.value
           : this.enDescarte,
+      propietarioId: data.propietarioId.present
+          ? data.propietarioId.value
+          : this.propietarioId,
+      nivelCapa: data.nivelCapa.present ? data.nivelCapa.value : this.nivelCapa,
+      rolEstructural: data.rolEstructural.present
+          ? data.rolEstructural.value
+          : this.rolEstructural,
+      estructura: data.estructura.present
+          ? data.estructura.value
+          : this.estructura,
+      aislamiento: data.aislamiento.present
+          ? data.aislamiento.value
+          : this.aislamiento,
+      solapa: data.solapa.present ? data.solapa.value : this.solapa,
+      modoUso: data.modoUso.present ? data.modoUso.value : this.modoUso,
+      compatibilidadCapas: data.compatibilidadCapas.present
+          ? data.compatibilidadCapas.value
+          : this.compatibilidadCapas,
+      origenAtributos: data.origenAtributos.present
+          ? data.origenAtributos.value
+          : this.origenAtributos,
+      confianzaAtributos: data.confianzaAtributos.present
+          ? data.confianzaAtributos.value
+          : this.confianzaAtributos,
     );
   }
 
@@ -1208,7 +1622,17 @@ class Prenda extends DataClass implements Insertable<Prenda> {
           ..write('usos: $usos, ')
           ..write('confianzaIA: $confianzaIA, ')
           ..write('favorita: $favorita, ')
-          ..write('enDescarte: $enDescarte')
+          ..write('enDescarte: $enDescarte, ')
+          ..write('propietarioId: $propietarioId, ')
+          ..write('nivelCapa: $nivelCapa, ')
+          ..write('rolEstructural: $rolEstructural, ')
+          ..write('estructura: $estructura, ')
+          ..write('aislamiento: $aislamiento, ')
+          ..write('solapa: $solapa, ')
+          ..write('modoUso: $modoUso, ')
+          ..write('compatibilidadCapas: $compatibilidadCapas, ')
+          ..write('origenAtributos: $origenAtributos, ')
+          ..write('confianzaAtributos: $confianzaAtributos')
           ..write(')'))
         .toString();
   }
@@ -1246,6 +1670,16 @@ class Prenda extends DataClass implements Insertable<Prenda> {
     confianzaIA,
     favorita,
     enDescarte,
+    propietarioId,
+    nivelCapa,
+    rolEstructural,
+    estructura,
+    aislamiento,
+    solapa,
+    modoUso,
+    compatibilidadCapas,
+    origenAtributos,
+    confianzaAtributos,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1281,7 +1715,17 @@ class Prenda extends DataClass implements Insertable<Prenda> {
           other.usos == this.usos &&
           other.confianzaIA == this.confianzaIA &&
           other.favorita == this.favorita &&
-          other.enDescarte == this.enDescarte);
+          other.enDescarte == this.enDescarte &&
+          other.propietarioId == this.propietarioId &&
+          other.nivelCapa == this.nivelCapa &&
+          other.rolEstructural == this.rolEstructural &&
+          other.estructura == this.estructura &&
+          other.aislamiento == this.aislamiento &&
+          other.solapa == this.solapa &&
+          other.modoUso == this.modoUso &&
+          other.compatibilidadCapas == this.compatibilidadCapas &&
+          other.origenAtributos == this.origenAtributos &&
+          other.confianzaAtributos == this.confianzaAtributos);
 }
 
 class ItemsCompanion extends UpdateCompanion<Prenda> {
@@ -1316,6 +1760,16 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
   final Value<double?> confianzaIA;
   final Value<bool> favorita;
   final Value<bool> enDescarte;
+  final Value<int?> propietarioId;
+  final Value<int?> nivelCapa;
+  final Value<String?> rolEstructural;
+  final Value<String?> estructura;
+  final Value<int?> aislamiento;
+  final Value<String?> solapa;
+  final Value<String?> modoUso;
+  final Value<String?> compatibilidadCapas;
+  final Value<String?> origenAtributos;
+  final Value<String?> confianzaAtributos;
   const ItemsCompanion({
     this.id = const Value.absent(),
     this.nombre = const Value.absent(),
@@ -1348,6 +1802,16 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     this.confianzaIA = const Value.absent(),
     this.favorita = const Value.absent(),
     this.enDescarte = const Value.absent(),
+    this.propietarioId = const Value.absent(),
+    this.nivelCapa = const Value.absent(),
+    this.rolEstructural = const Value.absent(),
+    this.estructura = const Value.absent(),
+    this.aislamiento = const Value.absent(),
+    this.solapa = const Value.absent(),
+    this.modoUso = const Value.absent(),
+    this.compatibilidadCapas = const Value.absent(),
+    this.origenAtributos = const Value.absent(),
+    this.confianzaAtributos = const Value.absent(),
   });
   ItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -1381,6 +1845,16 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     this.confianzaIA = const Value.absent(),
     this.favorita = const Value.absent(),
     this.enDescarte = const Value.absent(),
+    this.propietarioId = const Value.absent(),
+    this.nivelCapa = const Value.absent(),
+    this.rolEstructural = const Value.absent(),
+    this.estructura = const Value.absent(),
+    this.aislamiento = const Value.absent(),
+    this.solapa = const Value.absent(),
+    this.modoUso = const Value.absent(),
+    this.compatibilidadCapas = const Value.absent(),
+    this.origenAtributos = const Value.absent(),
+    this.confianzaAtributos = const Value.absent(),
   }) : nombre = Value(nombre),
        categoria = Value(categoria),
        colorPrincipal = Value(colorPrincipal);
@@ -1416,6 +1890,16 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     Expression<double>? confianzaIA,
     Expression<bool>? favorita,
     Expression<bool>? enDescarte,
+    Expression<int>? propietarioId,
+    Expression<int>? nivelCapa,
+    Expression<String>? rolEstructural,
+    Expression<String>? estructura,
+    Expression<int>? aislamiento,
+    Expression<String>? solapa,
+    Expression<String>? modoUso,
+    Expression<String>? compatibilidadCapas,
+    Expression<String>? origenAtributos,
+    Expression<String>? confianzaAtributos,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1449,6 +1933,17 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
       if (confianzaIA != null) 'confianza_i_a': confianzaIA,
       if (favorita != null) 'favorita': favorita,
       if (enDescarte != null) 'en_descarte': enDescarte,
+      if (propietarioId != null) 'propietario_id': propietarioId,
+      if (nivelCapa != null) 'nivel_capa': nivelCapa,
+      if (rolEstructural != null) 'rol_estructural': rolEstructural,
+      if (estructura != null) 'estructura': estructura,
+      if (aislamiento != null) 'aislamiento': aislamiento,
+      if (solapa != null) 'solapa': solapa,
+      if (modoUso != null) 'modo_uso': modoUso,
+      if (compatibilidadCapas != null)
+        'compatibilidad_capas': compatibilidadCapas,
+      if (origenAtributos != null) 'origen_atributos': origenAtributos,
+      if (confianzaAtributos != null) 'confianza_atributos': confianzaAtributos,
     });
   }
 
@@ -1484,6 +1979,16 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     Value<double?>? confianzaIA,
     Value<bool>? favorita,
     Value<bool>? enDescarte,
+    Value<int?>? propietarioId,
+    Value<int?>? nivelCapa,
+    Value<String?>? rolEstructural,
+    Value<String?>? estructura,
+    Value<int?>? aislamiento,
+    Value<String?>? solapa,
+    Value<String?>? modoUso,
+    Value<String?>? compatibilidadCapas,
+    Value<String?>? origenAtributos,
+    Value<String?>? confianzaAtributos,
   }) {
     return ItemsCompanion(
       id: id ?? this.id,
@@ -1517,6 +2022,16 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
       confianzaIA: confianzaIA ?? this.confianzaIA,
       favorita: favorita ?? this.favorita,
       enDescarte: enDescarte ?? this.enDescarte,
+      propietarioId: propietarioId ?? this.propietarioId,
+      nivelCapa: nivelCapa ?? this.nivelCapa,
+      rolEstructural: rolEstructural ?? this.rolEstructural,
+      estructura: estructura ?? this.estructura,
+      aislamiento: aislamiento ?? this.aislamiento,
+      solapa: solapa ?? this.solapa,
+      modoUso: modoUso ?? this.modoUso,
+      compatibilidadCapas: compatibilidadCapas ?? this.compatibilidadCapas,
+      origenAtributos: origenAtributos ?? this.origenAtributos,
+      confianzaAtributos: confianzaAtributos ?? this.confianzaAtributos,
     );
   }
 
@@ -1624,6 +2139,36 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
     if (enDescarte.present) {
       map['en_descarte'] = Variable<bool>(enDescarte.value);
     }
+    if (propietarioId.present) {
+      map['propietario_id'] = Variable<int>(propietarioId.value);
+    }
+    if (nivelCapa.present) {
+      map['nivel_capa'] = Variable<int>(nivelCapa.value);
+    }
+    if (rolEstructural.present) {
+      map['rol_estructural'] = Variable<String>(rolEstructural.value);
+    }
+    if (estructura.present) {
+      map['estructura'] = Variable<String>(estructura.value);
+    }
+    if (aislamiento.present) {
+      map['aislamiento'] = Variable<int>(aislamiento.value);
+    }
+    if (solapa.present) {
+      map['solapa'] = Variable<String>(solapa.value);
+    }
+    if (modoUso.present) {
+      map['modo_uso'] = Variable<String>(modoUso.value);
+    }
+    if (compatibilidadCapas.present) {
+      map['compatibilidad_capas'] = Variable<String>(compatibilidadCapas.value);
+    }
+    if (origenAtributos.present) {
+      map['origen_atributos'] = Variable<String>(origenAtributos.value);
+    }
+    if (confianzaAtributos.present) {
+      map['confianza_atributos'] = Variable<String>(confianzaAtributos.value);
+    }
     return map;
   }
 
@@ -1660,7 +2205,17 @@ class ItemsCompanion extends UpdateCompanion<Prenda> {
           ..write('usos: $usos, ')
           ..write('confianzaIA: $confianzaIA, ')
           ..write('favorita: $favorita, ')
-          ..write('enDescarte: $enDescarte')
+          ..write('enDescarte: $enDescarte, ')
+          ..write('propietarioId: $propietarioId, ')
+          ..write('nivelCapa: $nivelCapa, ')
+          ..write('rolEstructural: $rolEstructural, ')
+          ..write('estructura: $estructura, ')
+          ..write('aislamiento: $aislamiento, ')
+          ..write('solapa: $solapa, ')
+          ..write('modoUso: $modoUso, ')
+          ..write('compatibilidadCapas: $compatibilidadCapas, ')
+          ..write('origenAtributos: $origenAtributos, ')
+          ..write('confianzaAtributos: $confianzaAtributos')
           ..write(')'))
         .toString();
   }
@@ -1692,6 +2247,17 @@ class $OutfitsTable extends Outfits with TableInfo<$OutfitsTable, Conjunto> {
     false,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _propietarioIdMeta = const VerificationMeta(
+    'propietarioId',
+  );
+  @override
+  late final GeneratedColumn<int> propietarioId = GeneratedColumn<int>(
+    'propietario_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _aceptadoMeta = const VerificationMeta(
     'aceptado',
@@ -1781,6 +2347,7 @@ class $OutfitsTable extends Outfits with TableInfo<$OutfitsTable, Conjunto> {
   List<GeneratedColumn> get $columns => [
     id,
     fecha,
+    propietarioId,
     aceptado,
     planificado,
     ocasion,
@@ -1811,6 +2378,15 @@ class $OutfitsTable extends Outfits with TableInfo<$OutfitsTable, Conjunto> {
       );
     } else if (isInserting) {
       context.missing(_fechaMeta);
+    }
+    if (data.containsKey('propietario_id')) {
+      context.handle(
+        _propietarioIdMeta,
+        propietarioId.isAcceptableOrUnknown(
+          data['propietario_id']!,
+          _propietarioIdMeta,
+        ),
+      );
     }
     if (data.containsKey('aceptado')) {
       context.handle(
@@ -1868,6 +2444,10 @@ class $OutfitsTable extends Outfits with TableInfo<$OutfitsTable, Conjunto> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}fecha'],
       )!,
+      propietarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}propietario_id'],
+      ),
       aceptado: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}aceptado'],
@@ -1915,6 +2495,7 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
 
   /// Fecha de uso real o fecha planificada.
   final DateTime fecha;
+  final int? propietarioId;
   final bool aceptado;
   final bool planificado;
   final Ocasion ocasion;
@@ -1927,6 +2508,7 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
   const Conjunto({
     required this.id,
     required this.fecha,
+    this.propietarioId,
     required this.aceptado,
     required this.planificado,
     required this.ocasion,
@@ -1940,6 +2522,9 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['fecha'] = Variable<DateTime>(fecha);
+    if (!nullToAbsent || propietarioId != null) {
+      map['propietario_id'] = Variable<int>(propietarioId);
+    }
     map['aceptado'] = Variable<bool>(aceptado);
     map['planificado'] = Variable<bool>(planificado);
     {
@@ -1962,6 +2547,9 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
     return OutfitsCompanion(
       id: Value(id),
       fecha: Value(fecha),
+      propietarioId: propietarioId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(propietarioId),
       aceptado: Value(aceptado),
       planificado: Value(planificado),
       ocasion: Value(ocasion),
@@ -1984,6 +2572,7 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
     return Conjunto(
       id: serializer.fromJson<int>(json['id']),
       fecha: serializer.fromJson<DateTime>(json['fecha']),
+      propietarioId: serializer.fromJson<int?>(json['propietarioId']),
       aceptado: serializer.fromJson<bool>(json['aceptado']),
       planificado: serializer.fromJson<bool>(json['planificado']),
       ocasion: $OutfitsTable.$converterocasion.fromJson(
@@ -2001,6 +2590,7 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'fecha': serializer.toJson<DateTime>(fecha),
+      'propietarioId': serializer.toJson<int?>(propietarioId),
       'aceptado': serializer.toJson<bool>(aceptado),
       'planificado': serializer.toJson<bool>(planificado),
       'ocasion': serializer.toJson<int>(
@@ -2016,6 +2606,7 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
   Conjunto copyWith({
     int? id,
     DateTime? fecha,
+    Value<int?> propietarioId = const Value.absent(),
     bool? aceptado,
     bool? planificado,
     Ocasion? ocasion,
@@ -2026,6 +2617,9 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
   }) => Conjunto(
     id: id ?? this.id,
     fecha: fecha ?? this.fecha,
+    propietarioId: propietarioId.present
+        ? propietarioId.value
+        : this.propietarioId,
     aceptado: aceptado ?? this.aceptado,
     planificado: planificado ?? this.planificado,
     ocasion: ocasion ?? this.ocasion,
@@ -2038,6 +2632,9 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
     return Conjunto(
       id: data.id.present ? data.id.value : this.id,
       fecha: data.fecha.present ? data.fecha.value : this.fecha,
+      propietarioId: data.propietarioId.present
+          ? data.propietarioId.value
+          : this.propietarioId,
       aceptado: data.aceptado.present ? data.aceptado.value : this.aceptado,
       planificado: data.planificado.present
           ? data.planificado.value
@@ -2055,6 +2652,7 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
     return (StringBuffer('Conjunto(')
           ..write('id: $id, ')
           ..write('fecha: $fecha, ')
+          ..write('propietarioId: $propietarioId, ')
           ..write('aceptado: $aceptado, ')
           ..write('planificado: $planificado, ')
           ..write('ocasion: $ocasion, ')
@@ -2070,6 +2668,7 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
   int get hashCode => Object.hash(
     id,
     fecha,
+    propietarioId,
     aceptado,
     planificado,
     ocasion,
@@ -2084,6 +2683,7 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
       (other is Conjunto &&
           other.id == this.id &&
           other.fecha == this.fecha &&
+          other.propietarioId == this.propietarioId &&
           other.aceptado == this.aceptado &&
           other.planificado == this.planificado &&
           other.ocasion == this.ocasion &&
@@ -2096,6 +2696,7 @@ class Conjunto extends DataClass implements Insertable<Conjunto> {
 class OutfitsCompanion extends UpdateCompanion<Conjunto> {
   final Value<int> id;
   final Value<DateTime> fecha;
+  final Value<int?> propietarioId;
   final Value<bool> aceptado;
   final Value<bool> planificado;
   final Value<Ocasion> ocasion;
@@ -2106,6 +2707,7 @@ class OutfitsCompanion extends UpdateCompanion<Conjunto> {
   const OutfitsCompanion({
     this.id = const Value.absent(),
     this.fecha = const Value.absent(),
+    this.propietarioId = const Value.absent(),
     this.aceptado = const Value.absent(),
     this.planificado = const Value.absent(),
     this.ocasion = const Value.absent(),
@@ -2117,6 +2719,7 @@ class OutfitsCompanion extends UpdateCompanion<Conjunto> {
   OutfitsCompanion.insert({
     this.id = const Value.absent(),
     required DateTime fecha,
+    this.propietarioId = const Value.absent(),
     this.aceptado = const Value.absent(),
     this.planificado = const Value.absent(),
     this.ocasion = const Value.absent(),
@@ -2128,6 +2731,7 @@ class OutfitsCompanion extends UpdateCompanion<Conjunto> {
   static Insertable<Conjunto> custom({
     Expression<int>? id,
     Expression<DateTime>? fecha,
+    Expression<int>? propietarioId,
     Expression<bool>? aceptado,
     Expression<bool>? planificado,
     Expression<int>? ocasion,
@@ -2139,6 +2743,7 @@ class OutfitsCompanion extends UpdateCompanion<Conjunto> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (fecha != null) 'fecha': fecha,
+      if (propietarioId != null) 'propietario_id': propietarioId,
       if (aceptado != null) 'aceptado': aceptado,
       if (planificado != null) 'planificado': planificado,
       if (ocasion != null) 'ocasion': ocasion,
@@ -2152,6 +2757,7 @@ class OutfitsCompanion extends UpdateCompanion<Conjunto> {
   OutfitsCompanion copyWith({
     Value<int>? id,
     Value<DateTime>? fecha,
+    Value<int?>? propietarioId,
     Value<bool>? aceptado,
     Value<bool>? planificado,
     Value<Ocasion>? ocasion,
@@ -2163,6 +2769,7 @@ class OutfitsCompanion extends UpdateCompanion<Conjunto> {
     return OutfitsCompanion(
       id: id ?? this.id,
       fecha: fecha ?? this.fecha,
+      propietarioId: propietarioId ?? this.propietarioId,
       aceptado: aceptado ?? this.aceptado,
       planificado: planificado ?? this.planificado,
       ocasion: ocasion ?? this.ocasion,
@@ -2181,6 +2788,9 @@ class OutfitsCompanion extends UpdateCompanion<Conjunto> {
     }
     if (fecha.present) {
       map['fecha'] = Variable<DateTime>(fecha.value);
+    }
+    if (propietarioId.present) {
+      map['propietario_id'] = Variable<int>(propietarioId.value);
     }
     if (aceptado.present) {
       map['aceptado'] = Variable<bool>(aceptado.value);
@@ -2213,6 +2823,7 @@ class OutfitsCompanion extends UpdateCompanion<Conjunto> {
     return (StringBuffer('OutfitsCompanion(')
           ..write('id: $id, ')
           ..write('fecha: $fecha, ')
+          ..write('propietarioId: $propietarioId, ')
           ..write('aceptado: $aceptado, ')
           ..write('planificado: $planificado, ')
           ..write('ocasion: $ocasion, ')
@@ -3176,6 +3787,17 @@ class $ValoracionesTable extends Valoraciones
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
+  static const VerificationMeta _propietarioIdMeta = const VerificationMeta(
+    'propietarioId',
+  );
+  @override
+  late final GeneratedColumn<int> propietarioId = GeneratedColumn<int>(
+    'propietario_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _fechaMeta = const VerificationMeta('fecha');
   @override
   late final GeneratedColumn<DateTime> fecha = GeneratedColumn<DateTime>(
@@ -3206,7 +3828,13 @@ class $ValoracionesTable extends Valoraciones
     requiredDuringInsert: true,
   ).withConverter<ValoracionOutfit>($ValoracionesTable.$convertervaloracion);
   @override
-  List<GeneratedColumn> get $columns => [id, fecha, idsPrendas, valoracion];
+  List<GeneratedColumn> get $columns => [
+    id,
+    propietarioId,
+    fecha,
+    idsPrendas,
+    valoracion,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3221,6 +3849,15 @@ class $ValoracionesTable extends Valoraciones
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('propietario_id')) {
+      context.handle(
+        _propietarioIdMeta,
+        propietarioId.isAcceptableOrUnknown(
+          data['propietario_id']!,
+          _propietarioIdMeta,
+        ),
+      );
     }
     if (data.containsKey('fecha')) {
       context.handle(
@@ -3251,6 +3888,10 @@ class $ValoracionesTable extends Valoraciones
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
+      propietarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}propietario_id'],
+      ),
       fecha: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}fecha'],
@@ -3279,11 +3920,13 @@ class $ValoracionesTable extends Valoraciones
 
 class Valoracion extends DataClass implements Insertable<Valoracion> {
   final int id;
+  final int? propietarioId;
   final DateTime fecha;
   final String idsPrendas;
   final ValoracionOutfit valoracion;
   const Valoracion({
     required this.id,
+    this.propietarioId,
     required this.fecha,
     required this.idsPrendas,
     required this.valoracion,
@@ -3292,6 +3935,9 @@ class Valoracion extends DataClass implements Insertable<Valoracion> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
+    if (!nullToAbsent || propietarioId != null) {
+      map['propietario_id'] = Variable<int>(propietarioId);
+    }
     map['fecha'] = Variable<DateTime>(fecha);
     map['ids_prendas'] = Variable<String>(idsPrendas);
     {
@@ -3305,6 +3951,9 @@ class Valoracion extends DataClass implements Insertable<Valoracion> {
   ValoracionesCompanion toCompanion(bool nullToAbsent) {
     return ValoracionesCompanion(
       id: Value(id),
+      propietarioId: propietarioId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(propietarioId),
       fecha: Value(fecha),
       idsPrendas: Value(idsPrendas),
       valoracion: Value(valoracion),
@@ -3318,6 +3967,7 @@ class Valoracion extends DataClass implements Insertable<Valoracion> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Valoracion(
       id: serializer.fromJson<int>(json['id']),
+      propietarioId: serializer.fromJson<int?>(json['propietarioId']),
       fecha: serializer.fromJson<DateTime>(json['fecha']),
       idsPrendas: serializer.fromJson<String>(json['idsPrendas']),
       valoracion: $ValoracionesTable.$convertervaloracion.fromJson(
@@ -3330,6 +3980,7 @@ class Valoracion extends DataClass implements Insertable<Valoracion> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
+      'propietarioId': serializer.toJson<int?>(propietarioId),
       'fecha': serializer.toJson<DateTime>(fecha),
       'idsPrendas': serializer.toJson<String>(idsPrendas),
       'valoracion': serializer.toJson<int>(
@@ -3340,11 +3991,15 @@ class Valoracion extends DataClass implements Insertable<Valoracion> {
 
   Valoracion copyWith({
     int? id,
+    Value<int?> propietarioId = const Value.absent(),
     DateTime? fecha,
     String? idsPrendas,
     ValoracionOutfit? valoracion,
   }) => Valoracion(
     id: id ?? this.id,
+    propietarioId: propietarioId.present
+        ? propietarioId.value
+        : this.propietarioId,
     fecha: fecha ?? this.fecha,
     idsPrendas: idsPrendas ?? this.idsPrendas,
     valoracion: valoracion ?? this.valoracion,
@@ -3352,6 +4007,9 @@ class Valoracion extends DataClass implements Insertable<Valoracion> {
   Valoracion copyWithCompanion(ValoracionesCompanion data) {
     return Valoracion(
       id: data.id.present ? data.id.value : this.id,
+      propietarioId: data.propietarioId.present
+          ? data.propietarioId.value
+          : this.propietarioId,
       fecha: data.fecha.present ? data.fecha.value : this.fecha,
       idsPrendas: data.idsPrendas.present
           ? data.idsPrendas.value
@@ -3366,6 +4024,7 @@ class Valoracion extends DataClass implements Insertable<Valoracion> {
   String toString() {
     return (StringBuffer('Valoracion(')
           ..write('id: $id, ')
+          ..write('propietarioId: $propietarioId, ')
           ..write('fecha: $fecha, ')
           ..write('idsPrendas: $idsPrendas, ')
           ..write('valoracion: $valoracion')
@@ -3374,12 +4033,14 @@ class Valoracion extends DataClass implements Insertable<Valoracion> {
   }
 
   @override
-  int get hashCode => Object.hash(id, fecha, idsPrendas, valoracion);
+  int get hashCode =>
+      Object.hash(id, propietarioId, fecha, idsPrendas, valoracion);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Valoracion &&
           other.id == this.id &&
+          other.propietarioId == this.propietarioId &&
           other.fecha == this.fecha &&
           other.idsPrendas == this.idsPrendas &&
           other.valoracion == this.valoracion);
@@ -3387,17 +4048,20 @@ class Valoracion extends DataClass implements Insertable<Valoracion> {
 
 class ValoracionesCompanion extends UpdateCompanion<Valoracion> {
   final Value<int> id;
+  final Value<int?> propietarioId;
   final Value<DateTime> fecha;
   final Value<String> idsPrendas;
   final Value<ValoracionOutfit> valoracion;
   const ValoracionesCompanion({
     this.id = const Value.absent(),
+    this.propietarioId = const Value.absent(),
     this.fecha = const Value.absent(),
     this.idsPrendas = const Value.absent(),
     this.valoracion = const Value.absent(),
   });
   ValoracionesCompanion.insert({
     this.id = const Value.absent(),
+    this.propietarioId = const Value.absent(),
     required DateTime fecha,
     required String idsPrendas,
     required ValoracionOutfit valoracion,
@@ -3406,12 +4070,14 @@ class ValoracionesCompanion extends UpdateCompanion<Valoracion> {
        valoracion = Value(valoracion);
   static Insertable<Valoracion> custom({
     Expression<int>? id,
+    Expression<int>? propietarioId,
     Expression<DateTime>? fecha,
     Expression<String>? idsPrendas,
     Expression<int>? valoracion,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (propietarioId != null) 'propietario_id': propietarioId,
       if (fecha != null) 'fecha': fecha,
       if (idsPrendas != null) 'ids_prendas': idsPrendas,
       if (valoracion != null) 'valoracion': valoracion,
@@ -3420,12 +4086,14 @@ class ValoracionesCompanion extends UpdateCompanion<Valoracion> {
 
   ValoracionesCompanion copyWith({
     Value<int>? id,
+    Value<int?>? propietarioId,
     Value<DateTime>? fecha,
     Value<String>? idsPrendas,
     Value<ValoracionOutfit>? valoracion,
   }) {
     return ValoracionesCompanion(
       id: id ?? this.id,
+      propietarioId: propietarioId ?? this.propietarioId,
       fecha: fecha ?? this.fecha,
       idsPrendas: idsPrendas ?? this.idsPrendas,
       valoracion: valoracion ?? this.valoracion,
@@ -3437,6 +4105,9 @@ class ValoracionesCompanion extends UpdateCompanion<Valoracion> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<int>(id.value);
+    }
+    if (propietarioId.present) {
+      map['propietario_id'] = Variable<int>(propietarioId.value);
     }
     if (fecha.present) {
       map['fecha'] = Variable<DateTime>(fecha.value);
@@ -3456,6 +4127,7 @@ class ValoracionesCompanion extends UpdateCompanion<Valoracion> {
   String toString() {
     return (StringBuffer('ValoracionesCompanion(')
           ..write('id: $id, ')
+          ..write('propietarioId: $propietarioId, ')
           ..write('fecha: $fecha, ')
           ..write('idsPrendas: $idsPrendas, ')
           ..write('valoracion: $valoracion')
@@ -4530,6 +5202,2659 @@ class AvatarFotosCompanion extends UpdateCompanion<AvatarFoto> {
   }
 }
 
+class $UsuariosTable extends Usuarios with TableInfo<$UsuariosTable, Usuario> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UsuariosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _usernameMeta = const VerificationMeta(
+    'username',
+  );
+  @override
+  late final GeneratedColumn<String> username = GeneratedColumn<String>(
+    'username',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _passwordHashMeta = const VerificationMeta(
+    'passwordHash',
+  );
+  @override
+  late final GeneratedColumn<String> passwordHash = GeneratedColumn<String>(
+    'password_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _passwordSaltMeta = const VerificationMeta(
+    'passwordSalt',
+  );
+  @override
+  late final GeneratedColumn<String> passwordSalt = GeneratedColumn<String>(
+    'password_salt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _passwordIteracionesMeta =
+      const VerificationMeta('passwordIteraciones');
+  @override
+  late final GeneratedColumn<int> passwordIteraciones = GeneratedColumn<int>(
+    'password_iteraciones',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(120000),
+  );
+  static const VerificationMeta _recoveryHashMeta = const VerificationMeta(
+    'recoveryHash',
+  );
+  @override
+  late final GeneratedColumn<String> recoveryHash = GeneratedColumn<String>(
+    'recovery_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _recoverySaltMeta = const VerificationMeta(
+    'recoverySalt',
+  );
+  @override
+  late final GeneratedColumn<String> recoverySalt = GeneratedColumn<String>(
+    'recovery_salt',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _emailVerificadoMeta = const VerificationMeta(
+    'emailVerificado',
+  );
+  @override
+  late final GeneratedColumn<bool> emailVerificado = GeneratedColumn<bool>(
+    'email_verificado',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("email_verificado" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _creadoMeta = const VerificationMeta('creado');
+  @override
+  late final GeneratedColumn<DateTime> creado = GeneratedColumn<DateTime>(
+    'creado',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _actualizadoMeta = const VerificationMeta(
+    'actualizado',
+  );
+  @override
+  late final GeneratedColumn<DateTime> actualizado = GeneratedColumn<DateTime>(
+    'actualizado',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    username,
+    email,
+    passwordHash,
+    passwordSalt,
+    passwordIteraciones,
+    recoveryHash,
+    recoverySalt,
+    emailVerificado,
+    creado,
+    actualizado,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'usuarios';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Usuario> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('username')) {
+      context.handle(
+        _usernameMeta,
+        username.isAcceptableOrUnknown(data['username']!, _usernameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usernameMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_emailMeta);
+    }
+    if (data.containsKey('password_hash')) {
+      context.handle(
+        _passwordHashMeta,
+        passwordHash.isAcceptableOrUnknown(
+          data['password_hash']!,
+          _passwordHashMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_passwordHashMeta);
+    }
+    if (data.containsKey('password_salt')) {
+      context.handle(
+        _passwordSaltMeta,
+        passwordSalt.isAcceptableOrUnknown(
+          data['password_salt']!,
+          _passwordSaltMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_passwordSaltMeta);
+    }
+    if (data.containsKey('password_iteraciones')) {
+      context.handle(
+        _passwordIteracionesMeta,
+        passwordIteraciones.isAcceptableOrUnknown(
+          data['password_iteraciones']!,
+          _passwordIteracionesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('recovery_hash')) {
+      context.handle(
+        _recoveryHashMeta,
+        recoveryHash.isAcceptableOrUnknown(
+          data['recovery_hash']!,
+          _recoveryHashMeta,
+        ),
+      );
+    }
+    if (data.containsKey('recovery_salt')) {
+      context.handle(
+        _recoverySaltMeta,
+        recoverySalt.isAcceptableOrUnknown(
+          data['recovery_salt']!,
+          _recoverySaltMeta,
+        ),
+      );
+    }
+    if (data.containsKey('email_verificado')) {
+      context.handle(
+        _emailVerificadoMeta,
+        emailVerificado.isAcceptableOrUnknown(
+          data['email_verificado']!,
+          _emailVerificadoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('creado')) {
+      context.handle(
+        _creadoMeta,
+        creado.isAcceptableOrUnknown(data['creado']!, _creadoMeta),
+      );
+    }
+    if (data.containsKey('actualizado')) {
+      context.handle(
+        _actualizadoMeta,
+        actualizado.isAcceptableOrUnknown(
+          data['actualizado']!,
+          _actualizadoMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Usuario map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Usuario(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      username: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}username'],
+      )!,
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      )!,
+      passwordHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}password_hash'],
+      )!,
+      passwordSalt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}password_salt'],
+      )!,
+      passwordIteraciones: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}password_iteraciones'],
+      )!,
+      recoveryHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recovery_hash'],
+      ),
+      recoverySalt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recovery_salt'],
+      ),
+      emailVerificado: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}email_verificado'],
+      )!,
+      creado: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado'],
+      )!,
+      actualizado: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}actualizado'],
+      )!,
+    );
+  }
+
+  @override
+  $UsuariosTable createAlias(String alias) {
+    return $UsuariosTable(attachedDatabase, alias);
+  }
+}
+
+class Usuario extends DataClass implements Insertable<Usuario> {
+  final int id;
+  final String username;
+  final String email;
+  final String passwordHash;
+  final String passwordSalt;
+  final int passwordIteraciones;
+  final String? recoveryHash;
+  final String? recoverySalt;
+  final bool emailVerificado;
+  final DateTime creado;
+  final DateTime actualizado;
+  const Usuario({
+    required this.id,
+    required this.username,
+    required this.email,
+    required this.passwordHash,
+    required this.passwordSalt,
+    required this.passwordIteraciones,
+    this.recoveryHash,
+    this.recoverySalt,
+    required this.emailVerificado,
+    required this.creado,
+    required this.actualizado,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['username'] = Variable<String>(username);
+    map['email'] = Variable<String>(email);
+    map['password_hash'] = Variable<String>(passwordHash);
+    map['password_salt'] = Variable<String>(passwordSalt);
+    map['password_iteraciones'] = Variable<int>(passwordIteraciones);
+    if (!nullToAbsent || recoveryHash != null) {
+      map['recovery_hash'] = Variable<String>(recoveryHash);
+    }
+    if (!nullToAbsent || recoverySalt != null) {
+      map['recovery_salt'] = Variable<String>(recoverySalt);
+    }
+    map['email_verificado'] = Variable<bool>(emailVerificado);
+    map['creado'] = Variable<DateTime>(creado);
+    map['actualizado'] = Variable<DateTime>(actualizado);
+    return map;
+  }
+
+  UsuariosCompanion toCompanion(bool nullToAbsent) {
+    return UsuariosCompanion(
+      id: Value(id),
+      username: Value(username),
+      email: Value(email),
+      passwordHash: Value(passwordHash),
+      passwordSalt: Value(passwordSalt),
+      passwordIteraciones: Value(passwordIteraciones),
+      recoveryHash: recoveryHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recoveryHash),
+      recoverySalt: recoverySalt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recoverySalt),
+      emailVerificado: Value(emailVerificado),
+      creado: Value(creado),
+      actualizado: Value(actualizado),
+    );
+  }
+
+  factory Usuario.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Usuario(
+      id: serializer.fromJson<int>(json['id']),
+      username: serializer.fromJson<String>(json['username']),
+      email: serializer.fromJson<String>(json['email']),
+      passwordHash: serializer.fromJson<String>(json['passwordHash']),
+      passwordSalt: serializer.fromJson<String>(json['passwordSalt']),
+      passwordIteraciones: serializer.fromJson<int>(
+        json['passwordIteraciones'],
+      ),
+      recoveryHash: serializer.fromJson<String?>(json['recoveryHash']),
+      recoverySalt: serializer.fromJson<String?>(json['recoverySalt']),
+      emailVerificado: serializer.fromJson<bool>(json['emailVerificado']),
+      creado: serializer.fromJson<DateTime>(json['creado']),
+      actualizado: serializer.fromJson<DateTime>(json['actualizado']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'username': serializer.toJson<String>(username),
+      'email': serializer.toJson<String>(email),
+      'passwordHash': serializer.toJson<String>(passwordHash),
+      'passwordSalt': serializer.toJson<String>(passwordSalt),
+      'passwordIteraciones': serializer.toJson<int>(passwordIteraciones),
+      'recoveryHash': serializer.toJson<String?>(recoveryHash),
+      'recoverySalt': serializer.toJson<String?>(recoverySalt),
+      'emailVerificado': serializer.toJson<bool>(emailVerificado),
+      'creado': serializer.toJson<DateTime>(creado),
+      'actualizado': serializer.toJson<DateTime>(actualizado),
+    };
+  }
+
+  Usuario copyWith({
+    int? id,
+    String? username,
+    String? email,
+    String? passwordHash,
+    String? passwordSalt,
+    int? passwordIteraciones,
+    Value<String?> recoveryHash = const Value.absent(),
+    Value<String?> recoverySalt = const Value.absent(),
+    bool? emailVerificado,
+    DateTime? creado,
+    DateTime? actualizado,
+  }) => Usuario(
+    id: id ?? this.id,
+    username: username ?? this.username,
+    email: email ?? this.email,
+    passwordHash: passwordHash ?? this.passwordHash,
+    passwordSalt: passwordSalt ?? this.passwordSalt,
+    passwordIteraciones: passwordIteraciones ?? this.passwordIteraciones,
+    recoveryHash: recoveryHash.present ? recoveryHash.value : this.recoveryHash,
+    recoverySalt: recoverySalt.present ? recoverySalt.value : this.recoverySalt,
+    emailVerificado: emailVerificado ?? this.emailVerificado,
+    creado: creado ?? this.creado,
+    actualizado: actualizado ?? this.actualizado,
+  );
+  Usuario copyWithCompanion(UsuariosCompanion data) {
+    return Usuario(
+      id: data.id.present ? data.id.value : this.id,
+      username: data.username.present ? data.username.value : this.username,
+      email: data.email.present ? data.email.value : this.email,
+      passwordHash: data.passwordHash.present
+          ? data.passwordHash.value
+          : this.passwordHash,
+      passwordSalt: data.passwordSalt.present
+          ? data.passwordSalt.value
+          : this.passwordSalt,
+      passwordIteraciones: data.passwordIteraciones.present
+          ? data.passwordIteraciones.value
+          : this.passwordIteraciones,
+      recoveryHash: data.recoveryHash.present
+          ? data.recoveryHash.value
+          : this.recoveryHash,
+      recoverySalt: data.recoverySalt.present
+          ? data.recoverySalt.value
+          : this.recoverySalt,
+      emailVerificado: data.emailVerificado.present
+          ? data.emailVerificado.value
+          : this.emailVerificado,
+      creado: data.creado.present ? data.creado.value : this.creado,
+      actualizado: data.actualizado.present
+          ? data.actualizado.value
+          : this.actualizado,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Usuario(')
+          ..write('id: $id, ')
+          ..write('username: $username, ')
+          ..write('email: $email, ')
+          ..write('passwordHash: $passwordHash, ')
+          ..write('passwordSalt: $passwordSalt, ')
+          ..write('passwordIteraciones: $passwordIteraciones, ')
+          ..write('recoveryHash: $recoveryHash, ')
+          ..write('recoverySalt: $recoverySalt, ')
+          ..write('emailVerificado: $emailVerificado, ')
+          ..write('creado: $creado, ')
+          ..write('actualizado: $actualizado')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    username,
+    email,
+    passwordHash,
+    passwordSalt,
+    passwordIteraciones,
+    recoveryHash,
+    recoverySalt,
+    emailVerificado,
+    creado,
+    actualizado,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Usuario &&
+          other.id == this.id &&
+          other.username == this.username &&
+          other.email == this.email &&
+          other.passwordHash == this.passwordHash &&
+          other.passwordSalt == this.passwordSalt &&
+          other.passwordIteraciones == this.passwordIteraciones &&
+          other.recoveryHash == this.recoveryHash &&
+          other.recoverySalt == this.recoverySalt &&
+          other.emailVerificado == this.emailVerificado &&
+          other.creado == this.creado &&
+          other.actualizado == this.actualizado);
+}
+
+class UsuariosCompanion extends UpdateCompanion<Usuario> {
+  final Value<int> id;
+  final Value<String> username;
+  final Value<String> email;
+  final Value<String> passwordHash;
+  final Value<String> passwordSalt;
+  final Value<int> passwordIteraciones;
+  final Value<String?> recoveryHash;
+  final Value<String?> recoverySalt;
+  final Value<bool> emailVerificado;
+  final Value<DateTime> creado;
+  final Value<DateTime> actualizado;
+  const UsuariosCompanion({
+    this.id = const Value.absent(),
+    this.username = const Value.absent(),
+    this.email = const Value.absent(),
+    this.passwordHash = const Value.absent(),
+    this.passwordSalt = const Value.absent(),
+    this.passwordIteraciones = const Value.absent(),
+    this.recoveryHash = const Value.absent(),
+    this.recoverySalt = const Value.absent(),
+    this.emailVerificado = const Value.absent(),
+    this.creado = const Value.absent(),
+    this.actualizado = const Value.absent(),
+  });
+  UsuariosCompanion.insert({
+    this.id = const Value.absent(),
+    required String username,
+    required String email,
+    required String passwordHash,
+    required String passwordSalt,
+    this.passwordIteraciones = const Value.absent(),
+    this.recoveryHash = const Value.absent(),
+    this.recoverySalt = const Value.absent(),
+    this.emailVerificado = const Value.absent(),
+    this.creado = const Value.absent(),
+    this.actualizado = const Value.absent(),
+  }) : username = Value(username),
+       email = Value(email),
+       passwordHash = Value(passwordHash),
+       passwordSalt = Value(passwordSalt);
+  static Insertable<Usuario> custom({
+    Expression<int>? id,
+    Expression<String>? username,
+    Expression<String>? email,
+    Expression<String>? passwordHash,
+    Expression<String>? passwordSalt,
+    Expression<int>? passwordIteraciones,
+    Expression<String>? recoveryHash,
+    Expression<String>? recoverySalt,
+    Expression<bool>? emailVerificado,
+    Expression<DateTime>? creado,
+    Expression<DateTime>? actualizado,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (username != null) 'username': username,
+      if (email != null) 'email': email,
+      if (passwordHash != null) 'password_hash': passwordHash,
+      if (passwordSalt != null) 'password_salt': passwordSalt,
+      if (passwordIteraciones != null)
+        'password_iteraciones': passwordIteraciones,
+      if (recoveryHash != null) 'recovery_hash': recoveryHash,
+      if (recoverySalt != null) 'recovery_salt': recoverySalt,
+      if (emailVerificado != null) 'email_verificado': emailVerificado,
+      if (creado != null) 'creado': creado,
+      if (actualizado != null) 'actualizado': actualizado,
+    });
+  }
+
+  UsuariosCompanion copyWith({
+    Value<int>? id,
+    Value<String>? username,
+    Value<String>? email,
+    Value<String>? passwordHash,
+    Value<String>? passwordSalt,
+    Value<int>? passwordIteraciones,
+    Value<String?>? recoveryHash,
+    Value<String?>? recoverySalt,
+    Value<bool>? emailVerificado,
+    Value<DateTime>? creado,
+    Value<DateTime>? actualizado,
+  }) {
+    return UsuariosCompanion(
+      id: id ?? this.id,
+      username: username ?? this.username,
+      email: email ?? this.email,
+      passwordHash: passwordHash ?? this.passwordHash,
+      passwordSalt: passwordSalt ?? this.passwordSalt,
+      passwordIteraciones: passwordIteraciones ?? this.passwordIteraciones,
+      recoveryHash: recoveryHash ?? this.recoveryHash,
+      recoverySalt: recoverySalt ?? this.recoverySalt,
+      emailVerificado: emailVerificado ?? this.emailVerificado,
+      creado: creado ?? this.creado,
+      actualizado: actualizado ?? this.actualizado,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (username.present) {
+      map['username'] = Variable<String>(username.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (passwordHash.present) {
+      map['password_hash'] = Variable<String>(passwordHash.value);
+    }
+    if (passwordSalt.present) {
+      map['password_salt'] = Variable<String>(passwordSalt.value);
+    }
+    if (passwordIteraciones.present) {
+      map['password_iteraciones'] = Variable<int>(passwordIteraciones.value);
+    }
+    if (recoveryHash.present) {
+      map['recovery_hash'] = Variable<String>(recoveryHash.value);
+    }
+    if (recoverySalt.present) {
+      map['recovery_salt'] = Variable<String>(recoverySalt.value);
+    }
+    if (emailVerificado.present) {
+      map['email_verificado'] = Variable<bool>(emailVerificado.value);
+    }
+    if (creado.present) {
+      map['creado'] = Variable<DateTime>(creado.value);
+    }
+    if (actualizado.present) {
+      map['actualizado'] = Variable<DateTime>(actualizado.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UsuariosCompanion(')
+          ..write('id: $id, ')
+          ..write('username: $username, ')
+          ..write('email: $email, ')
+          ..write('passwordHash: $passwordHash, ')
+          ..write('passwordSalt: $passwordSalt, ')
+          ..write('passwordIteraciones: $passwordIteraciones, ')
+          ..write('recoveryHash: $recoveryHash, ')
+          ..write('recoverySalt: $recoverySalt, ')
+          ..write('emailVerificado: $emailVerificado, ')
+          ..write('creado: $creado, ')
+          ..write('actualizado: $actualizado')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PerfilesTable extends Perfiles
+    with TableInfo<$PerfilesTable, PerfilUsuario> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PerfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
+    'usuarioId',
+  );
+  @override
+  late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
+    'usuario_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES usuarios (id)',
+    ),
+  );
+  static const VerificationMeta _nombreMeta = const VerificationMeta('nombre');
+  @override
+  late final GeneratedColumn<String> nombre = GeneratedColumn<String>(
+    'nombre',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _apellidosMeta = const VerificationMeta(
+    'apellidos',
+  );
+  @override
+  late final GeneratedColumn<String> apellidos = GeneratedColumn<String>(
+    'apellidos',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fotoPathMeta = const VerificationMeta(
+    'fotoPath',
+  );
+  @override
+  late final GeneratedColumn<String> fotoPath = GeneratedColumn<String>(
+    'foto_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fechaNacimientoMeta = const VerificationMeta(
+    'fechaNacimiento',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fechaNacimiento =
+      GeneratedColumn<DateTime>(
+        'fecha_nacimiento',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _alturaCmMeta = const VerificationMeta(
+    'alturaCm',
+  );
+  @override
+  late final GeneratedColumn<double> alturaCm = GeneratedColumn<double>(
+    'altura_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pechoCmMeta = const VerificationMeta(
+    'pechoCm',
+  );
+  @override
+  late final GeneratedColumn<double> pechoCm = GeneratedColumn<double>(
+    'pecho_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cinturaCmMeta = const VerificationMeta(
+    'cinturaCm',
+  );
+  @override
+  late final GeneratedColumn<double> cinturaCm = GeneratedColumn<double>(
+    'cintura_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _caderaCmMeta = const VerificationMeta(
+    'caderaCm',
+  );
+  @override
+  late final GeneratedColumn<double> caderaCm = GeneratedColumn<double>(
+    'cadera_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tallaSuperiorMeta = const VerificationMeta(
+    'tallaSuperior',
+  );
+  @override
+  late final GeneratedColumn<String> tallaSuperior = GeneratedColumn<String>(
+    'talla_superior',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tallaInferiorMeta = const VerificationMeta(
+    'tallaInferior',
+  );
+  @override
+  late final GeneratedColumn<String> tallaInferior = GeneratedColumn<String>(
+    'talla_inferior',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tallaCalzadoMeta = const VerificationMeta(
+    'tallaCalzado',
+  );
+  @override
+  late final GeneratedColumn<String> tallaCalzado = GeneratedColumn<String>(
+    'talla_calzado',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _preferenciasArmarioMeta =
+      const VerificationMeta('preferenciasArmario');
+  @override
+  late final GeneratedColumn<String> preferenciasArmario =
+      GeneratedColumn<String>(
+        'preferencias_armario',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<Estilo?, int> estiloPreferido =
+      GeneratedColumn<int>(
+        'estilo_preferido',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      ).withConverter<Estilo?>($PerfilesTable.$converterestiloPreferidon);
+  static const VerificationMeta _coloresFavoritosMeta = const VerificationMeta(
+    'coloresFavoritos',
+  );
+  @override
+  late final GeneratedColumn<String> coloresFavoritos = GeneratedColumn<String>(
+    'colores_favoritos',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _coloresRechazadosMeta = const VerificationMeta(
+    'coloresRechazados',
+  );
+  @override
+  late final GeneratedColumn<String> coloresRechazados =
+      GeneratedColumn<String>(
+        'colores_rechazados',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  static const VerificationMeta _formalidadHabitualMeta =
+      const VerificationMeta('formalidadHabitual');
+  @override
+  late final GeneratedColumn<int> formalidadHabitual = GeneratedColumn<int>(
+    'formalidad_habitual',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _privadoMeta = const VerificationMeta(
+    'privado',
+  );
+  @override
+  late final GeneratedColumn<bool> privado = GeneratedColumn<bool>(
+    'privado',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("privado" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _actualizadoMeta = const VerificationMeta(
+    'actualizado',
+  );
+  @override
+  late final GeneratedColumn<DateTime> actualizado = GeneratedColumn<DateTime>(
+    'actualizado',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    usuarioId,
+    nombre,
+    apellidos,
+    fotoPath,
+    fechaNacimiento,
+    alturaCm,
+    pechoCm,
+    cinturaCm,
+    caderaCm,
+    tallaSuperior,
+    tallaInferior,
+    tallaCalzado,
+    preferenciasArmario,
+    estiloPreferido,
+    coloresFavoritos,
+    coloresRechazados,
+    formalidadHabitual,
+    privado,
+    actualizado,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'perfiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PerfilUsuario> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('usuario_id')) {
+      context.handle(
+        _usuarioIdMeta,
+        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usuarioIdMeta);
+    }
+    if (data.containsKey('nombre')) {
+      context.handle(
+        _nombreMeta,
+        nombre.isAcceptableOrUnknown(data['nombre']!, _nombreMeta),
+      );
+    }
+    if (data.containsKey('apellidos')) {
+      context.handle(
+        _apellidosMeta,
+        apellidos.isAcceptableOrUnknown(data['apellidos']!, _apellidosMeta),
+      );
+    }
+    if (data.containsKey('foto_path')) {
+      context.handle(
+        _fotoPathMeta,
+        fotoPath.isAcceptableOrUnknown(data['foto_path']!, _fotoPathMeta),
+      );
+    }
+    if (data.containsKey('fecha_nacimiento')) {
+      context.handle(
+        _fechaNacimientoMeta,
+        fechaNacimiento.isAcceptableOrUnknown(
+          data['fecha_nacimiento']!,
+          _fechaNacimientoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('altura_cm')) {
+      context.handle(
+        _alturaCmMeta,
+        alturaCm.isAcceptableOrUnknown(data['altura_cm']!, _alturaCmMeta),
+      );
+    }
+    if (data.containsKey('pecho_cm')) {
+      context.handle(
+        _pechoCmMeta,
+        pechoCm.isAcceptableOrUnknown(data['pecho_cm']!, _pechoCmMeta),
+      );
+    }
+    if (data.containsKey('cintura_cm')) {
+      context.handle(
+        _cinturaCmMeta,
+        cinturaCm.isAcceptableOrUnknown(data['cintura_cm']!, _cinturaCmMeta),
+      );
+    }
+    if (data.containsKey('cadera_cm')) {
+      context.handle(
+        _caderaCmMeta,
+        caderaCm.isAcceptableOrUnknown(data['cadera_cm']!, _caderaCmMeta),
+      );
+    }
+    if (data.containsKey('talla_superior')) {
+      context.handle(
+        _tallaSuperiorMeta,
+        tallaSuperior.isAcceptableOrUnknown(
+          data['talla_superior']!,
+          _tallaSuperiorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('talla_inferior')) {
+      context.handle(
+        _tallaInferiorMeta,
+        tallaInferior.isAcceptableOrUnknown(
+          data['talla_inferior']!,
+          _tallaInferiorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('talla_calzado')) {
+      context.handle(
+        _tallaCalzadoMeta,
+        tallaCalzado.isAcceptableOrUnknown(
+          data['talla_calzado']!,
+          _tallaCalzadoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('preferencias_armario')) {
+      context.handle(
+        _preferenciasArmarioMeta,
+        preferenciasArmario.isAcceptableOrUnknown(
+          data['preferencias_armario']!,
+          _preferenciasArmarioMeta,
+        ),
+      );
+    }
+    if (data.containsKey('colores_favoritos')) {
+      context.handle(
+        _coloresFavoritosMeta,
+        coloresFavoritos.isAcceptableOrUnknown(
+          data['colores_favoritos']!,
+          _coloresFavoritosMeta,
+        ),
+      );
+    }
+    if (data.containsKey('colores_rechazados')) {
+      context.handle(
+        _coloresRechazadosMeta,
+        coloresRechazados.isAcceptableOrUnknown(
+          data['colores_rechazados']!,
+          _coloresRechazadosMeta,
+        ),
+      );
+    }
+    if (data.containsKey('formalidad_habitual')) {
+      context.handle(
+        _formalidadHabitualMeta,
+        formalidadHabitual.isAcceptableOrUnknown(
+          data['formalidad_habitual']!,
+          _formalidadHabitualMeta,
+        ),
+      );
+    }
+    if (data.containsKey('privado')) {
+      context.handle(
+        _privadoMeta,
+        privado.isAcceptableOrUnknown(data['privado']!, _privadoMeta),
+      );
+    }
+    if (data.containsKey('actualizado')) {
+      context.handle(
+        _actualizadoMeta,
+        actualizado.isAcceptableOrUnknown(
+          data['actualizado']!,
+          _actualizadoMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PerfilUsuario map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PerfilUsuario(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      usuarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usuario_id'],
+      )!,
+      nombre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nombre'],
+      ),
+      apellidos: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}apellidos'],
+      ),
+      fotoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}foto_path'],
+      ),
+      fechaNacimiento: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fecha_nacimiento'],
+      ),
+      alturaCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}altura_cm'],
+      ),
+      pechoCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}pecho_cm'],
+      ),
+      cinturaCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cintura_cm'],
+      ),
+      caderaCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cadera_cm'],
+      ),
+      tallaSuperior: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}talla_superior'],
+      ),
+      tallaInferior: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}talla_inferior'],
+      ),
+      tallaCalzado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}talla_calzado'],
+      ),
+      preferenciasArmario: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}preferencias_armario'],
+      ),
+      estiloPreferido: $PerfilesTable.$converterestiloPreferidon.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}estilo_preferido'],
+        ),
+      ),
+      coloresFavoritos: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}colores_favoritos'],
+      )!,
+      coloresRechazados: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}colores_rechazados'],
+      )!,
+      formalidadHabitual: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}formalidad_habitual'],
+      ),
+      privado: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}privado'],
+      )!,
+      actualizado: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}actualizado'],
+      )!,
+    );
+  }
+
+  @override
+  $PerfilesTable createAlias(String alias) {
+    return $PerfilesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Estilo, int, int> $converterestiloPreferido =
+      const EnumIndexConverter<Estilo>(Estilo.values);
+  static JsonTypeConverter2<Estilo?, int?, int?> $converterestiloPreferidon =
+      JsonTypeConverter2.asNullable($converterestiloPreferido);
+}
+
+class PerfilUsuario extends DataClass implements Insertable<PerfilUsuario> {
+  final int id;
+  final int usuarioId;
+  final String? nombre;
+  final String? apellidos;
+  final String? fotoPath;
+  final DateTime? fechaNacimiento;
+  final double? alturaCm;
+  final double? pechoCm;
+  final double? cinturaCm;
+  final double? caderaCm;
+  final String? tallaSuperior;
+  final String? tallaInferior;
+  final String? tallaCalzado;
+  final String? preferenciasArmario;
+  final Estilo? estiloPreferido;
+  final String coloresFavoritos;
+  final String coloresRechazados;
+  final int? formalidadHabitual;
+  final bool privado;
+  final DateTime actualizado;
+  const PerfilUsuario({
+    required this.id,
+    required this.usuarioId,
+    this.nombre,
+    this.apellidos,
+    this.fotoPath,
+    this.fechaNacimiento,
+    this.alturaCm,
+    this.pechoCm,
+    this.cinturaCm,
+    this.caderaCm,
+    this.tallaSuperior,
+    this.tallaInferior,
+    this.tallaCalzado,
+    this.preferenciasArmario,
+    this.estiloPreferido,
+    required this.coloresFavoritos,
+    required this.coloresRechazados,
+    this.formalidadHabitual,
+    required this.privado,
+    required this.actualizado,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['usuario_id'] = Variable<int>(usuarioId);
+    if (!nullToAbsent || nombre != null) {
+      map['nombre'] = Variable<String>(nombre);
+    }
+    if (!nullToAbsent || apellidos != null) {
+      map['apellidos'] = Variable<String>(apellidos);
+    }
+    if (!nullToAbsent || fotoPath != null) {
+      map['foto_path'] = Variable<String>(fotoPath);
+    }
+    if (!nullToAbsent || fechaNacimiento != null) {
+      map['fecha_nacimiento'] = Variable<DateTime>(fechaNacimiento);
+    }
+    if (!nullToAbsent || alturaCm != null) {
+      map['altura_cm'] = Variable<double>(alturaCm);
+    }
+    if (!nullToAbsent || pechoCm != null) {
+      map['pecho_cm'] = Variable<double>(pechoCm);
+    }
+    if (!nullToAbsent || cinturaCm != null) {
+      map['cintura_cm'] = Variable<double>(cinturaCm);
+    }
+    if (!nullToAbsent || caderaCm != null) {
+      map['cadera_cm'] = Variable<double>(caderaCm);
+    }
+    if (!nullToAbsent || tallaSuperior != null) {
+      map['talla_superior'] = Variable<String>(tallaSuperior);
+    }
+    if (!nullToAbsent || tallaInferior != null) {
+      map['talla_inferior'] = Variable<String>(tallaInferior);
+    }
+    if (!nullToAbsent || tallaCalzado != null) {
+      map['talla_calzado'] = Variable<String>(tallaCalzado);
+    }
+    if (!nullToAbsent || preferenciasArmario != null) {
+      map['preferencias_armario'] = Variable<String>(preferenciasArmario);
+    }
+    if (!nullToAbsent || estiloPreferido != null) {
+      map['estilo_preferido'] = Variable<int>(
+        $PerfilesTable.$converterestiloPreferidon.toSql(estiloPreferido),
+      );
+    }
+    map['colores_favoritos'] = Variable<String>(coloresFavoritos);
+    map['colores_rechazados'] = Variable<String>(coloresRechazados);
+    if (!nullToAbsent || formalidadHabitual != null) {
+      map['formalidad_habitual'] = Variable<int>(formalidadHabitual);
+    }
+    map['privado'] = Variable<bool>(privado);
+    map['actualizado'] = Variable<DateTime>(actualizado);
+    return map;
+  }
+
+  PerfilesCompanion toCompanion(bool nullToAbsent) {
+    return PerfilesCompanion(
+      id: Value(id),
+      usuarioId: Value(usuarioId),
+      nombre: nombre == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nombre),
+      apellidos: apellidos == null && nullToAbsent
+          ? const Value.absent()
+          : Value(apellidos),
+      fotoPath: fotoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fotoPath),
+      fechaNacimiento: fechaNacimiento == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fechaNacimiento),
+      alturaCm: alturaCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(alturaCm),
+      pechoCm: pechoCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pechoCm),
+      cinturaCm: cinturaCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cinturaCm),
+      caderaCm: caderaCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(caderaCm),
+      tallaSuperior: tallaSuperior == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tallaSuperior),
+      tallaInferior: tallaInferior == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tallaInferior),
+      tallaCalzado: tallaCalzado == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tallaCalzado),
+      preferenciasArmario: preferenciasArmario == null && nullToAbsent
+          ? const Value.absent()
+          : Value(preferenciasArmario),
+      estiloPreferido: estiloPreferido == null && nullToAbsent
+          ? const Value.absent()
+          : Value(estiloPreferido),
+      coloresFavoritos: Value(coloresFavoritos),
+      coloresRechazados: Value(coloresRechazados),
+      formalidadHabitual: formalidadHabitual == null && nullToAbsent
+          ? const Value.absent()
+          : Value(formalidadHabitual),
+      privado: Value(privado),
+      actualizado: Value(actualizado),
+    );
+  }
+
+  factory PerfilUsuario.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PerfilUsuario(
+      id: serializer.fromJson<int>(json['id']),
+      usuarioId: serializer.fromJson<int>(json['usuarioId']),
+      nombre: serializer.fromJson<String?>(json['nombre']),
+      apellidos: serializer.fromJson<String?>(json['apellidos']),
+      fotoPath: serializer.fromJson<String?>(json['fotoPath']),
+      fechaNacimiento: serializer.fromJson<DateTime?>(json['fechaNacimiento']),
+      alturaCm: serializer.fromJson<double?>(json['alturaCm']),
+      pechoCm: serializer.fromJson<double?>(json['pechoCm']),
+      cinturaCm: serializer.fromJson<double?>(json['cinturaCm']),
+      caderaCm: serializer.fromJson<double?>(json['caderaCm']),
+      tallaSuperior: serializer.fromJson<String?>(json['tallaSuperior']),
+      tallaInferior: serializer.fromJson<String?>(json['tallaInferior']),
+      tallaCalzado: serializer.fromJson<String?>(json['tallaCalzado']),
+      preferenciasArmario: serializer.fromJson<String?>(
+        json['preferenciasArmario'],
+      ),
+      estiloPreferido: $PerfilesTable.$converterestiloPreferidon.fromJson(
+        serializer.fromJson<int?>(json['estiloPreferido']),
+      ),
+      coloresFavoritos: serializer.fromJson<String>(json['coloresFavoritos']),
+      coloresRechazados: serializer.fromJson<String>(json['coloresRechazados']),
+      formalidadHabitual: serializer.fromJson<int?>(json['formalidadHabitual']),
+      privado: serializer.fromJson<bool>(json['privado']),
+      actualizado: serializer.fromJson<DateTime>(json['actualizado']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'usuarioId': serializer.toJson<int>(usuarioId),
+      'nombre': serializer.toJson<String?>(nombre),
+      'apellidos': serializer.toJson<String?>(apellidos),
+      'fotoPath': serializer.toJson<String?>(fotoPath),
+      'fechaNacimiento': serializer.toJson<DateTime?>(fechaNacimiento),
+      'alturaCm': serializer.toJson<double?>(alturaCm),
+      'pechoCm': serializer.toJson<double?>(pechoCm),
+      'cinturaCm': serializer.toJson<double?>(cinturaCm),
+      'caderaCm': serializer.toJson<double?>(caderaCm),
+      'tallaSuperior': serializer.toJson<String?>(tallaSuperior),
+      'tallaInferior': serializer.toJson<String?>(tallaInferior),
+      'tallaCalzado': serializer.toJson<String?>(tallaCalzado),
+      'preferenciasArmario': serializer.toJson<String?>(preferenciasArmario),
+      'estiloPreferido': serializer.toJson<int?>(
+        $PerfilesTable.$converterestiloPreferidon.toJson(estiloPreferido),
+      ),
+      'coloresFavoritos': serializer.toJson<String>(coloresFavoritos),
+      'coloresRechazados': serializer.toJson<String>(coloresRechazados),
+      'formalidadHabitual': serializer.toJson<int?>(formalidadHabitual),
+      'privado': serializer.toJson<bool>(privado),
+      'actualizado': serializer.toJson<DateTime>(actualizado),
+    };
+  }
+
+  PerfilUsuario copyWith({
+    int? id,
+    int? usuarioId,
+    Value<String?> nombre = const Value.absent(),
+    Value<String?> apellidos = const Value.absent(),
+    Value<String?> fotoPath = const Value.absent(),
+    Value<DateTime?> fechaNacimiento = const Value.absent(),
+    Value<double?> alturaCm = const Value.absent(),
+    Value<double?> pechoCm = const Value.absent(),
+    Value<double?> cinturaCm = const Value.absent(),
+    Value<double?> caderaCm = const Value.absent(),
+    Value<String?> tallaSuperior = const Value.absent(),
+    Value<String?> tallaInferior = const Value.absent(),
+    Value<String?> tallaCalzado = const Value.absent(),
+    Value<String?> preferenciasArmario = const Value.absent(),
+    Value<Estilo?> estiloPreferido = const Value.absent(),
+    String? coloresFavoritos,
+    String? coloresRechazados,
+    Value<int?> formalidadHabitual = const Value.absent(),
+    bool? privado,
+    DateTime? actualizado,
+  }) => PerfilUsuario(
+    id: id ?? this.id,
+    usuarioId: usuarioId ?? this.usuarioId,
+    nombre: nombre.present ? nombre.value : this.nombre,
+    apellidos: apellidos.present ? apellidos.value : this.apellidos,
+    fotoPath: fotoPath.present ? fotoPath.value : this.fotoPath,
+    fechaNacimiento: fechaNacimiento.present
+        ? fechaNacimiento.value
+        : this.fechaNacimiento,
+    alturaCm: alturaCm.present ? alturaCm.value : this.alturaCm,
+    pechoCm: pechoCm.present ? pechoCm.value : this.pechoCm,
+    cinturaCm: cinturaCm.present ? cinturaCm.value : this.cinturaCm,
+    caderaCm: caderaCm.present ? caderaCm.value : this.caderaCm,
+    tallaSuperior: tallaSuperior.present
+        ? tallaSuperior.value
+        : this.tallaSuperior,
+    tallaInferior: tallaInferior.present
+        ? tallaInferior.value
+        : this.tallaInferior,
+    tallaCalzado: tallaCalzado.present ? tallaCalzado.value : this.tallaCalzado,
+    preferenciasArmario: preferenciasArmario.present
+        ? preferenciasArmario.value
+        : this.preferenciasArmario,
+    estiloPreferido: estiloPreferido.present
+        ? estiloPreferido.value
+        : this.estiloPreferido,
+    coloresFavoritos: coloresFavoritos ?? this.coloresFavoritos,
+    coloresRechazados: coloresRechazados ?? this.coloresRechazados,
+    formalidadHabitual: formalidadHabitual.present
+        ? formalidadHabitual.value
+        : this.formalidadHabitual,
+    privado: privado ?? this.privado,
+    actualizado: actualizado ?? this.actualizado,
+  );
+  PerfilUsuario copyWithCompanion(PerfilesCompanion data) {
+    return PerfilUsuario(
+      id: data.id.present ? data.id.value : this.id,
+      usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
+      nombre: data.nombre.present ? data.nombre.value : this.nombre,
+      apellidos: data.apellidos.present ? data.apellidos.value : this.apellidos,
+      fotoPath: data.fotoPath.present ? data.fotoPath.value : this.fotoPath,
+      fechaNacimiento: data.fechaNacimiento.present
+          ? data.fechaNacimiento.value
+          : this.fechaNacimiento,
+      alturaCm: data.alturaCm.present ? data.alturaCm.value : this.alturaCm,
+      pechoCm: data.pechoCm.present ? data.pechoCm.value : this.pechoCm,
+      cinturaCm: data.cinturaCm.present ? data.cinturaCm.value : this.cinturaCm,
+      caderaCm: data.caderaCm.present ? data.caderaCm.value : this.caderaCm,
+      tallaSuperior: data.tallaSuperior.present
+          ? data.tallaSuperior.value
+          : this.tallaSuperior,
+      tallaInferior: data.tallaInferior.present
+          ? data.tallaInferior.value
+          : this.tallaInferior,
+      tallaCalzado: data.tallaCalzado.present
+          ? data.tallaCalzado.value
+          : this.tallaCalzado,
+      preferenciasArmario: data.preferenciasArmario.present
+          ? data.preferenciasArmario.value
+          : this.preferenciasArmario,
+      estiloPreferido: data.estiloPreferido.present
+          ? data.estiloPreferido.value
+          : this.estiloPreferido,
+      coloresFavoritos: data.coloresFavoritos.present
+          ? data.coloresFavoritos.value
+          : this.coloresFavoritos,
+      coloresRechazados: data.coloresRechazados.present
+          ? data.coloresRechazados.value
+          : this.coloresRechazados,
+      formalidadHabitual: data.formalidadHabitual.present
+          ? data.formalidadHabitual.value
+          : this.formalidadHabitual,
+      privado: data.privado.present ? data.privado.value : this.privado,
+      actualizado: data.actualizado.present
+          ? data.actualizado.value
+          : this.actualizado,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PerfilUsuario(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('nombre: $nombre, ')
+          ..write('apellidos: $apellidos, ')
+          ..write('fotoPath: $fotoPath, ')
+          ..write('fechaNacimiento: $fechaNacimiento, ')
+          ..write('alturaCm: $alturaCm, ')
+          ..write('pechoCm: $pechoCm, ')
+          ..write('cinturaCm: $cinturaCm, ')
+          ..write('caderaCm: $caderaCm, ')
+          ..write('tallaSuperior: $tallaSuperior, ')
+          ..write('tallaInferior: $tallaInferior, ')
+          ..write('tallaCalzado: $tallaCalzado, ')
+          ..write('preferenciasArmario: $preferenciasArmario, ')
+          ..write('estiloPreferido: $estiloPreferido, ')
+          ..write('coloresFavoritos: $coloresFavoritos, ')
+          ..write('coloresRechazados: $coloresRechazados, ')
+          ..write('formalidadHabitual: $formalidadHabitual, ')
+          ..write('privado: $privado, ')
+          ..write('actualizado: $actualizado')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    usuarioId,
+    nombre,
+    apellidos,
+    fotoPath,
+    fechaNacimiento,
+    alturaCm,
+    pechoCm,
+    cinturaCm,
+    caderaCm,
+    tallaSuperior,
+    tallaInferior,
+    tallaCalzado,
+    preferenciasArmario,
+    estiloPreferido,
+    coloresFavoritos,
+    coloresRechazados,
+    formalidadHabitual,
+    privado,
+    actualizado,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PerfilUsuario &&
+          other.id == this.id &&
+          other.usuarioId == this.usuarioId &&
+          other.nombre == this.nombre &&
+          other.apellidos == this.apellidos &&
+          other.fotoPath == this.fotoPath &&
+          other.fechaNacimiento == this.fechaNacimiento &&
+          other.alturaCm == this.alturaCm &&
+          other.pechoCm == this.pechoCm &&
+          other.cinturaCm == this.cinturaCm &&
+          other.caderaCm == this.caderaCm &&
+          other.tallaSuperior == this.tallaSuperior &&
+          other.tallaInferior == this.tallaInferior &&
+          other.tallaCalzado == this.tallaCalzado &&
+          other.preferenciasArmario == this.preferenciasArmario &&
+          other.estiloPreferido == this.estiloPreferido &&
+          other.coloresFavoritos == this.coloresFavoritos &&
+          other.coloresRechazados == this.coloresRechazados &&
+          other.formalidadHabitual == this.formalidadHabitual &&
+          other.privado == this.privado &&
+          other.actualizado == this.actualizado);
+}
+
+class PerfilesCompanion extends UpdateCompanion<PerfilUsuario> {
+  final Value<int> id;
+  final Value<int> usuarioId;
+  final Value<String?> nombre;
+  final Value<String?> apellidos;
+  final Value<String?> fotoPath;
+  final Value<DateTime?> fechaNacimiento;
+  final Value<double?> alturaCm;
+  final Value<double?> pechoCm;
+  final Value<double?> cinturaCm;
+  final Value<double?> caderaCm;
+  final Value<String?> tallaSuperior;
+  final Value<String?> tallaInferior;
+  final Value<String?> tallaCalzado;
+  final Value<String?> preferenciasArmario;
+  final Value<Estilo?> estiloPreferido;
+  final Value<String> coloresFavoritos;
+  final Value<String> coloresRechazados;
+  final Value<int?> formalidadHabitual;
+  final Value<bool> privado;
+  final Value<DateTime> actualizado;
+  const PerfilesCompanion({
+    this.id = const Value.absent(),
+    this.usuarioId = const Value.absent(),
+    this.nombre = const Value.absent(),
+    this.apellidos = const Value.absent(),
+    this.fotoPath = const Value.absent(),
+    this.fechaNacimiento = const Value.absent(),
+    this.alturaCm = const Value.absent(),
+    this.pechoCm = const Value.absent(),
+    this.cinturaCm = const Value.absent(),
+    this.caderaCm = const Value.absent(),
+    this.tallaSuperior = const Value.absent(),
+    this.tallaInferior = const Value.absent(),
+    this.tallaCalzado = const Value.absent(),
+    this.preferenciasArmario = const Value.absent(),
+    this.estiloPreferido = const Value.absent(),
+    this.coloresFavoritos = const Value.absent(),
+    this.coloresRechazados = const Value.absent(),
+    this.formalidadHabitual = const Value.absent(),
+    this.privado = const Value.absent(),
+    this.actualizado = const Value.absent(),
+  });
+  PerfilesCompanion.insert({
+    this.id = const Value.absent(),
+    required int usuarioId,
+    this.nombre = const Value.absent(),
+    this.apellidos = const Value.absent(),
+    this.fotoPath = const Value.absent(),
+    this.fechaNacimiento = const Value.absent(),
+    this.alturaCm = const Value.absent(),
+    this.pechoCm = const Value.absent(),
+    this.cinturaCm = const Value.absent(),
+    this.caderaCm = const Value.absent(),
+    this.tallaSuperior = const Value.absent(),
+    this.tallaInferior = const Value.absent(),
+    this.tallaCalzado = const Value.absent(),
+    this.preferenciasArmario = const Value.absent(),
+    this.estiloPreferido = const Value.absent(),
+    this.coloresFavoritos = const Value.absent(),
+    this.coloresRechazados = const Value.absent(),
+    this.formalidadHabitual = const Value.absent(),
+    this.privado = const Value.absent(),
+    this.actualizado = const Value.absent(),
+  }) : usuarioId = Value(usuarioId);
+  static Insertable<PerfilUsuario> custom({
+    Expression<int>? id,
+    Expression<int>? usuarioId,
+    Expression<String>? nombre,
+    Expression<String>? apellidos,
+    Expression<String>? fotoPath,
+    Expression<DateTime>? fechaNacimiento,
+    Expression<double>? alturaCm,
+    Expression<double>? pechoCm,
+    Expression<double>? cinturaCm,
+    Expression<double>? caderaCm,
+    Expression<String>? tallaSuperior,
+    Expression<String>? tallaInferior,
+    Expression<String>? tallaCalzado,
+    Expression<String>? preferenciasArmario,
+    Expression<int>? estiloPreferido,
+    Expression<String>? coloresFavoritos,
+    Expression<String>? coloresRechazados,
+    Expression<int>? formalidadHabitual,
+    Expression<bool>? privado,
+    Expression<DateTime>? actualizado,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (usuarioId != null) 'usuario_id': usuarioId,
+      if (nombre != null) 'nombre': nombre,
+      if (apellidos != null) 'apellidos': apellidos,
+      if (fotoPath != null) 'foto_path': fotoPath,
+      if (fechaNacimiento != null) 'fecha_nacimiento': fechaNacimiento,
+      if (alturaCm != null) 'altura_cm': alturaCm,
+      if (pechoCm != null) 'pecho_cm': pechoCm,
+      if (cinturaCm != null) 'cintura_cm': cinturaCm,
+      if (caderaCm != null) 'cadera_cm': caderaCm,
+      if (tallaSuperior != null) 'talla_superior': tallaSuperior,
+      if (tallaInferior != null) 'talla_inferior': tallaInferior,
+      if (tallaCalzado != null) 'talla_calzado': tallaCalzado,
+      if (preferenciasArmario != null)
+        'preferencias_armario': preferenciasArmario,
+      if (estiloPreferido != null) 'estilo_preferido': estiloPreferido,
+      if (coloresFavoritos != null) 'colores_favoritos': coloresFavoritos,
+      if (coloresRechazados != null) 'colores_rechazados': coloresRechazados,
+      if (formalidadHabitual != null) 'formalidad_habitual': formalidadHabitual,
+      if (privado != null) 'privado': privado,
+      if (actualizado != null) 'actualizado': actualizado,
+    });
+  }
+
+  PerfilesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? usuarioId,
+    Value<String?>? nombre,
+    Value<String?>? apellidos,
+    Value<String?>? fotoPath,
+    Value<DateTime?>? fechaNacimiento,
+    Value<double?>? alturaCm,
+    Value<double?>? pechoCm,
+    Value<double?>? cinturaCm,
+    Value<double?>? caderaCm,
+    Value<String?>? tallaSuperior,
+    Value<String?>? tallaInferior,
+    Value<String?>? tallaCalzado,
+    Value<String?>? preferenciasArmario,
+    Value<Estilo?>? estiloPreferido,
+    Value<String>? coloresFavoritos,
+    Value<String>? coloresRechazados,
+    Value<int?>? formalidadHabitual,
+    Value<bool>? privado,
+    Value<DateTime>? actualizado,
+  }) {
+    return PerfilesCompanion(
+      id: id ?? this.id,
+      usuarioId: usuarioId ?? this.usuarioId,
+      nombre: nombre ?? this.nombre,
+      apellidos: apellidos ?? this.apellidos,
+      fotoPath: fotoPath ?? this.fotoPath,
+      fechaNacimiento: fechaNacimiento ?? this.fechaNacimiento,
+      alturaCm: alturaCm ?? this.alturaCm,
+      pechoCm: pechoCm ?? this.pechoCm,
+      cinturaCm: cinturaCm ?? this.cinturaCm,
+      caderaCm: caderaCm ?? this.caderaCm,
+      tallaSuperior: tallaSuperior ?? this.tallaSuperior,
+      tallaInferior: tallaInferior ?? this.tallaInferior,
+      tallaCalzado: tallaCalzado ?? this.tallaCalzado,
+      preferenciasArmario: preferenciasArmario ?? this.preferenciasArmario,
+      estiloPreferido: estiloPreferido ?? this.estiloPreferido,
+      coloresFavoritos: coloresFavoritos ?? this.coloresFavoritos,
+      coloresRechazados: coloresRechazados ?? this.coloresRechazados,
+      formalidadHabitual: formalidadHabitual ?? this.formalidadHabitual,
+      privado: privado ?? this.privado,
+      actualizado: actualizado ?? this.actualizado,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (usuarioId.present) {
+      map['usuario_id'] = Variable<int>(usuarioId.value);
+    }
+    if (nombre.present) {
+      map['nombre'] = Variable<String>(nombre.value);
+    }
+    if (apellidos.present) {
+      map['apellidos'] = Variable<String>(apellidos.value);
+    }
+    if (fotoPath.present) {
+      map['foto_path'] = Variable<String>(fotoPath.value);
+    }
+    if (fechaNacimiento.present) {
+      map['fecha_nacimiento'] = Variable<DateTime>(fechaNacimiento.value);
+    }
+    if (alturaCm.present) {
+      map['altura_cm'] = Variable<double>(alturaCm.value);
+    }
+    if (pechoCm.present) {
+      map['pecho_cm'] = Variable<double>(pechoCm.value);
+    }
+    if (cinturaCm.present) {
+      map['cintura_cm'] = Variable<double>(cinturaCm.value);
+    }
+    if (caderaCm.present) {
+      map['cadera_cm'] = Variable<double>(caderaCm.value);
+    }
+    if (tallaSuperior.present) {
+      map['talla_superior'] = Variable<String>(tallaSuperior.value);
+    }
+    if (tallaInferior.present) {
+      map['talla_inferior'] = Variable<String>(tallaInferior.value);
+    }
+    if (tallaCalzado.present) {
+      map['talla_calzado'] = Variable<String>(tallaCalzado.value);
+    }
+    if (preferenciasArmario.present) {
+      map['preferencias_armario'] = Variable<String>(preferenciasArmario.value);
+    }
+    if (estiloPreferido.present) {
+      map['estilo_preferido'] = Variable<int>(
+        $PerfilesTable.$converterestiloPreferidon.toSql(estiloPreferido.value),
+      );
+    }
+    if (coloresFavoritos.present) {
+      map['colores_favoritos'] = Variable<String>(coloresFavoritos.value);
+    }
+    if (coloresRechazados.present) {
+      map['colores_rechazados'] = Variable<String>(coloresRechazados.value);
+    }
+    if (formalidadHabitual.present) {
+      map['formalidad_habitual'] = Variable<int>(formalidadHabitual.value);
+    }
+    if (privado.present) {
+      map['privado'] = Variable<bool>(privado.value);
+    }
+    if (actualizado.present) {
+      map['actualizado'] = Variable<DateTime>(actualizado.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PerfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('nombre: $nombre, ')
+          ..write('apellidos: $apellidos, ')
+          ..write('fotoPath: $fotoPath, ')
+          ..write('fechaNacimiento: $fechaNacimiento, ')
+          ..write('alturaCm: $alturaCm, ')
+          ..write('pechoCm: $pechoCm, ')
+          ..write('cinturaCm: $cinturaCm, ')
+          ..write('caderaCm: $caderaCm, ')
+          ..write('tallaSuperior: $tallaSuperior, ')
+          ..write('tallaInferior: $tallaInferior, ')
+          ..write('tallaCalzado: $tallaCalzado, ')
+          ..write('preferenciasArmario: $preferenciasArmario, ')
+          ..write('estiloPreferido: $estiloPreferido, ')
+          ..write('coloresFavoritos: $coloresFavoritos, ')
+          ..write('coloresRechazados: $coloresRechazados, ')
+          ..write('formalidadHabitual: $formalidadHabitual, ')
+          ..write('privado: $privado, ')
+          ..write('actualizado: $actualizado')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SesionesTable extends Sesiones with TableInfo<$SesionesTable, Sesion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SesionesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
+    'usuarioId',
+  );
+  @override
+  late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
+    'usuario_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES usuarios (id)',
+    ),
+  );
+  static const VerificationMeta _tokenHashMeta = const VerificationMeta(
+    'tokenHash',
+  );
+  @override
+  late final GeneratedColumn<String> tokenHash = GeneratedColumn<String>(
+    'token_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _creadoMeta = const VerificationMeta('creado');
+  @override
+  late final GeneratedColumn<DateTime> creado = GeneratedColumn<DateTime>(
+    'creado',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiraMeta = const VerificationMeta('expira');
+  @override
+  late final GeneratedColumn<DateTime> expira = GeneratedColumn<DateTime>(
+    'expira',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activaMeta = const VerificationMeta('activa');
+  @override
+  late final GeneratedColumn<bool> activa = GeneratedColumn<bool>(
+    'activa',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("activa" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    usuarioId,
+    tokenHash,
+    creado,
+    expira,
+    activa,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sesiones';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Sesion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('usuario_id')) {
+      context.handle(
+        _usuarioIdMeta,
+        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usuarioIdMeta);
+    }
+    if (data.containsKey('token_hash')) {
+      context.handle(
+        _tokenHashMeta,
+        tokenHash.isAcceptableOrUnknown(data['token_hash']!, _tokenHashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tokenHashMeta);
+    }
+    if (data.containsKey('creado')) {
+      context.handle(
+        _creadoMeta,
+        creado.isAcceptableOrUnknown(data['creado']!, _creadoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoMeta);
+    }
+    if (data.containsKey('expira')) {
+      context.handle(
+        _expiraMeta,
+        expira.isAcceptableOrUnknown(data['expira']!, _expiraMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_expiraMeta);
+    }
+    if (data.containsKey('activa')) {
+      context.handle(
+        _activaMeta,
+        activa.isAcceptableOrUnknown(data['activa']!, _activaMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Sesion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Sesion(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      usuarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usuario_id'],
+      )!,
+      tokenHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}token_hash'],
+      )!,
+      creado: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado'],
+      )!,
+      expira: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expira'],
+      )!,
+      activa: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}activa'],
+      )!,
+    );
+  }
+
+  @override
+  $SesionesTable createAlias(String alias) {
+    return $SesionesTable(attachedDatabase, alias);
+  }
+}
+
+class Sesion extends DataClass implements Insertable<Sesion> {
+  final int id;
+  final int usuarioId;
+  final String tokenHash;
+  final DateTime creado;
+  final DateTime expira;
+  final bool activa;
+  const Sesion({
+    required this.id,
+    required this.usuarioId,
+    required this.tokenHash,
+    required this.creado,
+    required this.expira,
+    required this.activa,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['usuario_id'] = Variable<int>(usuarioId);
+    map['token_hash'] = Variable<String>(tokenHash);
+    map['creado'] = Variable<DateTime>(creado);
+    map['expira'] = Variable<DateTime>(expira);
+    map['activa'] = Variable<bool>(activa);
+    return map;
+  }
+
+  SesionesCompanion toCompanion(bool nullToAbsent) {
+    return SesionesCompanion(
+      id: Value(id),
+      usuarioId: Value(usuarioId),
+      tokenHash: Value(tokenHash),
+      creado: Value(creado),
+      expira: Value(expira),
+      activa: Value(activa),
+    );
+  }
+
+  factory Sesion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Sesion(
+      id: serializer.fromJson<int>(json['id']),
+      usuarioId: serializer.fromJson<int>(json['usuarioId']),
+      tokenHash: serializer.fromJson<String>(json['tokenHash']),
+      creado: serializer.fromJson<DateTime>(json['creado']),
+      expira: serializer.fromJson<DateTime>(json['expira']),
+      activa: serializer.fromJson<bool>(json['activa']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'usuarioId': serializer.toJson<int>(usuarioId),
+      'tokenHash': serializer.toJson<String>(tokenHash),
+      'creado': serializer.toJson<DateTime>(creado),
+      'expira': serializer.toJson<DateTime>(expira),
+      'activa': serializer.toJson<bool>(activa),
+    };
+  }
+
+  Sesion copyWith({
+    int? id,
+    int? usuarioId,
+    String? tokenHash,
+    DateTime? creado,
+    DateTime? expira,
+    bool? activa,
+  }) => Sesion(
+    id: id ?? this.id,
+    usuarioId: usuarioId ?? this.usuarioId,
+    tokenHash: tokenHash ?? this.tokenHash,
+    creado: creado ?? this.creado,
+    expira: expira ?? this.expira,
+    activa: activa ?? this.activa,
+  );
+  Sesion copyWithCompanion(SesionesCompanion data) {
+    return Sesion(
+      id: data.id.present ? data.id.value : this.id,
+      usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
+      tokenHash: data.tokenHash.present ? data.tokenHash.value : this.tokenHash,
+      creado: data.creado.present ? data.creado.value : this.creado,
+      expira: data.expira.present ? data.expira.value : this.expira,
+      activa: data.activa.present ? data.activa.value : this.activa,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Sesion(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('tokenHash: $tokenHash, ')
+          ..write('creado: $creado, ')
+          ..write('expira: $expira, ')
+          ..write('activa: $activa')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, usuarioId, tokenHash, creado, expira, activa);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Sesion &&
+          other.id == this.id &&
+          other.usuarioId == this.usuarioId &&
+          other.tokenHash == this.tokenHash &&
+          other.creado == this.creado &&
+          other.expira == this.expira &&
+          other.activa == this.activa);
+}
+
+class SesionesCompanion extends UpdateCompanion<Sesion> {
+  final Value<int> id;
+  final Value<int> usuarioId;
+  final Value<String> tokenHash;
+  final Value<DateTime> creado;
+  final Value<DateTime> expira;
+  final Value<bool> activa;
+  const SesionesCompanion({
+    this.id = const Value.absent(),
+    this.usuarioId = const Value.absent(),
+    this.tokenHash = const Value.absent(),
+    this.creado = const Value.absent(),
+    this.expira = const Value.absent(),
+    this.activa = const Value.absent(),
+  });
+  SesionesCompanion.insert({
+    this.id = const Value.absent(),
+    required int usuarioId,
+    required String tokenHash,
+    required DateTime creado,
+    required DateTime expira,
+    this.activa = const Value.absent(),
+  }) : usuarioId = Value(usuarioId),
+       tokenHash = Value(tokenHash),
+       creado = Value(creado),
+       expira = Value(expira);
+  static Insertable<Sesion> custom({
+    Expression<int>? id,
+    Expression<int>? usuarioId,
+    Expression<String>? tokenHash,
+    Expression<DateTime>? creado,
+    Expression<DateTime>? expira,
+    Expression<bool>? activa,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (usuarioId != null) 'usuario_id': usuarioId,
+      if (tokenHash != null) 'token_hash': tokenHash,
+      if (creado != null) 'creado': creado,
+      if (expira != null) 'expira': expira,
+      if (activa != null) 'activa': activa,
+    });
+  }
+
+  SesionesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? usuarioId,
+    Value<String>? tokenHash,
+    Value<DateTime>? creado,
+    Value<DateTime>? expira,
+    Value<bool>? activa,
+  }) {
+    return SesionesCompanion(
+      id: id ?? this.id,
+      usuarioId: usuarioId ?? this.usuarioId,
+      tokenHash: tokenHash ?? this.tokenHash,
+      creado: creado ?? this.creado,
+      expira: expira ?? this.expira,
+      activa: activa ?? this.activa,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (usuarioId.present) {
+      map['usuario_id'] = Variable<int>(usuarioId.value);
+    }
+    if (tokenHash.present) {
+      map['token_hash'] = Variable<String>(tokenHash.value);
+    }
+    if (creado.present) {
+      map['creado'] = Variable<DateTime>(creado.value);
+    }
+    if (expira.present) {
+      map['expira'] = Variable<DateTime>(expira.value);
+    }
+    if (activa.present) {
+      map['activa'] = Variable<bool>(activa.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SesionesCompanion(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('tokenHash: $tokenHash, ')
+          ..write('creado: $creado, ')
+          ..write('expira: $expira, ')
+          ..write('activa: $activa')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SincronizacionesTable extends Sincronizaciones
+    with TableInfo<$SincronizacionesTable, RegistroSincronizacion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SincronizacionesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _usuarioIdMeta = const VerificationMeta(
+    'usuarioId',
+  );
+  @override
+  late final GeneratedColumn<int> usuarioId = GeneratedColumn<int>(
+    'usuario_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dispositivoIdMeta = const VerificationMeta(
+    'dispositivoId',
+  );
+  @override
+  late final GeneratedColumn<String> dispositivoId = GeneratedColumn<String>(
+    'dispositivo_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ultimaVersionMeta = const VerificationMeta(
+    'ultimaVersion',
+  );
+  @override
+  late final GeneratedColumn<String> ultimaVersion = GeneratedColumn<String>(
+    'ultima_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ultimaSyncMeta = const VerificationMeta(
+    'ultimaSync',
+  );
+  @override
+  late final GeneratedColumn<DateTime> ultimaSync = GeneratedColumn<DateTime>(
+    'ultima_sync',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _estadoMeta = const VerificationMeta('estado');
+  @override
+  late final GeneratedColumn<String> estado = GeneratedColumn<String>(
+    'estado',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('local'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    usuarioId,
+    dispositivoId,
+    ultimaVersion,
+    ultimaSync,
+    estado,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sincronizaciones';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RegistroSincronizacion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('usuario_id')) {
+      context.handle(
+        _usuarioIdMeta,
+        usuarioId.isAcceptableOrUnknown(data['usuario_id']!, _usuarioIdMeta),
+      );
+    }
+    if (data.containsKey('dispositivo_id')) {
+      context.handle(
+        _dispositivoIdMeta,
+        dispositivoId.isAcceptableOrUnknown(
+          data['dispositivo_id']!,
+          _dispositivoIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_dispositivoIdMeta);
+    }
+    if (data.containsKey('ultima_version')) {
+      context.handle(
+        _ultimaVersionMeta,
+        ultimaVersion.isAcceptableOrUnknown(
+          data['ultima_version']!,
+          _ultimaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ultima_sync')) {
+      context.handle(
+        _ultimaSyncMeta,
+        ultimaSync.isAcceptableOrUnknown(data['ultima_sync']!, _ultimaSyncMeta),
+      );
+    }
+    if (data.containsKey('estado')) {
+      context.handle(
+        _estadoMeta,
+        estado.isAcceptableOrUnknown(data['estado']!, _estadoMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RegistroSincronizacion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RegistroSincronizacion(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      usuarioId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usuario_id'],
+      ),
+      dispositivoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dispositivo_id'],
+      )!,
+      ultimaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ultima_version'],
+      ),
+      ultimaSync: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ultima_sync'],
+      ),
+      estado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estado'],
+      )!,
+    );
+  }
+
+  @override
+  $SincronizacionesTable createAlias(String alias) {
+    return $SincronizacionesTable(attachedDatabase, alias);
+  }
+}
+
+class RegistroSincronizacion extends DataClass
+    implements Insertable<RegistroSincronizacion> {
+  final int id;
+  final int? usuarioId;
+  final String dispositivoId;
+  final String? ultimaVersion;
+  final DateTime? ultimaSync;
+  final String estado;
+  const RegistroSincronizacion({
+    required this.id,
+    this.usuarioId,
+    required this.dispositivoId,
+    this.ultimaVersion,
+    this.ultimaSync,
+    required this.estado,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || usuarioId != null) {
+      map['usuario_id'] = Variable<int>(usuarioId);
+    }
+    map['dispositivo_id'] = Variable<String>(dispositivoId);
+    if (!nullToAbsent || ultimaVersion != null) {
+      map['ultima_version'] = Variable<String>(ultimaVersion);
+    }
+    if (!nullToAbsent || ultimaSync != null) {
+      map['ultima_sync'] = Variable<DateTime>(ultimaSync);
+    }
+    map['estado'] = Variable<String>(estado);
+    return map;
+  }
+
+  SincronizacionesCompanion toCompanion(bool nullToAbsent) {
+    return SincronizacionesCompanion(
+      id: Value(id),
+      usuarioId: usuarioId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usuarioId),
+      dispositivoId: Value(dispositivoId),
+      ultimaVersion: ultimaVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ultimaVersion),
+      ultimaSync: ultimaSync == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ultimaSync),
+      estado: Value(estado),
+    );
+  }
+
+  factory RegistroSincronizacion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RegistroSincronizacion(
+      id: serializer.fromJson<int>(json['id']),
+      usuarioId: serializer.fromJson<int?>(json['usuarioId']),
+      dispositivoId: serializer.fromJson<String>(json['dispositivoId']),
+      ultimaVersion: serializer.fromJson<String?>(json['ultimaVersion']),
+      ultimaSync: serializer.fromJson<DateTime?>(json['ultimaSync']),
+      estado: serializer.fromJson<String>(json['estado']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'usuarioId': serializer.toJson<int?>(usuarioId),
+      'dispositivoId': serializer.toJson<String>(dispositivoId),
+      'ultimaVersion': serializer.toJson<String?>(ultimaVersion),
+      'ultimaSync': serializer.toJson<DateTime?>(ultimaSync),
+      'estado': serializer.toJson<String>(estado),
+    };
+  }
+
+  RegistroSincronizacion copyWith({
+    int? id,
+    Value<int?> usuarioId = const Value.absent(),
+    String? dispositivoId,
+    Value<String?> ultimaVersion = const Value.absent(),
+    Value<DateTime?> ultimaSync = const Value.absent(),
+    String? estado,
+  }) => RegistroSincronizacion(
+    id: id ?? this.id,
+    usuarioId: usuarioId.present ? usuarioId.value : this.usuarioId,
+    dispositivoId: dispositivoId ?? this.dispositivoId,
+    ultimaVersion: ultimaVersion.present
+        ? ultimaVersion.value
+        : this.ultimaVersion,
+    ultimaSync: ultimaSync.present ? ultimaSync.value : this.ultimaSync,
+    estado: estado ?? this.estado,
+  );
+  RegistroSincronizacion copyWithCompanion(SincronizacionesCompanion data) {
+    return RegistroSincronizacion(
+      id: data.id.present ? data.id.value : this.id,
+      usuarioId: data.usuarioId.present ? data.usuarioId.value : this.usuarioId,
+      dispositivoId: data.dispositivoId.present
+          ? data.dispositivoId.value
+          : this.dispositivoId,
+      ultimaVersion: data.ultimaVersion.present
+          ? data.ultimaVersion.value
+          : this.ultimaVersion,
+      ultimaSync: data.ultimaSync.present
+          ? data.ultimaSync.value
+          : this.ultimaSync,
+      estado: data.estado.present ? data.estado.value : this.estado,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RegistroSincronizacion(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('dispositivoId: $dispositivoId, ')
+          ..write('ultimaVersion: $ultimaVersion, ')
+          ..write('ultimaSync: $ultimaSync, ')
+          ..write('estado: $estado')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    usuarioId,
+    dispositivoId,
+    ultimaVersion,
+    ultimaSync,
+    estado,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RegistroSincronizacion &&
+          other.id == this.id &&
+          other.usuarioId == this.usuarioId &&
+          other.dispositivoId == this.dispositivoId &&
+          other.ultimaVersion == this.ultimaVersion &&
+          other.ultimaSync == this.ultimaSync &&
+          other.estado == this.estado);
+}
+
+class SincronizacionesCompanion
+    extends UpdateCompanion<RegistroSincronizacion> {
+  final Value<int> id;
+  final Value<int?> usuarioId;
+  final Value<String> dispositivoId;
+  final Value<String?> ultimaVersion;
+  final Value<DateTime?> ultimaSync;
+  final Value<String> estado;
+  const SincronizacionesCompanion({
+    this.id = const Value.absent(),
+    this.usuarioId = const Value.absent(),
+    this.dispositivoId = const Value.absent(),
+    this.ultimaVersion = const Value.absent(),
+    this.ultimaSync = const Value.absent(),
+    this.estado = const Value.absent(),
+  });
+  SincronizacionesCompanion.insert({
+    this.id = const Value.absent(),
+    this.usuarioId = const Value.absent(),
+    required String dispositivoId,
+    this.ultimaVersion = const Value.absent(),
+    this.ultimaSync = const Value.absent(),
+    this.estado = const Value.absent(),
+  }) : dispositivoId = Value(dispositivoId);
+  static Insertable<RegistroSincronizacion> custom({
+    Expression<int>? id,
+    Expression<int>? usuarioId,
+    Expression<String>? dispositivoId,
+    Expression<String>? ultimaVersion,
+    Expression<DateTime>? ultimaSync,
+    Expression<String>? estado,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (usuarioId != null) 'usuario_id': usuarioId,
+      if (dispositivoId != null) 'dispositivo_id': dispositivoId,
+      if (ultimaVersion != null) 'ultima_version': ultimaVersion,
+      if (ultimaSync != null) 'ultima_sync': ultimaSync,
+      if (estado != null) 'estado': estado,
+    });
+  }
+
+  SincronizacionesCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? usuarioId,
+    Value<String>? dispositivoId,
+    Value<String?>? ultimaVersion,
+    Value<DateTime?>? ultimaSync,
+    Value<String>? estado,
+  }) {
+    return SincronizacionesCompanion(
+      id: id ?? this.id,
+      usuarioId: usuarioId ?? this.usuarioId,
+      dispositivoId: dispositivoId ?? this.dispositivoId,
+      ultimaVersion: ultimaVersion ?? this.ultimaVersion,
+      ultimaSync: ultimaSync ?? this.ultimaSync,
+      estado: estado ?? this.estado,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (usuarioId.present) {
+      map['usuario_id'] = Variable<int>(usuarioId.value);
+    }
+    if (dispositivoId.present) {
+      map['dispositivo_id'] = Variable<String>(dispositivoId.value);
+    }
+    if (ultimaVersion.present) {
+      map['ultima_version'] = Variable<String>(ultimaVersion.value);
+    }
+    if (ultimaSync.present) {
+      map['ultima_sync'] = Variable<DateTime>(ultimaSync.value);
+    }
+    if (estado.present) {
+      map['estado'] = Variable<String>(estado.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SincronizacionesCompanion(')
+          ..write('id: $id, ')
+          ..write('usuarioId: $usuarioId, ')
+          ..write('dispositivoId: $dispositivoId, ')
+          ..write('ultimaVersion: $ultimaVersion, ')
+          ..write('ultimaSync: $ultimaSync, ')
+          ..write('estado: $estado')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4541,6 +7866,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ValoracionesTable valoraciones = $ValoracionesTable(this);
   late final $AvataresTable avatares = $AvataresTable(this);
   late final $AvatarFotosTable avatarFotos = $AvatarFotosTable(this);
+  late final $UsuariosTable usuarios = $UsuariosTable(this);
+  late final $PerfilesTable perfiles = $PerfilesTable(this);
+  late final $SesionesTable sesiones = $SesionesTable(this);
+  late final $SincronizacionesTable sincronizaciones = $SincronizacionesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4554,6 +7885,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     valoraciones,
     avatares,
     avatarFotos,
+    usuarios,
+    perfiles,
+    sesiones,
+    sincronizaciones,
   ];
 }
 
@@ -4589,6 +7924,16 @@ typedef $$ItemsTableCreateCompanionBuilder = ItemsCompanion Function({
   Value<double?> confianzaIA,
   Value<bool> favorita,
   Value<bool> enDescarte,
+  Value<int?> propietarioId,
+  Value<int?> nivelCapa,
+  Value<String?> rolEstructural,
+  Value<String?> estructura,
+  Value<int?> aislamiento,
+  Value<String?> solapa,
+  Value<String?> modoUso,
+  Value<String?> compatibilidadCapas,
+  Value<String?> origenAtributos,
+  Value<String?> confianzaAtributos,
 });
 typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<int> id,
@@ -4622,6 +7967,16 @@ typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<double?> confianzaIA,
   Value<bool> favorita,
   Value<bool> enDescarte,
+  Value<int?> propietarioId,
+  Value<int?> nivelCapa,
+  Value<String?> rolEstructural,
+  Value<String?> estructura,
+  Value<int?> aislamiento,
+  Value<String?> solapa,
+  Value<String?> modoUso,
+  Value<String?> compatibilidadCapas,
+  Value<String?> origenAtributos,
+  Value<String?> confianzaAtributos,
 });
 
 final class $$ItemsTableReferences
@@ -4814,6 +8169,56 @@ class $$ItemsTableFilterComposer extends Composer<_$AppDatabase, $ItemsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get propietarioId => $composableBuilder(
+    column: $table.propietarioId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get nivelCapa => $composableBuilder(
+    column: $table.nivelCapa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rolEstructural => $composableBuilder(
+    column: $table.rolEstructural,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estructura => $composableBuilder(
+    column: $table.estructura,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get aislamiento => $composableBuilder(
+    column: $table.aislamiento,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get solapa => $composableBuilder(
+    column: $table.solapa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get modoUso => $composableBuilder(
+    column: $table.modoUso,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get compatibilidadCapas => $composableBuilder(
+    column: $table.compatibilidadCapas,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origenAtributos => $composableBuilder(
+    column: $table.origenAtributos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get confianzaAtributos => $composableBuilder(
+    column: $table.confianzaAtributos,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> outfitItemsRefs(
     Expression<bool> Function($$OutfitItemsTableFilterComposer f) f,
   ) {
@@ -5003,6 +8408,56 @@ class $$ItemsTableOrderingComposer
     column: $table.enDescarte,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get propietarioId => $composableBuilder(
+    column: $table.propietarioId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get nivelCapa => $composableBuilder(
+    column: $table.nivelCapa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rolEstructural => $composableBuilder(
+    column: $table.rolEstructural,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estructura => $composableBuilder(
+    column: $table.estructura,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get aislamiento => $composableBuilder(
+    column: $table.aislamiento,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get solapa => $composableBuilder(
+    column: $table.solapa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get modoUso => $composableBuilder(
+    column: $table.modoUso,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get compatibilidadCapas => $composableBuilder(
+    column: $table.compatibilidadCapas,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origenAtributos => $composableBuilder(
+    column: $table.origenAtributos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get confianzaAtributos => $composableBuilder(
+    column: $table.confianzaAtributos,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ItemsTableAnnotationComposer
@@ -5127,6 +8582,50 @@ class $$ItemsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get propietarioId => $composableBuilder(
+    column: $table.propietarioId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get nivelCapa =>
+      $composableBuilder(column: $table.nivelCapa, builder: (column) => column);
+
+  GeneratedColumn<String> get rolEstructural => $composableBuilder(
+    column: $table.rolEstructural,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get estructura => $composableBuilder(
+    column: $table.estructura,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get aislamiento => $composableBuilder(
+    column: $table.aislamiento,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get solapa =>
+      $composableBuilder(column: $table.solapa, builder: (column) => column);
+
+  GeneratedColumn<String> get modoUso =>
+      $composableBuilder(column: $table.modoUso, builder: (column) => column);
+
+  GeneratedColumn<String> get compatibilidadCapas => $composableBuilder(
+    column: $table.compatibilidadCapas,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get origenAtributos => $composableBuilder(
+    column: $table.origenAtributos,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get confianzaAtributos => $composableBuilder(
+    column: $table.confianzaAtributos,
+    builder: (column) => column,
+  );
+
   Expression<T> outfitItemsRefs<T extends Object>(
     Expression<T> Function($$OutfitItemsTableAnnotationComposer a) f,
   ) {
@@ -5212,6 +8711,16 @@ class $$ItemsTableTableManager
                 Value<double?> confianzaIA = const Value.absent(),
                 Value<bool> favorita = const Value.absent(),
                 Value<bool> enDescarte = const Value.absent(),
+                Value<int?> propietarioId = const Value.absent(),
+                Value<int?> nivelCapa = const Value.absent(),
+                Value<String?> rolEstructural = const Value.absent(),
+                Value<String?> estructura = const Value.absent(),
+                Value<int?> aislamiento = const Value.absent(),
+                Value<String?> solapa = const Value.absent(),
+                Value<String?> modoUso = const Value.absent(),
+                Value<String?> compatibilidadCapas = const Value.absent(),
+                Value<String?> origenAtributos = const Value.absent(),
+                Value<String?> confianzaAtributos = const Value.absent(),
               }) => ItemsCompanion(
                 id: id,
                 nombre: nombre,
@@ -5244,6 +8753,16 @@ class $$ItemsTableTableManager
                 confianzaIA: confianzaIA,
                 favorita: favorita,
                 enDescarte: enDescarte,
+                propietarioId: propietarioId,
+                nivelCapa: nivelCapa,
+                rolEstructural: rolEstructural,
+                estructura: estructura,
+                aislamiento: aislamiento,
+                solapa: solapa,
+                modoUso: modoUso,
+                compatibilidadCapas: compatibilidadCapas,
+                origenAtributos: origenAtributos,
+                confianzaAtributos: confianzaAtributos,
               ),
           createCompanionCallback:
               ({
@@ -5278,6 +8797,16 @@ class $$ItemsTableTableManager
                 Value<double?> confianzaIA = const Value.absent(),
                 Value<bool> favorita = const Value.absent(),
                 Value<bool> enDescarte = const Value.absent(),
+                Value<int?> propietarioId = const Value.absent(),
+                Value<int?> nivelCapa = const Value.absent(),
+                Value<String?> rolEstructural = const Value.absent(),
+                Value<String?> estructura = const Value.absent(),
+                Value<int?> aislamiento = const Value.absent(),
+                Value<String?> solapa = const Value.absent(),
+                Value<String?> modoUso = const Value.absent(),
+                Value<String?> compatibilidadCapas = const Value.absent(),
+                Value<String?> origenAtributos = const Value.absent(),
+                Value<String?> confianzaAtributos = const Value.absent(),
               }) => ItemsCompanion.insert(
                 id: id,
                 nombre: nombre,
@@ -5310,6 +8839,16 @@ class $$ItemsTableTableManager
                 confianzaIA: confianzaIA,
                 favorita: favorita,
                 enDescarte: enDescarte,
+                propietarioId: propietarioId,
+                nivelCapa: nivelCapa,
+                rolEstructural: rolEstructural,
+                estructura: estructura,
+                aislamiento: aislamiento,
+                solapa: solapa,
+                modoUso: modoUso,
+                compatibilidadCapas: compatibilidadCapas,
+                origenAtributos: origenAtributos,
+                confianzaAtributos: confianzaAtributos,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -5367,6 +8906,7 @@ typedef $$ItemsTableProcessedTableManager =
 typedef $$OutfitsTableCreateCompanionBuilder = OutfitsCompanion Function({
   Value<int> id,
   required DateTime fecha,
+  Value<int?> propietarioId,
   Value<bool> aceptado,
   Value<bool> planificado,
   Value<Ocasion> ocasion,
@@ -5378,6 +8918,7 @@ typedef $$OutfitsTableCreateCompanionBuilder = OutfitsCompanion Function({
 typedef $$OutfitsTableUpdateCompanionBuilder = OutfitsCompanion Function({
   Value<int> id,
   Value<DateTime> fecha,
+  Value<int?> propietarioId,
   Value<bool> aceptado,
   Value<bool> planificado,
   Value<Ocasion> ocasion,
@@ -5426,6 +8967,11 @@ class $$OutfitsTableFilterComposer
 
   ColumnFilters<DateTime> get fecha => $composableBuilder(
     column: $table.fecha,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get propietarioId => $composableBuilder(
+    column: $table.propietarioId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5510,6 +9056,11 @@ class $$OutfitsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get propietarioId => $composableBuilder(
+    column: $table.propietarioId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get aceptado => $composableBuilder(
     column: $table.aceptado,
     builder: (column) => ColumnOrderings(column),
@@ -5560,6 +9111,11 @@ class $$OutfitsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get fecha =>
       $composableBuilder(column: $table.fecha, builder: (column) => column);
+
+  GeneratedColumn<int> get propietarioId => $composableBuilder(
+    column: $table.propietarioId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get aceptado =>
       $composableBuilder(column: $table.aceptado, builder: (column) => column);
@@ -5640,6 +9196,7 @@ class $$OutfitsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<DateTime> fecha = const Value.absent(),
+                Value<int?> propietarioId = const Value.absent(),
                 Value<bool> aceptado = const Value.absent(),
                 Value<bool> planificado = const Value.absent(),
                 Value<Ocasion> ocasion = const Value.absent(),
@@ -5650,6 +9207,7 @@ class $$OutfitsTableTableManager
               }) => OutfitsCompanion(
                 id: id,
                 fecha: fecha,
+                propietarioId: propietarioId,
                 aceptado: aceptado,
                 planificado: planificado,
                 ocasion: ocasion,
@@ -5662,6 +9220,7 @@ class $$OutfitsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required DateTime fecha,
+                Value<int?> propietarioId = const Value.absent(),
                 Value<bool> aceptado = const Value.absent(),
                 Value<bool> planificado = const Value.absent(),
                 Value<Ocasion> ocasion = const Value.absent(),
@@ -5672,6 +9231,7 @@ class $$OutfitsTableTableManager
               }) => OutfitsCompanion.insert(
                 id: id,
                 fecha: fecha,
+                propietarioId: propietarioId,
                 aceptado: aceptado,
                 planificado: planificado,
                 ocasion: ocasion,
@@ -6480,6 +10040,7 @@ typedef $$MeteoCacheTableProcessedTableManager =
 typedef $$ValoracionesTableCreateCompanionBuilder =
     ValoracionesCompanion Function({
       Value<int> id,
+      Value<int?> propietarioId,
       required DateTime fecha,
       required String idsPrendas,
       required ValoracionOutfit valoracion,
@@ -6487,6 +10048,7 @@ typedef $$ValoracionesTableCreateCompanionBuilder =
 typedef $$ValoracionesTableUpdateCompanionBuilder =
     ValoracionesCompanion Function({
       Value<int> id,
+      Value<int?> propietarioId,
       Value<DateTime> fecha,
       Value<String> idsPrendas,
       Value<ValoracionOutfit> valoracion,
@@ -6503,6 +10065,11 @@ class $$ValoracionesTableFilterComposer
   });
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get propietarioId => $composableBuilder(
+    column: $table.propietarioId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6537,6 +10104,11 @@ class $$ValoracionesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get propietarioId => $composableBuilder(
+    column: $table.propietarioId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get fecha => $composableBuilder(
     column: $table.fecha,
     builder: (column) => ColumnOrderings(column),
@@ -6564,6 +10136,11 @@ class $$ValoracionesTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get propietarioId => $composableBuilder(
+    column: $table.propietarioId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get fecha =>
       $composableBuilder(column: $table.fecha, builder: (column) => column);
@@ -6612,11 +10189,13 @@ class $$ValoracionesTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<int?> propietarioId = const Value.absent(),
                 Value<DateTime> fecha = const Value.absent(),
                 Value<String> idsPrendas = const Value.absent(),
                 Value<ValoracionOutfit> valoracion = const Value.absent(),
               }) => ValoracionesCompanion(
                 id: id,
+                propietarioId: propietarioId,
                 fecha: fecha,
                 idsPrendas: idsPrendas,
                 valoracion: valoracion,
@@ -6624,11 +10203,13 @@ class $$ValoracionesTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<int?> propietarioId = const Value.absent(),
                 required DateTime fecha,
                 required String idsPrendas,
                 required ValoracionOutfit valoracion,
               }) => ValoracionesCompanion.insert(
                 id: id,
+                propietarioId: propietarioId,
                 fecha: fecha,
                 idsPrendas: idsPrendas,
                 valoracion: valoracion,
@@ -7202,6 +10783,1701 @@ typedef $$AvatarFotosTableProcessedTableManager =
       AvatarFoto,
       PrefetchHooks Function()
     >;
+typedef $$UsuariosTableCreateCompanionBuilder = UsuariosCompanion Function({
+  Value<int> id,
+  required String username,
+  required String email,
+  required String passwordHash,
+  required String passwordSalt,
+  Value<int> passwordIteraciones,
+  Value<String?> recoveryHash,
+  Value<String?> recoverySalt,
+  Value<bool> emailVerificado,
+  Value<DateTime> creado,
+  Value<DateTime> actualizado,
+});
+typedef $$UsuariosTableUpdateCompanionBuilder = UsuariosCompanion Function({
+  Value<int> id,
+  Value<String> username,
+  Value<String> email,
+  Value<String> passwordHash,
+  Value<String> passwordSalt,
+  Value<int> passwordIteraciones,
+  Value<String?> recoveryHash,
+  Value<String?> recoverySalt,
+  Value<bool> emailVerificado,
+  Value<DateTime> creado,
+  Value<DateTime> actualizado,
+});
+
+final class $$UsuariosTableReferences
+    extends BaseReferences<_$AppDatabase, $UsuariosTable, Usuario> {
+  $$UsuariosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$PerfilesTable, List<PerfilUsuario>>
+  _perfilesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.perfiles,
+    aliasName: 'usuarios__id__perfiles__usuario_id',
+  );
+
+  $$PerfilesTableProcessedTableManager get perfilesRefs {
+    final manager = $$PerfilesTableTableManager(
+      $_db,
+      $_db.perfiles,
+    ).filter((f) => f.usuarioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_perfilesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SesionesTable, List<Sesion>> _sesionesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.sesiones,
+    aliasName: 'usuarios__id__sesiones__usuario_id',
+  );
+
+  $$SesionesTableProcessedTableManager get sesionesRefs {
+    final manager = $$SesionesTableTableManager(
+      $_db,
+      $_db.sesiones,
+    ).filter((f) => f.usuarioId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_sesionesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$UsuariosTableFilterComposer
+    extends Composer<_$AppDatabase, $UsuariosTable> {
+  $$UsuariosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get passwordHash => $composableBuilder(
+    column: $table.passwordHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get passwordSalt => $composableBuilder(
+    column: $table.passwordSalt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get passwordIteraciones => $composableBuilder(
+    column: $table.passwordIteraciones,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recoveryHash => $composableBuilder(
+    column: $table.recoveryHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recoverySalt => $composableBuilder(
+    column: $table.recoverySalt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get emailVerificado => $composableBuilder(
+    column: $table.emailVerificado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creado => $composableBuilder(
+    column: $table.creado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get actualizado => $composableBuilder(
+    column: $table.actualizado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> perfilesRefs(
+    Expression<bool> Function($$PerfilesTableFilterComposer f) f,
+  ) {
+    final $$PerfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.perfiles,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PerfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.perfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> sesionesRefs(
+    Expression<bool> Function($$SesionesTableFilterComposer f) f,
+  ) {
+    final $$SesionesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sesiones,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SesionesTableFilterComposer(
+            $db: $db,
+            $table: $db.sesiones,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$UsuariosTableOrderingComposer
+    extends Composer<_$AppDatabase, $UsuariosTable> {
+  $$UsuariosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get passwordHash => $composableBuilder(
+    column: $table.passwordHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get passwordSalt => $composableBuilder(
+    column: $table.passwordSalt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get passwordIteraciones => $composableBuilder(
+    column: $table.passwordIteraciones,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recoveryHash => $composableBuilder(
+    column: $table.recoveryHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recoverySalt => $composableBuilder(
+    column: $table.recoverySalt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get emailVerificado => $composableBuilder(
+    column: $table.emailVerificado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creado => $composableBuilder(
+    column: $table.creado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get actualizado => $composableBuilder(
+    column: $table.actualizado,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UsuariosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UsuariosTable> {
+  $$UsuariosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get username =>
+      $composableBuilder(column: $table.username, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get passwordHash => $composableBuilder(
+    column: $table.passwordHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get passwordSalt => $composableBuilder(
+    column: $table.passwordSalt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get passwordIteraciones => $composableBuilder(
+    column: $table.passwordIteraciones,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recoveryHash => $composableBuilder(
+    column: $table.recoveryHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recoverySalt => $composableBuilder(
+    column: $table.recoverySalt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get emailVerificado => $composableBuilder(
+    column: $table.emailVerificado,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creado =>
+      $composableBuilder(column: $table.creado, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get actualizado => $composableBuilder(
+    column: $table.actualizado,
+    builder: (column) => column,
+  );
+
+  Expression<T> perfilesRefs<T extends Object>(
+    Expression<T> Function($$PerfilesTableAnnotationComposer a) f,
+  ) {
+    final $$PerfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.perfiles,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PerfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.perfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> sesionesRefs<T extends Object>(
+    Expression<T> Function($$SesionesTableAnnotationComposer a) f,
+  ) {
+    final $$SesionesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sesiones,
+      getReferencedColumn: (t) => t.usuarioId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SesionesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sesiones,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$UsuariosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UsuariosTable,
+          Usuario,
+          $$UsuariosTableFilterComposer,
+          $$UsuariosTableOrderingComposer,
+          $$UsuariosTableAnnotationComposer,
+          $$UsuariosTableCreateCompanionBuilder,
+          $$UsuariosTableUpdateCompanionBuilder,
+          (Usuario, $$UsuariosTableReferences),
+          Usuario,
+          PrefetchHooks Function({bool perfilesRefs, bool sesionesRefs})
+        > {
+  $$UsuariosTableTableManager(_$AppDatabase db, $UsuariosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UsuariosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UsuariosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UsuariosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> username = const Value.absent(),
+                Value<String> email = const Value.absent(),
+                Value<String> passwordHash = const Value.absent(),
+                Value<String> passwordSalt = const Value.absent(),
+                Value<int> passwordIteraciones = const Value.absent(),
+                Value<String?> recoveryHash = const Value.absent(),
+                Value<String?> recoverySalt = const Value.absent(),
+                Value<bool> emailVerificado = const Value.absent(),
+                Value<DateTime> creado = const Value.absent(),
+                Value<DateTime> actualizado = const Value.absent(),
+              }) => UsuariosCompanion(
+                id: id,
+                username: username,
+                email: email,
+                passwordHash: passwordHash,
+                passwordSalt: passwordSalt,
+                passwordIteraciones: passwordIteraciones,
+                recoveryHash: recoveryHash,
+                recoverySalt: recoverySalt,
+                emailVerificado: emailVerificado,
+                creado: creado,
+                actualizado: actualizado,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String username,
+                required String email,
+                required String passwordHash,
+                required String passwordSalt,
+                Value<int> passwordIteraciones = const Value.absent(),
+                Value<String?> recoveryHash = const Value.absent(),
+                Value<String?> recoverySalt = const Value.absent(),
+                Value<bool> emailVerificado = const Value.absent(),
+                Value<DateTime> creado = const Value.absent(),
+                Value<DateTime> actualizado = const Value.absent(),
+              }) => UsuariosCompanion.insert(
+                id: id,
+                username: username,
+                email: email,
+                passwordHash: passwordHash,
+                passwordSalt: passwordSalt,
+                passwordIteraciones: passwordIteraciones,
+                recoveryHash: recoveryHash,
+                recoverySalt: recoverySalt,
+                emailVerificado: emailVerificado,
+                creado: creado,
+                actualizado: actualizado,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UsuariosTable, Usuario>(table),
+                  $$UsuariosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({perfilesRefs = false, sesionesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (perfilesRefs) db.perfiles,
+                    if (sesionesRefs) db.sesiones,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (perfilesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Usuario,
+                          $UsuariosTable,
+                          PerfilUsuario,
+                          $PerfilesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsuariosTableReferences
+                              ._perfilesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsuariosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).perfilesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'usuario_id',
+                          typedResults: items,
+                        ),
+                      if (sesionesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Usuario,
+                          $UsuariosTable,
+                          Sesion,
+                          $SesionesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsuariosTableReferences
+                              ._sesionesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsuariosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).sesionesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'usuario_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$UsuariosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UsuariosTable,
+      Usuario,
+      $$UsuariosTableFilterComposer,
+      $$UsuariosTableOrderingComposer,
+      $$UsuariosTableAnnotationComposer,
+      $$UsuariosTableCreateCompanionBuilder,
+      $$UsuariosTableUpdateCompanionBuilder,
+      (Usuario, $$UsuariosTableReferences),
+      Usuario,
+      PrefetchHooks Function({bool perfilesRefs, bool sesionesRefs})
+    >;
+typedef $$PerfilesTableCreateCompanionBuilder = PerfilesCompanion Function({
+  Value<int> id,
+  required int usuarioId,
+  Value<String?> nombre,
+  Value<String?> apellidos,
+  Value<String?> fotoPath,
+  Value<DateTime?> fechaNacimiento,
+  Value<double?> alturaCm,
+  Value<double?> pechoCm,
+  Value<double?> cinturaCm,
+  Value<double?> caderaCm,
+  Value<String?> tallaSuperior,
+  Value<String?> tallaInferior,
+  Value<String?> tallaCalzado,
+  Value<String?> preferenciasArmario,
+  Value<Estilo?> estiloPreferido,
+  Value<String> coloresFavoritos,
+  Value<String> coloresRechazados,
+  Value<int?> formalidadHabitual,
+  Value<bool> privado,
+  Value<DateTime> actualizado,
+});
+typedef $$PerfilesTableUpdateCompanionBuilder = PerfilesCompanion Function({
+  Value<int> id,
+  Value<int> usuarioId,
+  Value<String?> nombre,
+  Value<String?> apellidos,
+  Value<String?> fotoPath,
+  Value<DateTime?> fechaNacimiento,
+  Value<double?> alturaCm,
+  Value<double?> pechoCm,
+  Value<double?> cinturaCm,
+  Value<double?> caderaCm,
+  Value<String?> tallaSuperior,
+  Value<String?> tallaInferior,
+  Value<String?> tallaCalzado,
+  Value<String?> preferenciasArmario,
+  Value<Estilo?> estiloPreferido,
+  Value<String> coloresFavoritos,
+  Value<String> coloresRechazados,
+  Value<int?> formalidadHabitual,
+  Value<bool> privado,
+  Value<DateTime> actualizado,
+});
+
+final class $$PerfilesTableReferences
+    extends BaseReferences<_$AppDatabase, $PerfilesTable, PerfilUsuario> {
+  $$PerfilesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsuariosTable _usuarioIdTable(_$AppDatabase db) =>
+      db.usuarios.createAlias('perfiles__usuario_id__usuarios__id');
+
+  $$UsuariosTableProcessedTableManager get usuarioId {
+    final $_column = $_itemColumn<int>('usuario_id')!;
+
+    final manager = $$UsuariosTableTableManager(
+      $_db,
+      $_db.usuarios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_usuarioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PerfilesTableFilterComposer
+    extends Composer<_$AppDatabase, $PerfilesTable> {
+  $$PerfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get apellidos => $composableBuilder(
+    column: $table.apellidos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fotoPath => $composableBuilder(
+    column: $table.fotoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fechaNacimiento => $composableBuilder(
+    column: $table.fechaNacimiento,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get alturaCm => $composableBuilder(
+    column: $table.alturaCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get pechoCm => $composableBuilder(
+    column: $table.pechoCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cinturaCm => $composableBuilder(
+    column: $table.cinturaCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get caderaCm => $composableBuilder(
+    column: $table.caderaCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tallaSuperior => $composableBuilder(
+    column: $table.tallaSuperior,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tallaInferior => $composableBuilder(
+    column: $table.tallaInferior,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tallaCalzado => $composableBuilder(
+    column: $table.tallaCalzado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get preferenciasArmario => $composableBuilder(
+    column: $table.preferenciasArmario,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Estilo?, Estilo, int> get estiloPreferido =>
+      $composableBuilder(
+        column: $table.estiloPreferido,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get coloresFavoritos => $composableBuilder(
+    column: $table.coloresFavoritos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get coloresRechazados => $composableBuilder(
+    column: $table.coloresRechazados,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get formalidadHabitual => $composableBuilder(
+    column: $table.formalidadHabitual,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get privado => $composableBuilder(
+    column: $table.privado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get actualizado => $composableBuilder(
+    column: $table.actualizado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsuariosTableFilterComposer get usuarioId {
+    final $$UsuariosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableFilterComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PerfilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PerfilesTable> {
+  $$PerfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get apellidos => $composableBuilder(
+    column: $table.apellidos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fotoPath => $composableBuilder(
+    column: $table.fotoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fechaNacimiento => $composableBuilder(
+    column: $table.fechaNacimiento,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get alturaCm => $composableBuilder(
+    column: $table.alturaCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get pechoCm => $composableBuilder(
+    column: $table.pechoCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cinturaCm => $composableBuilder(
+    column: $table.cinturaCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get caderaCm => $composableBuilder(
+    column: $table.caderaCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tallaSuperior => $composableBuilder(
+    column: $table.tallaSuperior,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tallaInferior => $composableBuilder(
+    column: $table.tallaInferior,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tallaCalzado => $composableBuilder(
+    column: $table.tallaCalzado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get preferenciasArmario => $composableBuilder(
+    column: $table.preferenciasArmario,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get estiloPreferido => $composableBuilder(
+    column: $table.estiloPreferido,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get coloresFavoritos => $composableBuilder(
+    column: $table.coloresFavoritos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get coloresRechazados => $composableBuilder(
+    column: $table.coloresRechazados,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get formalidadHabitual => $composableBuilder(
+    column: $table.formalidadHabitual,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get privado => $composableBuilder(
+    column: $table.privado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get actualizado => $composableBuilder(
+    column: $table.actualizado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsuariosTableOrderingComposer get usuarioId {
+    final $$UsuariosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableOrderingComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PerfilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PerfilesTable> {
+  $$PerfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get nombre =>
+      $composableBuilder(column: $table.nombre, builder: (column) => column);
+
+  GeneratedColumn<String> get apellidos =>
+      $composableBuilder(column: $table.apellidos, builder: (column) => column);
+
+  GeneratedColumn<String> get fotoPath =>
+      $composableBuilder(column: $table.fotoPath, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fechaNacimiento => $composableBuilder(
+    column: $table.fechaNacimiento,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get alturaCm =>
+      $composableBuilder(column: $table.alturaCm, builder: (column) => column);
+
+  GeneratedColumn<double> get pechoCm =>
+      $composableBuilder(column: $table.pechoCm, builder: (column) => column);
+
+  GeneratedColumn<double> get cinturaCm =>
+      $composableBuilder(column: $table.cinturaCm, builder: (column) => column);
+
+  GeneratedColumn<double> get caderaCm =>
+      $composableBuilder(column: $table.caderaCm, builder: (column) => column);
+
+  GeneratedColumn<String> get tallaSuperior => $composableBuilder(
+    column: $table.tallaSuperior,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tallaInferior => $composableBuilder(
+    column: $table.tallaInferior,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tallaCalzado => $composableBuilder(
+    column: $table.tallaCalzado,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get preferenciasArmario => $composableBuilder(
+    column: $table.preferenciasArmario,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<Estilo?, int> get estiloPreferido =>
+      $composableBuilder(
+        column: $table.estiloPreferido,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get coloresFavoritos => $composableBuilder(
+    column: $table.coloresFavoritos,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get coloresRechazados => $composableBuilder(
+    column: $table.coloresRechazados,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get formalidadHabitual => $composableBuilder(
+    column: $table.formalidadHabitual,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get privado =>
+      $composableBuilder(column: $table.privado, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get actualizado => $composableBuilder(
+    column: $table.actualizado,
+    builder: (column) => column,
+  );
+
+  $$UsuariosTableAnnotationComposer get usuarioId {
+    final $$UsuariosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PerfilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PerfilesTable,
+          PerfilUsuario,
+          $$PerfilesTableFilterComposer,
+          $$PerfilesTableOrderingComposer,
+          $$PerfilesTableAnnotationComposer,
+          $$PerfilesTableCreateCompanionBuilder,
+          $$PerfilesTableUpdateCompanionBuilder,
+          (PerfilUsuario, $$PerfilesTableReferences),
+          PerfilUsuario,
+          PrefetchHooks Function({bool usuarioId})
+        > {
+  $$PerfilesTableTableManager(_$AppDatabase db, $PerfilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PerfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PerfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PerfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> usuarioId = const Value.absent(),
+                Value<String?> nombre = const Value.absent(),
+                Value<String?> apellidos = const Value.absent(),
+                Value<String?> fotoPath = const Value.absent(),
+                Value<DateTime?> fechaNacimiento = const Value.absent(),
+                Value<double?> alturaCm = const Value.absent(),
+                Value<double?> pechoCm = const Value.absent(),
+                Value<double?> cinturaCm = const Value.absent(),
+                Value<double?> caderaCm = const Value.absent(),
+                Value<String?> tallaSuperior = const Value.absent(),
+                Value<String?> tallaInferior = const Value.absent(),
+                Value<String?> tallaCalzado = const Value.absent(),
+                Value<String?> preferenciasArmario = const Value.absent(),
+                Value<Estilo?> estiloPreferido = const Value.absent(),
+                Value<String> coloresFavoritos = const Value.absent(),
+                Value<String> coloresRechazados = const Value.absent(),
+                Value<int?> formalidadHabitual = const Value.absent(),
+                Value<bool> privado = const Value.absent(),
+                Value<DateTime> actualizado = const Value.absent(),
+              }) => PerfilesCompanion(
+                id: id,
+                usuarioId: usuarioId,
+                nombre: nombre,
+                apellidos: apellidos,
+                fotoPath: fotoPath,
+                fechaNacimiento: fechaNacimiento,
+                alturaCm: alturaCm,
+                pechoCm: pechoCm,
+                cinturaCm: cinturaCm,
+                caderaCm: caderaCm,
+                tallaSuperior: tallaSuperior,
+                tallaInferior: tallaInferior,
+                tallaCalzado: tallaCalzado,
+                preferenciasArmario: preferenciasArmario,
+                estiloPreferido: estiloPreferido,
+                coloresFavoritos: coloresFavoritos,
+                coloresRechazados: coloresRechazados,
+                formalidadHabitual: formalidadHabitual,
+                privado: privado,
+                actualizado: actualizado,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int usuarioId,
+                Value<String?> nombre = const Value.absent(),
+                Value<String?> apellidos = const Value.absent(),
+                Value<String?> fotoPath = const Value.absent(),
+                Value<DateTime?> fechaNacimiento = const Value.absent(),
+                Value<double?> alturaCm = const Value.absent(),
+                Value<double?> pechoCm = const Value.absent(),
+                Value<double?> cinturaCm = const Value.absent(),
+                Value<double?> caderaCm = const Value.absent(),
+                Value<String?> tallaSuperior = const Value.absent(),
+                Value<String?> tallaInferior = const Value.absent(),
+                Value<String?> tallaCalzado = const Value.absent(),
+                Value<String?> preferenciasArmario = const Value.absent(),
+                Value<Estilo?> estiloPreferido = const Value.absent(),
+                Value<String> coloresFavoritos = const Value.absent(),
+                Value<String> coloresRechazados = const Value.absent(),
+                Value<int?> formalidadHabitual = const Value.absent(),
+                Value<bool> privado = const Value.absent(),
+                Value<DateTime> actualizado = const Value.absent(),
+              }) => PerfilesCompanion.insert(
+                id: id,
+                usuarioId: usuarioId,
+                nombre: nombre,
+                apellidos: apellidos,
+                fotoPath: fotoPath,
+                fechaNacimiento: fechaNacimiento,
+                alturaCm: alturaCm,
+                pechoCm: pechoCm,
+                cinturaCm: cinturaCm,
+                caderaCm: caderaCm,
+                tallaSuperior: tallaSuperior,
+                tallaInferior: tallaInferior,
+                tallaCalzado: tallaCalzado,
+                preferenciasArmario: preferenciasArmario,
+                estiloPreferido: estiloPreferido,
+                coloresFavoritos: coloresFavoritos,
+                coloresRechazados: coloresRechazados,
+                formalidadHabitual: formalidadHabitual,
+                privado: privado,
+                actualizado: actualizado,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PerfilesTable, PerfilUsuario>(table),
+                  $$PerfilesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({usuarioId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (usuarioId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.usuarioId,
+                        referencedTable: $$PerfilesTableReferences
+                            ._usuarioIdTable(db),
+                        referencedColumn: $$PerfilesTableReferences
+                            ._usuarioIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PerfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PerfilesTable,
+      PerfilUsuario,
+      $$PerfilesTableFilterComposer,
+      $$PerfilesTableOrderingComposer,
+      $$PerfilesTableAnnotationComposer,
+      $$PerfilesTableCreateCompanionBuilder,
+      $$PerfilesTableUpdateCompanionBuilder,
+      (PerfilUsuario, $$PerfilesTableReferences),
+      PerfilUsuario,
+      PrefetchHooks Function({bool usuarioId})
+    >;
+typedef $$SesionesTableCreateCompanionBuilder = SesionesCompanion Function({
+  Value<int> id,
+  required int usuarioId,
+  required String tokenHash,
+  required DateTime creado,
+  required DateTime expira,
+  Value<bool> activa,
+});
+typedef $$SesionesTableUpdateCompanionBuilder = SesionesCompanion Function({
+  Value<int> id,
+  Value<int> usuarioId,
+  Value<String> tokenHash,
+  Value<DateTime> creado,
+  Value<DateTime> expira,
+  Value<bool> activa,
+});
+
+final class $$SesionesTableReferences
+    extends BaseReferences<_$AppDatabase, $SesionesTable, Sesion> {
+  $$SesionesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsuariosTable _usuarioIdTable(_$AppDatabase db) =>
+      db.usuarios.createAlias('sesiones__usuario_id__usuarios__id');
+
+  $$UsuariosTableProcessedTableManager get usuarioId {
+    final $_column = $_itemColumn<int>('usuario_id')!;
+
+    final manager = $$UsuariosTableTableManager(
+      $_db,
+      $_db.usuarios,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_usuarioIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SesionesTableFilterComposer
+    extends Composer<_$AppDatabase, $SesionesTable> {
+  $$SesionesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tokenHash => $composableBuilder(
+    column: $table.tokenHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creado => $composableBuilder(
+    column: $table.creado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expira => $composableBuilder(
+    column: $table.expira,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get activa => $composableBuilder(
+    column: $table.activa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsuariosTableFilterComposer get usuarioId {
+    final $$UsuariosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableFilterComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SesionesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SesionesTable> {
+  $$SesionesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tokenHash => $composableBuilder(
+    column: $table.tokenHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creado => $composableBuilder(
+    column: $table.creado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expira => $composableBuilder(
+    column: $table.expira,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get activa => $composableBuilder(
+    column: $table.activa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsuariosTableOrderingComposer get usuarioId {
+    final $$UsuariosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableOrderingComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SesionesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SesionesTable> {
+  $$SesionesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tokenHash =>
+      $composableBuilder(column: $table.tokenHash, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get creado =>
+      $composableBuilder(column: $table.creado, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expira =>
+      $composableBuilder(column: $table.expira, builder: (column) => column);
+
+  GeneratedColumn<bool> get activa =>
+      $composableBuilder(column: $table.activa, builder: (column) => column);
+
+  $$UsuariosTableAnnotationComposer get usuarioId {
+    final $$UsuariosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.usuarioId,
+      referencedTable: $db.usuarios,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsuariosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.usuarios,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SesionesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SesionesTable,
+          Sesion,
+          $$SesionesTableFilterComposer,
+          $$SesionesTableOrderingComposer,
+          $$SesionesTableAnnotationComposer,
+          $$SesionesTableCreateCompanionBuilder,
+          $$SesionesTableUpdateCompanionBuilder,
+          (Sesion, $$SesionesTableReferences),
+          Sesion,
+          PrefetchHooks Function({bool usuarioId})
+        > {
+  $$SesionesTableTableManager(_$AppDatabase db, $SesionesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SesionesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SesionesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SesionesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> usuarioId = const Value.absent(),
+                Value<String> tokenHash = const Value.absent(),
+                Value<DateTime> creado = const Value.absent(),
+                Value<DateTime> expira = const Value.absent(),
+                Value<bool> activa = const Value.absent(),
+              }) => SesionesCompanion(
+                id: id,
+                usuarioId: usuarioId,
+                tokenHash: tokenHash,
+                creado: creado,
+                expira: expira,
+                activa: activa,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int usuarioId,
+                required String tokenHash,
+                required DateTime creado,
+                required DateTime expira,
+                Value<bool> activa = const Value.absent(),
+              }) => SesionesCompanion.insert(
+                id: id,
+                usuarioId: usuarioId,
+                tokenHash: tokenHash,
+                creado: creado,
+                expira: expira,
+                activa: activa,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SesionesTable, Sesion>(table),
+                  $$SesionesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({usuarioId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (usuarioId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.usuarioId,
+                        referencedTable: $$SesionesTableReferences
+                            ._usuarioIdTable(db),
+                        referencedColumn: $$SesionesTableReferences
+                            ._usuarioIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SesionesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SesionesTable,
+      Sesion,
+      $$SesionesTableFilterComposer,
+      $$SesionesTableOrderingComposer,
+      $$SesionesTableAnnotationComposer,
+      $$SesionesTableCreateCompanionBuilder,
+      $$SesionesTableUpdateCompanionBuilder,
+      (Sesion, $$SesionesTableReferences),
+      Sesion,
+      PrefetchHooks Function({bool usuarioId})
+    >;
+typedef $$SincronizacionesTableCreateCompanionBuilder =
+    SincronizacionesCompanion Function({
+      Value<int> id,
+      Value<int?> usuarioId,
+      required String dispositivoId,
+      Value<String?> ultimaVersion,
+      Value<DateTime?> ultimaSync,
+      Value<String> estado,
+    });
+typedef $$SincronizacionesTableUpdateCompanionBuilder =
+    SincronizacionesCompanion Function({
+      Value<int> id,
+      Value<int?> usuarioId,
+      Value<String> dispositivoId,
+      Value<String?> ultimaVersion,
+      Value<DateTime?> ultimaSync,
+      Value<String> estado,
+    });
+
+class $$SincronizacionesTableFilterComposer
+    extends Composer<_$AppDatabase, $SincronizacionesTable> {
+  $$SincronizacionesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get usuarioId => $composableBuilder(
+    column: $table.usuarioId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dispositivoId => $composableBuilder(
+    column: $table.dispositivoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ultimaVersion => $composableBuilder(
+    column: $table.ultimaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get ultimaSync => $composableBuilder(
+    column: $table.ultimaSync,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SincronizacionesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SincronizacionesTable> {
+  $$SincronizacionesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get usuarioId => $composableBuilder(
+    column: $table.usuarioId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dispositivoId => $composableBuilder(
+    column: $table.dispositivoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ultimaVersion => $composableBuilder(
+    column: $table.ultimaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get ultimaSync => $composableBuilder(
+    column: $table.ultimaSync,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SincronizacionesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SincronizacionesTable> {
+  $$SincronizacionesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get usuarioId =>
+      $composableBuilder(column: $table.usuarioId, builder: (column) => column);
+
+  GeneratedColumn<String> get dispositivoId => $composableBuilder(
+    column: $table.dispositivoId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ultimaVersion => $composableBuilder(
+    column: $table.ultimaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get ultimaSync => $composableBuilder(
+    column: $table.ultimaSync,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get estado =>
+      $composableBuilder(column: $table.estado, builder: (column) => column);
+}
+
+class $$SincronizacionesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SincronizacionesTable,
+          RegistroSincronizacion,
+          $$SincronizacionesTableFilterComposer,
+          $$SincronizacionesTableOrderingComposer,
+          $$SincronizacionesTableAnnotationComposer,
+          $$SincronizacionesTableCreateCompanionBuilder,
+          $$SincronizacionesTableUpdateCompanionBuilder,
+          (
+            RegistroSincronizacion,
+            BaseReferences<
+              _$AppDatabase,
+              $SincronizacionesTable,
+              RegistroSincronizacion
+            >,
+          ),
+          RegistroSincronizacion,
+          PrefetchHooks Function()
+        > {
+  $$SincronizacionesTableTableManager(
+    _$AppDatabase db,
+    $SincronizacionesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SincronizacionesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SincronizacionesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SincronizacionesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> usuarioId = const Value.absent(),
+                Value<String> dispositivoId = const Value.absent(),
+                Value<String?> ultimaVersion = const Value.absent(),
+                Value<DateTime?> ultimaSync = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+              }) => SincronizacionesCompanion(
+                id: id,
+                usuarioId: usuarioId,
+                dispositivoId: dispositivoId,
+                ultimaVersion: ultimaVersion,
+                ultimaSync: ultimaSync,
+                estado: estado,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> usuarioId = const Value.absent(),
+                required String dispositivoId,
+                Value<String?> ultimaVersion = const Value.absent(),
+                Value<DateTime?> ultimaSync = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+              }) => SincronizacionesCompanion.insert(
+                id: id,
+                usuarioId: usuarioId,
+                dispositivoId: dispositivoId,
+                ultimaVersion: ultimaVersion,
+                ultimaSync: ultimaSync,
+                estado: estado,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SincronizacionesTable, RegistroSincronizacion>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SincronizacionesTable,
+                    RegistroSincronizacion
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SincronizacionesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SincronizacionesTable,
+      RegistroSincronizacion,
+      $$SincronizacionesTableFilterComposer,
+      $$SincronizacionesTableOrderingComposer,
+      $$SincronizacionesTableAnnotationComposer,
+      $$SincronizacionesTableCreateCompanionBuilder,
+      $$SincronizacionesTableUpdateCompanionBuilder,
+      (
+        RegistroSincronizacion,
+        BaseReferences<
+          _$AppDatabase,
+          $SincronizacionesTable,
+          RegistroSincronizacion
+        >,
+      ),
+      RegistroSincronizacion,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7222,4 +12498,12 @@ class $AppDatabaseManager {
       $$AvataresTableTableManager(_db, _db.avatares);
   $$AvatarFotosTableTableManager get avatarFotos =>
       $$AvatarFotosTableTableManager(_db, _db.avatarFotos);
+  $$UsuariosTableTableManager get usuarios =>
+      $$UsuariosTableTableManager(_db, _db.usuarios);
+  $$PerfilesTableTableManager get perfiles =>
+      $$PerfilesTableTableManager(_db, _db.perfiles);
+  $$SesionesTableTableManager get sesiones =>
+      $$SesionesTableTableManager(_db, _db.sesiones);
+  $$SincronizacionesTableTableManager get sincronizaciones =>
+      $$SincronizacionesTableTableManager(_db, _db.sincronizaciones);
 }

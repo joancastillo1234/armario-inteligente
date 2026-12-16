@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/tema_app.dart';
 import '../core/utils/colores.dart';
 import '../data/database/app_database.dart';
 import '../data/repositories/ajustes_repository.dart';
@@ -10,6 +11,7 @@ import '../data/repositories/outfit_repository.dart';
 import '../data/services/almacen_seguro.dart';
 import '../data/services/avatar_foto_service.dart';
 import '../data/services/backup_service.dart';
+import '../data/services/cuenta_service.dart';
 import '../data/services/image_service.dart';
 import '../data/services/prenda_online_service.dart';
 import '../data/services/reconocimiento_service.dart';
@@ -29,6 +31,245 @@ final outfitRepoProvider = Provider<OutfitRepository>(
 
 final ajustesRepoProvider = Provider<AjustesRepository>(
     (ref) => AjustesRepository(ref.watch(baseDatosProvider)));
+
+/// Tema activo (oscuro / claro / sistema), persistido en ajustes.
+final temaProvider = AsyncNotifierProvider<TemaNotificador, TemaApp>(
+    TemaNotificador.new);
+
+class TemaNotificador extends AsyncNotifier<TemaApp> {
+  @override
+  Future<TemaApp> build() async {
+    try {
+      return await ref.watch(ajustesRepoProvider).leerTema();
+    } catch (_) {
+      // Si la base de datos aún no está lista, el tema oscuro es el de
+      // referencia y nunca bloquea el arranque.
+      return TemaApp.oscuro;
+    }
+  }
+
+  Future<void> cambiar(TemaApp tema) async {
+    state = AsyncData(tema);
+    await ref.read(ajustesRepoProvider).guardarTema(tema);
+  }
+}
+
+/// Servicio de cuentas locales (credenciales con hash, sesiones y perfiles).
+final cuentaServiceProvider = Provider<CuentaService>(
+  (ref) => CuentaService(
+    ref.watch(baseDatosProvider),
+    ajustes: ref.watch(ajustesRepoProvider),
+  ),
+);
+
+/// Estado de la sesión y del perfil de la cuenta actual.
+///
+/// Regla de oro del saludo: el nombre sale SIEMPRE del perfil de la sesión
+/// vigente (Auth → usuario → perfil → nombre). Si no hay sesión, hay carga
+/// o la cuenta no tiene nombre, el saludo es solo «Hola». Nunca se usa un
+/// nombre de ejemplo ni el de otra cuenta.
+class SesionEstado {
+  const SesionEstado({
+    this.usuario,
+    this.perfil,
+    this.nombreCache,
+    this.desdeCache = false,
+    this.error,
+  });
+
+  const SesionEstado.sinSesion({this.error}) : usuario = null, perfil = null, nombreCache = null, desdeCache = false;
+
+  final Usuario? usuario;
+  final PerfilUsuario? perfil;
+
+  /// Nombre del perfil guardado en la caché local de ESTA sesión cuando la
+  /// lectura principal falla (fallback offline).
+  final String? nombreCache;
+  final bool desdeCache;
+  final String? error;
+
+  bool get autenticado => usuario != null || desdeCache;
+
+  String? get nombre => _limpiar(
+        desdeCache ? nombreCache : perfil?.nombre,
+      );
+
+  String? get apellidos => _limpiar(desdeCache ? null : perfil?.apellidos);
+
+  String get nombreCompleto {
+    final n = nombre;
+    final a = apellidos;
+    if (n == null) return a ?? '';
+    return a == null ? n : '$n $a';
+  }
+
+  String get saludo => saludoPersonalizado(nombre);
+
+  String get iniciales {
+    final base = nombreCompleto.isNotEmpty
+        ? nombreCompleto
+        : (usuario?.username ?? '');
+    final partes = base
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (partes.isEmpty) return '?';
+    String inicial(String s) => s.isEmpty ? '' : s.substring(0, 1);
+    if (partes.length == 1) {
+      return inicial(partes.first).toUpperCase();
+    }
+    return '${inicial(partes.first)}${inicial(partes[1])}'.toUpperCase();
+  }
+
+  static String? _limpiar(String? valor) {
+    final t = valor?.trim();
+    return (t == null || t.isEmpty) ? null : t;
+  }
+}
+
+/// Saludo personalizado obligatorio: «Hola, [nombre]» o solo «Hola».
+String saludoPersonalizado(String? nombre) {
+  final t = nombre?.trim();
+  if (t == null || t.isEmpty) return 'Hola';
+  return 'Hola, $t';
+}
+
+final sesionProvider =
+    AsyncNotifierProvider<SesionNotificador, SesionEstado>(
+        SesionNotificador.new);
+
+class SesionNotificador extends AsyncNotifier<SesionEstado> {
+  @override
+  Future<SesionEstado> build() async {
+    final service = ref.watch(cuentaServiceProvider);
+    try {
+      final usuario = await service.usuarioDeSesionActual();
+      if (usuario == null) return const SesionEstado.sinSesion();
+      final perfil = await service.perfilObligatorio(usuario.id);
+      return SesionEstado(usuario: usuario, perfil: perfil);
+    } catch (_) {
+      // Si falla la lectura principal, solo se usa la caché de la sesión
+      // vigente; si no hay sesión o no hay caché, se muestra «Hola».
+      try {
+        final cache = await service.perfilEnCache();
+        if (cache != null) {
+          return SesionEstado(
+            nombreCache: cache.nombre,
+            desdeCache: true,
+            error: 'No se pudo leer el perfil completo; uso la copia local.',
+          );
+        }
+      } catch (_) {}
+      return const SesionEstado.sinSesion(
+          error: 'No se pudo leer la sesión; vuelve a intentarlo.');
+    }
+  }
+
+  Future<ResultadoRegistro> registrar({
+    required String username,
+    required String email,
+    required String password,
+    String? nombre,
+    String? apellidos,
+  }) {
+    return ref.read(cuentaServiceProvider).registrar(
+          username: username,
+          email: email,
+          password: password,
+          nombre: nombre,
+          apellidos: apellidos,
+        );
+  }
+
+  Future<void> iniciarSesion({
+    required String identificador,
+    required String password,
+  }) async {
+    final anterior = state.value;
+    try {
+      final service = ref.read(cuentaServiceProvider);
+      final usuario = await service.iniciarSesion(
+        identificador: identificador,
+        password: password,
+      );
+      final perfil = await service.perfilObligatorio(usuario.id);
+      state = AsyncData(SesionEstado(usuario: usuario, perfil: perfil));
+    } catch (e, st) {
+      state = AsyncData(anterior ?? const SesionEstado.sinSesion());
+      Error.throwWithStackTrace(e, st);
+    }
+  }
+
+  Future<void> cerrarSesion() async {
+    await ref.read(cuentaServiceProvider).cerrarSesion();
+    // Al cerrar sesión se limpia inmediatamente el nombre anterior.
+    state = const AsyncData(SesionEstado.sinSesion());
+  }
+
+  Future<void> actualizarPerfil(PerfilUsuario perfil) async {
+    final actualizado =
+        await ref.read(cuentaServiceProvider).guardarPerfil(perfil);
+    final usuario = state.value?.usuario;
+    if (usuario != null) {
+      // Actualización inmediata: el saludo cambia en el mismo frame.
+      state = AsyncData(
+        SesionEstado(usuario: usuario, perfil: actualizado),
+      );
+    }
+  }
+
+  Future<void> actualizarCredenciales({
+    String? username,
+    String? email,
+  }) async {
+    final actual = state.value;
+    final usuario = actual?.usuario;
+    if (usuario == null) {
+      throw const ErrorCuenta('Inicia sesión para cambiar tus credenciales.');
+    }
+    await ref.read(cuentaServiceProvider).actualizarCredenciales(
+          usuarioId: usuario.id,
+          username: username,
+          email: email,
+        );
+    final nuevo = await ref
+        .read(cuentaServiceProvider)
+        .usuarioDeSesionActual();
+    if (nuevo != null && actual != null) {
+      state = AsyncData(
+        SesionEstado(usuario: nuevo, perfil: actual.perfil),
+      );
+    }
+  }
+
+  Future<String> restablecerPassword({
+    required String identificador,
+    required String codigoRecuperacion,
+    required String nuevaPassword,
+  }) {
+    return ref.read(cuentaServiceProvider).restablecerPassword(
+          identificador: identificador,
+          codigoRecuperacion: codigoRecuperacion,
+          nuevaPassword: nuevaPassword,
+        );
+  }
+
+  Future<void> cambiarPassword({
+    required String actual,
+    required String nueva,
+  }) async {
+    final usuario = state.value?.usuario;
+    if (usuario == null) {
+      throw const ErrorCuenta('Inicia sesión para cambiar la contraseña.');
+    }
+    await ref.read(cuentaServiceProvider).cambiarPassword(
+          usuarioId: usuario.id,
+          passwordActual: actual,
+          passwordNueva: nueva,
+        );
+  }
+}
 
 /// Repositorio del avatar corporal (medidas del usuario).
 final avatarRepoProvider = Provider<AvatarRepository>(

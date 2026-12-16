@@ -30,6 +30,11 @@ part 'app_database.g.dart';
 ///   `avatar_fotos` con sus fotografías por ángulo y la pose normalizada.
 ///   Aditiva: no se modifica ni borra ninguna fila existente; si el
 ///   usuario no sube fotos, el avatar sigue funcionando con medidas.
+/// - v6: metadatos de sastrería/capas y propietario en prendas, conjuntos y
+///   valoraciones; tablas nuevas `usuarios`, `perfiles`, `sesiones` y
+///   `sincronizaciones` para cuentas locales, perfiles y trazabilidad de
+///   transferencias. Todo aditivo: las filas existentes conservan sus datos
+///   y se tratan como del propietario local heredado (id 1).
 @DriftDatabase(tables: [
   Items,
   Outfits,
@@ -39,6 +44,10 @@ part 'app_database.g.dart';
   Valoraciones,
   Avatares,
   AvatarFotos,
+  Usuarios,
+  Perfiles,
+  Sesiones,
+  Sincronizaciones,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_abrir());
@@ -47,41 +56,80 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.paraPruebas(super.ejecutor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         onUpgrade: (m, desde, hasta) async {
+          // Añade una columna solo si todavía no existe. Así la migración es
+          // idempotente incluso si una base quedó a medias o ya tenía una
+          // columna de una ejecución previa, sin tocar ningún dato.
+          Future<void> anadirColumna(TableInfo tabla, GeneratedColumn col) async {
+            final filas = await m.database
+                .customSelect('PRAGMA table_info("${tabla.actualTableName}")')
+                .get();
+            final existe =
+                filas.any((f) => f.read<String>('name') == col.name);
+            if (!existe) await m.addColumn(tabla, col);
+          }
+
+          Future<void> crearTablaSiFalta(TableInfo tabla) async {
+            final existe = await m.database.customSelect(
+              "SELECT name FROM sqlite_master WHERE type = 'table' "
+              "AND name = '${tabla.actualTableName}'",
+            ).get();
+            if (existe.isEmpty) await m.createTable(tabla);
+          }
+
           // v1 → v2: solo columnas nuevas opcionales en items. Con eso la
           // migración nunca toca datos: prendas, fotos, historial y ajustes
           // se conservan tal cual.
           if (desde < 2) {
-            await m.addColumn(items, items.manga);
-            await m.addColumn(items, items.cuello);
-            await m.addColumn(items, items.corte);
-            await m.addColumn(items, items.ajuste);
-            await m.addColumn(items, items.longitud);
-            await m.addColumn(items, items.cierre);
-            await m.addColumn(items, items.estampado);
-            await m.addColumn(items, items.textura);
-            await m.addColumn(items, items.detalles);
-            await m.addColumn(items, items.usos);
-            await m.addColumn(items, items.confianzaIA);
+            await anadirColumna(items, items.manga);
+            await anadirColumna(items, items.cuello);
+            await anadirColumna(items, items.corte);
+            await anadirColumna(items, items.ajuste);
+            await anadirColumna(items, items.longitud);
+            await anadirColumna(items, items.cierre);
+            await anadirColumna(items, items.estampado);
+            await anadirColumna(items, items.textura);
+            await anadirColumna(items, items.detalles);
+            await anadirColumna(items, items.usos);
+            await anadirColumna(items, items.confianzaIA);
           }
           // v2 → v3: preferencias y valoraciones del motor.
           if (desde < 3) {
-            await m.addColumn(items, items.favorita);
-            await m.addColumn(items, items.enDescarte);
-            await m.createTable(valoraciones);
+            await anadirColumna(items, items.favorita);
+            await anadirColumna(items, items.enDescarte);
+            await crearTablaSiFalta(valoraciones);
           }
           // v3 → v4: avatar corporal (tabla nueva, aditiva).
           if (desde < 4) {
-            await m.createTable(avatares);
+            await crearTablaSiFalta(avatares);
           }
           // v4 → v5: fotos del cuerpo del usuario (tabla nueva, aditiva).
           if (desde < 5) {
-            await m.createTable(avatarFotos);
+            await crearTablaSiFalta(avatarFotos);
+          }
+          // v5 → v6: metadatos de capas/sastrería, propietario y cuentas.
+          if (desde < 6) {
+            await anadirColumna(items, items.propietarioId);
+            await anadirColumna(items, items.nivelCapa);
+            await anadirColumna(items, items.rolEstructural);
+            await anadirColumna(items, items.estructura);
+            await anadirColumna(items, items.aislamiento);
+            await anadirColumna(items, items.solapa);
+            await anadirColumna(items, items.modoUso);
+            await anadirColumna(items, items.compatibilidadCapas);
+            await anadirColumna(items, items.origenAtributos);
+            await anadirColumna(items, items.confianzaAtributos);
+            await anadirColumna(outfits, outfits.propietarioId);
+            await anadirColumna(valoraciones, valoraciones.propietarioId);
+            await crearTablaSiFalta(usuarios);
+            await crearTablaSiFalta(perfiles);
+            await crearTablaSiFalta(sesiones);
+            await crearTablaSiFalta(sincronizaciones);
           }
         },
         beforeOpen: (detalles) async {

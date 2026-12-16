@@ -40,6 +40,26 @@ class _RootShellState extends ConsumerState<RootShell> {
     super.initState();
     // Tras el primer frame y con margen, para no estorbar al arranque.
     _limpiezaProgramada = Timer(const Duration(seconds: 10), _limpiarHuerfanos);
+    _comprobarBackupMensual();
+  }
+
+  /// Si el usuario activó las copias mensuales y aún no hay ninguna de este
+  /// mes, crea una en segundo plano sin bloquear el arranque.
+  Future<void> _comprobarBackupMensual() async {
+    try {
+      final ruta = await ref
+          .read(copiaSeguridadProvider)
+          .backupMensualAutomaticoSiToca();
+      if (ruta != null && mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text('Copia mensual automática creada:\n$ruta'),
+          ),
+        );
+      }
+    } catch (_) {
+      // Una copia fallida nunca debe impedir usar la app.
+    }
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../core/theme/tema_app.dart';
 import '../../domain/outfit/perfil_estilo.dart';
 import '../database/app_database.dart';
 
@@ -55,4 +56,21 @@ class AjustesRepository {
 
   Future<void> setDiasSinRepetir(int dias) =>
       guardar('dias_sin_repetir', dias.clamp(1, 365).toString());
+
+  /// Tema elegido por el usuario (oscuro por defecto si nunca lo cambió).
+  Future<TemaApp> leerTema() async =>
+      TemaApp.desdeClave(await leer('tema_modo'));
+
+  Future<void> guardarTema(TemaApp tema) => guardar('tema_modo', tema.clave);
+
+  /// Copias de seguridad automáticas mensuales activadas o no.
+  Future<bool> leerBackupMensualActivado() async =>
+      (await leer('backup_mensual_activado')) == 'true';
+
+  Future<void> guardarBackupMensualActivado(bool activado) =>
+      guardar('backup_mensual_activado', activado ? 'true' : 'false');
+
+  /// Mes (YYYY-MM) de la última copia automática mensual creada, o null.
+  Future<String?> leerUltimoBackupMensual() =>
+      leer('ultimo_backup_mensual');
 }

@@ -83,6 +83,112 @@ class Items extends Table {
   /// «No encaja con mi estilo»: excluida del motor, sigue en el armario.
   BoolColumn get enDescarte =>
       boolean().withDefault(const Constant(false))();
+
+  // ---- Metadatos de sastrería y capas (v6). -----------------------------
+  // Opcionales y aditivos: si faltan, el motor los infiere con reglas
+  // deterministas a partir de los campos existentes; nunca se inventan datos
+  // en la base de datos.
+  /// Propietario de la fila (null = propietario local heredado, id 1).
+  IntColumn get propietarioId => integer().nullable()();
+
+  /// Nivel de capa: 1 base, 2 intermedia, 3 exterior ligera, 4 abrigo.
+  IntColumn get nivelCapa => integer().nullable()();
+
+  /// Función estructural («camisa», «jersey», «blazer», «abrigo»…).
+  TextColumn get rolEstructural => text().nullable()();
+
+  /// Estructura: «estructurada», «semiestructurada» o «fluida».
+  TextColumn get estructura => text().nullable()();
+
+  /// Aislamiento térmico orientativo (0 = muy ligero, 4 = mucho abrigo).
+  IntColumn get aislamiento => integer().nullable()();
+
+  /// Solapa: «si», «no» o tipo («notch», «pico»…).
+  TextColumn get solapa => text().nullable()();
+
+  /// Modo de uso exterior: «abierta», «cerrada» o «ambas».
+  TextColumn get modoUso => text().nullable()();
+
+  /// Notas de compatibilidad entre capas (texto breve).
+  TextColumn get compatibilidadCapas => text().nullable()();
+
+  /// Origen por atributo (JSON: campo → detectado/estimado/regla/usuario).
+  TextColumn get origenAtributos => text().nullable()();
+
+  /// Confianza por atributo (JSON: campo → 0..1).
+  TextColumn get confianzaAtributos => text().nullable()();
+}
+
+/// Cuentas locales de TEVISTO (v6).
+///
+/// La contraseña nunca se guarda en claro: se almacena un hash PBKDF2-HMAC
+/// con sal aleatoria por usuario. El correo electrónico se guarda en
+/// minúsculas y es único; no se envía a ningún servidor.
+@DataClassName('Usuario')
+class Usuarios extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get username => text().unique()();
+  TextColumn get email => text().unique()();
+  TextColumn get passwordHash => text()();
+  TextColumn get passwordSalt => text()();
+  IntColumn get passwordIteraciones => integer().withDefault(const Constant(120000))();
+  TextColumn get recoveryHash => text().nullable()();
+  TextColumn get recoverySalt => text().nullable()();
+  BoolColumn get emailVerificado => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get creado => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get actualizado => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Perfil privado de un usuario (v6). Separado de las credenciales.
+@DataClassName('PerfilUsuario')
+class Perfiles extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get usuarioId => integer().unique().references(Usuarios, #id)();
+  TextColumn get nombre => text().nullable()();
+  TextColumn get apellidos => text().nullable()();
+  TextColumn get fotoPath => text().nullable()();
+  DateTimeColumn get fechaNacimiento => dateTime().nullable()();
+  RealColumn get alturaCm => real().nullable()();
+  RealColumn get pechoCm => real().nullable()();
+  RealColumn get cinturaCm => real().nullable()();
+  RealColumn get caderaCm => real().nullable()();
+  TextColumn get tallaSuperior => text().nullable()();
+  TextColumn get tallaInferior => text().nullable()();
+  TextColumn get tallaCalzado => text().nullable()();
+  TextColumn get preferenciasArmario => text().nullable()();
+  IntColumn get estiloPreferido => intEnum<Estilo>().nullable()();
+  TextColumn get coloresFavoritos => text().withDefault(const Constant(''))();
+  TextColumn get coloresRechazados => text().withDefault(const Constant(''))();
+  IntColumn get formalidadHabitual => integer().nullable()();
+  BoolColumn get privado => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get actualizado => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Sesiones locales con caducidad (v6). Se guarda el hash del token, nunca
+/// el token en claro dentro de la base de datos.
+@DataClassName('Sesion')
+class Sesiones extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get usuarioId => integer().references(Usuarios, #id)();
+  TextColumn get tokenHash => text()();
+  DateTimeColumn get creado => dateTime()();
+  DateTimeColumn get expira => dateTime()();
+  BoolColumn get activa => boolean().withDefault(const Constant(true))();
+}
+
+/// Registro local de sincronizaciones/transferencias (v6).
+///
+/// La sincronización en la nube no está conectada mientras no haya un
+/// backend configurado; esta tabla deja trazabilidad de las transferencias
+/// por copia de seguridad y del estado local sin fingir remoto.
+@DataClassName('RegistroSincronizacion')
+class Sincronizaciones extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get usuarioId => integer().nullable()();
+  TextColumn get dispositivoId => text()();
+  TextColumn get ultimaVersion => text().nullable()();
+  DateTimeColumn get ultimaSync => dateTime().nullable()();
+  TextColumn get estado => text().withDefault(const Constant('local'))();
 }
 
 /// Valoración de un outfit sugerido (v3).
@@ -93,6 +199,7 @@ class Items extends Table {
 @DataClassName('Valoracion')
 class Valoraciones extends Table {
   IntColumn get id => integer().autoIncrement()();
+  IntColumn get propietarioId => integer().nullable()();
   DateTimeColumn get fecha => dateTime()();
   TextColumn get idsPrendas => text()(); // CSV de ids del conjunto
   IntColumn get valoracion => intEnum<ValoracionOutfit>()();
@@ -157,6 +264,7 @@ class Outfits extends Table {
 
   /// Fecha de uso real o fecha planificada.
   DateTimeColumn get fecha => dateTime()();
+  IntColumn get propietarioId => integer().nullable()();
   BoolColumn get aceptado => boolean().withDefault(const Constant(false))();
   BoolColumn get planificado => boolean().withDefault(const Constant(false))();
 

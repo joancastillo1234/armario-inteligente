@@ -419,7 +419,9 @@ CompatibilidadCuero compatibilidadCuero({
         motivo: 'cuero cálido con un tono frío o negro',
       );
     }
-    if (familiaA != familiaZ && delta > 16) {
+    // Marrón, chocolate, coñac, cuero natural y camel forman la familia de
+    // los marrones: pueden convivir si el salto de tono no es excesivo.
+    if (delta > 42) {
       return CompatibilidadCuero(
         valido: false,
         puntos: -60,
@@ -428,7 +430,10 @@ CompatibilidadCuero compatibilidadCuero({
     }
     return CompatibilidadCuero(
       valido: true,
-      puntos: 12 + (mismoAcabado ? 8 : 0) + (familiaA == familiaZ ? 4 : 0),
+      puntos: 12 +
+          (mismoAcabado ? 8 : 0) +
+          (familiaA == familiaZ ? 4 : 0) -
+          (delta > 24 ? 3 : 0),
       motivo: mismoAcabado ? 'mismo cuero y acabado' : 'cueros próximos',
     );
   }
@@ -518,17 +523,75 @@ double puntuacionArmoniaColor(Color a, Color b) {
   if (neutroA && neutroB) return 2; // dos neutros: seguro
   if (neutroA || neutroB) return 3; // neutro + color: clásico que funciona
 
-  final (hueA, _, _) = hslDeColor(a);
-  final (hueB, _, _) = hslDeColor(b);
+  final (hueA, satA, lumA) = hslDeColor(a);
+  final (hueB, satB, lumB) = hslDeColor(b);
   var diff = (hueA - hueB).abs();
   if (diff > 180) diff = 360 - diff;
+  final saturacionMax = math.max(satA, satB);
+  final contraste = (lumA - lumB).abs();
 
   if (diff < 20) return 5; // monocromo: elegante
   if (diff <= 45) return 4; // análogos: armónico
   if (diff <= 90) return 1; // aceptable
-  if (diff <= 150) return 3; // contraste vivo, puede funcionar
-  if (diff <= 170) return 4; // complementarios: llamativo pero correcto
-  return -25; // casi opuestos exactos: riesgo de choque
+  if (diff <= 150) {
+    // Contraste medio: funciona mejor si uno de los dos es más apagado.
+    // Dos tonos muy saturados y de luminosidad parecida compiten (rojo y
+    // verde vivo, por ejemplo): no son una pareja elegante.
+    if (saturacionMax > 0.72 && contraste < 0.25) return -8;
+    if (saturacionMax > 0.72) return 0;
+    return 1;
+  }
+  // Complementarios: NO siempre funcionan. Dos tonos muy saturados y de
+  // luminosidad parecida compiten y gritan; si uno es apagado, muy claro u
+  // oscuro, la pareja puede ser elegante.
+  if (diff <= 175) {
+    if (saturacionMax > 0.72 && contraste < 0.35) return -8;
+    if (saturacionMax > 0.55) return 0;
+    return 2;
+  }
+  if (saturacionMax > 0.35) return -25; // casi opuestos: riesgo de choque
+  return -4;
+}
+
+/// Temperatura cromática percibida de un color.
+enum TemperaturaColor { calido, frio, neutro }
+
+TemperaturaColor temperaturaCromatica(Color c) {
+  if (esColorNeutro(c)) return TemperaturaColor.neutro;
+  final (h, _, _) = hslDeColor(c);
+  if (h < 75 || h >= 330) return TemperaturaColor.calido;
+  if (h >= 75 && h < 180) return TemperaturaColor.neutro;
+  return TemperaturaColor.frio;
+}
+
+/// Relación cromática entre dos colores, para explicar la armonía.
+String relacionCromatica(Color a, Color b) {
+  if (esColorNeutro(a) || esColorNeutro(b)) return 'neutro';
+  final (hueA, _, _) = hslDeColor(a);
+  final (hueB, _, _) = hslDeColor(b);
+  var diff = (hueA - hueB).abs();
+  if (diff > 180) diff = 360 - diff;
+  if (diff < 20) return 'monocromático';
+  if (diff <= 45) return 'análogo';
+  if (diff <= 150) return 'contraste moderado';
+  return 'complementario';
+}
+
+/// Diferencia de luminosidad HSL entre dos colores (0-1).
+double contrasteLuminosidad(Color a, Color b) =>
+    (hslDeColor(a).$3 - hslDeColor(b).$3).abs();
+
+/// Proporción de color: cuántos acentos no neutros distintos hay. La regla
+/// clásica 60-30-10 pide un dominante neutro y como mucho un acento.
+int numeroAcentos(List<Color> colores) {
+  final acentos = <int>{};
+  for (final c in colores) {
+    if (esColorNeutro(c)) continue;
+    final (h, s, _) = hslDeColor(c);
+    if (s < 0.22) continue;
+    acentos.add((h / 20).round() % 18);
+  }
+  return acentos.length;
 }
 
 /// Bonifica pantalón oscuro con parte superior más clara (combinación

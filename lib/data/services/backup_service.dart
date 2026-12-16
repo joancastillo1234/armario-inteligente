@@ -60,8 +60,41 @@ class CopiaSeguridadService {
   static const int _maxConjuntos = 5000;
   static const int _maxFotos = 4000;
 
+  /// Clave de ajustes donde se guarda el último mes (YYYY-MM) con copia
+  /// automática mensual creada.
+  static const String claveUltimoBackupMensual = 'ultimo_backup_mensual';
+  static const String claveBackupMensualActivado =
+      'backup_mensual_activado';
+
+  /// Crea una copia automática si la opción está activada y todavía no se
+  /// ha hecho ninguna este mes. Devuelve la ruta del ZIP creado o `null` si
+  /// no tocaba crear ninguna.
+  Future<String?> backupMensualAutomaticoSiToca({DateTime? ahora}) async {
+    final momento = ahora ?? DateTime.now();
+    final filas = await _db.select(_db.ajustes).get();
+    String? valor(String clave) {
+      for (final f in filas) {
+        if (f.clave == clave) return f.valor;
+      }
+      return null;
+    }
+
+    if (valor(claveBackupMensualActivado) != 'true') return null;
+    final mes = '${momento.year}-${momento.month.toString().padLeft(2, '0')}';
+    if (valor(claveUltimoBackupMensual) == mes) return null;
+
+    final ruta = await exportar(momento: momento);
+    await _db.into(_db.ajustes).insertOnConflictUpdate(
+          AjustesCompanion.insert(
+            clave: claveUltimoBackupMensual,
+            valor: mes,
+          ),
+        );
+    return ruta;
+  }
+
   /// Exporta todo y devuelve la ruta del archivo generado.
-  Future<String> exportar() async {
+  Future<String> exportar({DateTime? momento}) async {
     final prendas = await _db.select(_db.items).get();
     final conjuntos = await _db.select(_db.outfits).get();
     final items = await _db.select(_db.outfitItems).get();
@@ -150,7 +183,7 @@ class CopiaSeguridadService {
     final zip = ZipEncoder().encodeBytes(archivo);
 
     final destino = await _carpetaDestino();
-    final ahora = DateTime.now();
+    final ahora = momento ?? DateTime.now();
     String dos(int n) => n.toString().padLeft(2, '0');
     final nombre =
         'copia_tevisto_${ahora.year}${dos(ahora.month)}${dos(ahora.day)}_'
