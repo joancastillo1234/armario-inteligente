@@ -1,7 +1,7 @@
 name: tevisto
 description: "Armario Inteligente: asesor de vestuario personal con IA."
 publish_to: 'none'
-version: 0.6.0+3012
+version: 0.7.0+3013
 
 environment:
   sdk: ^3.14.0

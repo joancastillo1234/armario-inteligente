@@ -70,8 +70,8 @@ void main() {
           .toList(growable: false);
     });
 
-    test('Hay 49 etiquetas con vectores de 512 dimensiones', () {
-      expect(etiquetas, hasLength(49));
+    test('Hay 50 etiquetas con vectores de 512 dimensiones', () {
+      expect(etiquetas, hasLength(50));
       for (final e in etiquetas) {
         expect(e.embedding, hasLength(512),
             reason: 'La etiqueta ${e.subcategoria} no mide 512');

@@ -98,12 +98,11 @@ class Valoraciones extends Table {
   IntColumn get valoracion => intEnum<ValoracionOutfit>()();
 }
 
-/// Avatar corporal del usuario (v4).
+/// Avatar corporal del usuario (v4, fotos propias en v5).
 ///
-/// Guarda SOLO medidas numéricas orientativas (cm) y su consentimiento
-/// explícito. Las fotografías del escaneo NUNCA se guardan aquí ni viajan
-/// en las copias de seguridad ordinarias: tras calcular las medidas se
-/// eliminan los originales salvo que el usuario pida lo contrario.
+/// Guarda medidas numéricas orientativas (cm) y su consentimiento
+/// explícito. Las FOTOGRAFÍAS DEL CUERPO que el usuario sube viven en la
+/// tabla [AvatarFotos], solo en el dispositivo y solo tras consentirlo.
 @DataClassName('Avatar')
 class Avatares extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -127,6 +126,28 @@ class Avatares extends Table {
 
   DateTimeColumn get creado => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get actualizado => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Fotografía corporal del usuario usada como avatar 2D real (v5).
+///
+/// Una fila por ángulo (frontal, lateral, espalda). La pose detectada se
+/// guarda normalizada (0-1) para poder superponer prendas y guías sin
+/// volver a ejecutar el modelo. Solo existe con consentimiento explícito
+/// y se borra junto al avatar.
+@DataClassName('AvatarFoto')
+class AvatarFotos extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Ángulo: 'frontal', 'lateral' o 'espalda'.
+  TextColumn get angulo => text().withLength(min: 1, max: 20)();
+
+  /// Ruta del JPEG optimizado en la carpeta `avatar/` del dispositivo.
+  TextColumn get fotoPath => text()();
+
+  /// Pose normalizada (JSON) o null si no se pudo estimar.
+  TextColumn get poseJson => text().nullable()();
+
+  DateTimeColumn get creado => dateTime().withDefault(currentDateAndTime)();
 }
 
 /// Un outfit: conjunto de prendas usado o planificado para una fecha.

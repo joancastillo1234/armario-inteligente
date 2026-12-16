@@ -8,8 +8,10 @@ import '../data/repositories/avatar_repository.dart';
 import '../data/repositories/item_repository.dart';
 import '../data/repositories/outfit_repository.dart';
 import '../data/services/almacen_seguro.dart';
+import '../data/services/avatar_foto_service.dart';
 import '../data/services/backup_service.dart';
 import '../data/services/image_service.dart';
+import '../data/services/prenda_online_service.dart';
 import '../data/services/reconocimiento_service.dart';
 
 /// Base de datos compartida por toda la aplicación.
@@ -36,6 +38,14 @@ final avatarRepoProvider = Provider<AvatarRepository>(
 final avatarProvider =
     FutureProvider.autoDispose<AvatarConConfianza?>(
         (ref) => ref.watch(avatarRepoProvider).obtener());
+
+/// Servicio de fotos del cuerpo del usuario (carpeta dedicada `avatar/`).
+final avatarFotoServiceProvider =
+    Provider<AvatarFotoService>((ref) => AvatarFotoService());
+
+/// Descarga del enlace de una prenda online (solo cuando el usuario pide).
+final prendaOnlineServiceProvider =
+    Provider<PrendaOnlineService>((ref) => PrendaOnlineService());
 
 final imageServiceProvider = Provider<ImageService>((ref) => ImageService());
 

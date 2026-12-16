@@ -4173,6 +4173,363 @@ class AvataresCompanion extends UpdateCompanion<Avatar> {
   }
 }
 
+class $AvatarFotosTable extends AvatarFotos
+    with TableInfo<$AvatarFotosTable, AvatarFoto> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AvatarFotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _anguloMeta = const VerificationMeta('angulo');
+  @override
+  late final GeneratedColumn<String> angulo = GeneratedColumn<String>(
+    'angulo',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 20,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fotoPathMeta = const VerificationMeta(
+    'fotoPath',
+  );
+  @override
+  late final GeneratedColumn<String> fotoPath = GeneratedColumn<String>(
+    'foto_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _poseJsonMeta = const VerificationMeta(
+    'poseJson',
+  );
+  @override
+  late final GeneratedColumn<String> poseJson = GeneratedColumn<String>(
+    'pose_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _creadoMeta = const VerificationMeta('creado');
+  @override
+  late final GeneratedColumn<DateTime> creado = GeneratedColumn<DateTime>(
+    'creado',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    angulo,
+    fotoPath,
+    poseJson,
+    creado,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'avatar_fotos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AvatarFoto> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('angulo')) {
+      context.handle(
+        _anguloMeta,
+        angulo.isAcceptableOrUnknown(data['angulo']!, _anguloMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_anguloMeta);
+    }
+    if (data.containsKey('foto_path')) {
+      context.handle(
+        _fotoPathMeta,
+        fotoPath.isAcceptableOrUnknown(data['foto_path']!, _fotoPathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fotoPathMeta);
+    }
+    if (data.containsKey('pose_json')) {
+      context.handle(
+        _poseJsonMeta,
+        poseJson.isAcceptableOrUnknown(data['pose_json']!, _poseJsonMeta),
+      );
+    }
+    if (data.containsKey('creado')) {
+      context.handle(
+        _creadoMeta,
+        creado.isAcceptableOrUnknown(data['creado']!, _creadoMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AvatarFoto map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AvatarFoto(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      angulo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}angulo'],
+      )!,
+      fotoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}foto_path'],
+      )!,
+      poseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pose_json'],
+      ),
+      creado: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado'],
+      )!,
+    );
+  }
+
+  @override
+  $AvatarFotosTable createAlias(String alias) {
+    return $AvatarFotosTable(attachedDatabase, alias);
+  }
+}
+
+class AvatarFoto extends DataClass implements Insertable<AvatarFoto> {
+  final int id;
+
+  /// Ángulo: 'frontal', 'lateral' o 'espalda'.
+  final String angulo;
+
+  /// Ruta del JPEG optimizado en la carpeta `avatar/` del dispositivo.
+  final String fotoPath;
+
+  /// Pose normalizada (JSON) o null si no se pudo estimar.
+  final String? poseJson;
+  final DateTime creado;
+  const AvatarFoto({
+    required this.id,
+    required this.angulo,
+    required this.fotoPath,
+    this.poseJson,
+    required this.creado,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['angulo'] = Variable<String>(angulo);
+    map['foto_path'] = Variable<String>(fotoPath);
+    if (!nullToAbsent || poseJson != null) {
+      map['pose_json'] = Variable<String>(poseJson);
+    }
+    map['creado'] = Variable<DateTime>(creado);
+    return map;
+  }
+
+  AvatarFotosCompanion toCompanion(bool nullToAbsent) {
+    return AvatarFotosCompanion(
+      id: Value(id),
+      angulo: Value(angulo),
+      fotoPath: Value(fotoPath),
+      poseJson: poseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(poseJson),
+      creado: Value(creado),
+    );
+  }
+
+  factory AvatarFoto.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AvatarFoto(
+      id: serializer.fromJson<int>(json['id']),
+      angulo: serializer.fromJson<String>(json['angulo']),
+      fotoPath: serializer.fromJson<String>(json['fotoPath']),
+      poseJson: serializer.fromJson<String?>(json['poseJson']),
+      creado: serializer.fromJson<DateTime>(json['creado']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'angulo': serializer.toJson<String>(angulo),
+      'fotoPath': serializer.toJson<String>(fotoPath),
+      'poseJson': serializer.toJson<String?>(poseJson),
+      'creado': serializer.toJson<DateTime>(creado),
+    };
+  }
+
+  AvatarFoto copyWith({
+    int? id,
+    String? angulo,
+    String? fotoPath,
+    Value<String?> poseJson = const Value.absent(),
+    DateTime? creado,
+  }) => AvatarFoto(
+    id: id ?? this.id,
+    angulo: angulo ?? this.angulo,
+    fotoPath: fotoPath ?? this.fotoPath,
+    poseJson: poseJson.present ? poseJson.value : this.poseJson,
+    creado: creado ?? this.creado,
+  );
+  AvatarFoto copyWithCompanion(AvatarFotosCompanion data) {
+    return AvatarFoto(
+      id: data.id.present ? data.id.value : this.id,
+      angulo: data.angulo.present ? data.angulo.value : this.angulo,
+      fotoPath: data.fotoPath.present ? data.fotoPath.value : this.fotoPath,
+      poseJson: data.poseJson.present ? data.poseJson.value : this.poseJson,
+      creado: data.creado.present ? data.creado.value : this.creado,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AvatarFoto(')
+          ..write('id: $id, ')
+          ..write('angulo: $angulo, ')
+          ..write('fotoPath: $fotoPath, ')
+          ..write('poseJson: $poseJson, ')
+          ..write('creado: $creado')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, angulo, fotoPath, poseJson, creado);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AvatarFoto &&
+          other.id == this.id &&
+          other.angulo == this.angulo &&
+          other.fotoPath == this.fotoPath &&
+          other.poseJson == this.poseJson &&
+          other.creado == this.creado);
+}
+
+class AvatarFotosCompanion extends UpdateCompanion<AvatarFoto> {
+  final Value<int> id;
+  final Value<String> angulo;
+  final Value<String> fotoPath;
+  final Value<String?> poseJson;
+  final Value<DateTime> creado;
+  const AvatarFotosCompanion({
+    this.id = const Value.absent(),
+    this.angulo = const Value.absent(),
+    this.fotoPath = const Value.absent(),
+    this.poseJson = const Value.absent(),
+    this.creado = const Value.absent(),
+  });
+  AvatarFotosCompanion.insert({
+    this.id = const Value.absent(),
+    required String angulo,
+    required String fotoPath,
+    this.poseJson = const Value.absent(),
+    this.creado = const Value.absent(),
+  }) : angulo = Value(angulo),
+       fotoPath = Value(fotoPath);
+  static Insertable<AvatarFoto> custom({
+    Expression<int>? id,
+    Expression<String>? angulo,
+    Expression<String>? fotoPath,
+    Expression<String>? poseJson,
+    Expression<DateTime>? creado,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (angulo != null) 'angulo': angulo,
+      if (fotoPath != null) 'foto_path': fotoPath,
+      if (poseJson != null) 'pose_json': poseJson,
+      if (creado != null) 'creado': creado,
+    });
+  }
+
+  AvatarFotosCompanion copyWith({
+    Value<int>? id,
+    Value<String>? angulo,
+    Value<String>? fotoPath,
+    Value<String?>? poseJson,
+    Value<DateTime>? creado,
+  }) {
+    return AvatarFotosCompanion(
+      id: id ?? this.id,
+      angulo: angulo ?? this.angulo,
+      fotoPath: fotoPath ?? this.fotoPath,
+      poseJson: poseJson ?? this.poseJson,
+      creado: creado ?? this.creado,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (angulo.present) {
+      map['angulo'] = Variable<String>(angulo.value);
+    }
+    if (fotoPath.present) {
+      map['foto_path'] = Variable<String>(fotoPath.value);
+    }
+    if (poseJson.present) {
+      map['pose_json'] = Variable<String>(poseJson.value);
+    }
+    if (creado.present) {
+      map['creado'] = Variable<DateTime>(creado.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AvatarFotosCompanion(')
+          ..write('id: $id, ')
+          ..write('angulo: $angulo, ')
+          ..write('fotoPath: $fotoPath, ')
+          ..write('poseJson: $poseJson, ')
+          ..write('creado: $creado')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4183,6 +4540,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MeteoCacheTable meteoCache = $MeteoCacheTable(this);
   late final $ValoracionesTable valoraciones = $ValoracionesTable(this);
   late final $AvataresTable avatares = $AvataresTable(this);
+  late final $AvatarFotosTable avatarFotos = $AvatarFotosTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4195,6 +4553,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     meteoCache,
     valoraciones,
     avatares,
+    avatarFotos,
   ];
 }
 
@@ -6640,6 +6999,209 @@ typedef $$AvataresTableProcessedTableManager =
       Avatar,
       PrefetchHooks Function()
     >;
+typedef $$AvatarFotosTableCreateCompanionBuilder =
+    AvatarFotosCompanion Function({
+      Value<int> id,
+      required String angulo,
+      required String fotoPath,
+      Value<String?> poseJson,
+      Value<DateTime> creado,
+    });
+typedef $$AvatarFotosTableUpdateCompanionBuilder =
+    AvatarFotosCompanion Function({
+      Value<int> id,
+      Value<String> angulo,
+      Value<String> fotoPath,
+      Value<String?> poseJson,
+      Value<DateTime> creado,
+    });
+
+class $$AvatarFotosTableFilterComposer
+    extends Composer<_$AppDatabase, $AvatarFotosTable> {
+  $$AvatarFotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get angulo => $composableBuilder(
+    column: $table.angulo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fotoPath => $composableBuilder(
+    column: $table.fotoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get poseJson => $composableBuilder(
+    column: $table.poseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creado => $composableBuilder(
+    column: $table.creado,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AvatarFotosTableOrderingComposer
+    extends Composer<_$AppDatabase, $AvatarFotosTable> {
+  $$AvatarFotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get angulo => $composableBuilder(
+    column: $table.angulo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fotoPath => $composableBuilder(
+    column: $table.fotoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get poseJson => $composableBuilder(
+    column: $table.poseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creado => $composableBuilder(
+    column: $table.creado,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AvatarFotosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AvatarFotosTable> {
+  $$AvatarFotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get angulo =>
+      $composableBuilder(column: $table.angulo, builder: (column) => column);
+
+  GeneratedColumn<String> get fotoPath =>
+      $composableBuilder(column: $table.fotoPath, builder: (column) => column);
+
+  GeneratedColumn<String> get poseJson =>
+      $composableBuilder(column: $table.poseJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get creado =>
+      $composableBuilder(column: $table.creado, builder: (column) => column);
+}
+
+class $$AvatarFotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AvatarFotosTable,
+          AvatarFoto,
+          $$AvatarFotosTableFilterComposer,
+          $$AvatarFotosTableOrderingComposer,
+          $$AvatarFotosTableAnnotationComposer,
+          $$AvatarFotosTableCreateCompanionBuilder,
+          $$AvatarFotosTableUpdateCompanionBuilder,
+          (
+            AvatarFoto,
+            BaseReferences<_$AppDatabase, $AvatarFotosTable, AvatarFoto>,
+          ),
+          AvatarFoto,
+          PrefetchHooks Function()
+        > {
+  $$AvatarFotosTableTableManager(_$AppDatabase db, $AvatarFotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AvatarFotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AvatarFotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AvatarFotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> angulo = const Value.absent(),
+                Value<String> fotoPath = const Value.absent(),
+                Value<String?> poseJson = const Value.absent(),
+                Value<DateTime> creado = const Value.absent(),
+              }) => AvatarFotosCompanion(
+                id: id,
+                angulo: angulo,
+                fotoPath: fotoPath,
+                poseJson: poseJson,
+                creado: creado,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String angulo,
+                required String fotoPath,
+                Value<String?> poseJson = const Value.absent(),
+                Value<DateTime> creado = const Value.absent(),
+              }) => AvatarFotosCompanion.insert(
+                id: id,
+                angulo: angulo,
+                fotoPath: fotoPath,
+                poseJson: poseJson,
+                creado: creado,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AvatarFotosTable, AvatarFoto>(table),
+                  BaseReferences<_$AppDatabase, $AvatarFotosTable, AvatarFoto>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AvatarFotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AvatarFotosTable,
+      AvatarFoto,
+      $$AvatarFotosTableFilterComposer,
+      $$AvatarFotosTableOrderingComposer,
+      $$AvatarFotosTableAnnotationComposer,
+      $$AvatarFotosTableCreateCompanionBuilder,
+      $$AvatarFotosTableUpdateCompanionBuilder,
+      (
+        AvatarFoto,
+        BaseReferences<_$AppDatabase, $AvatarFotosTable, AvatarFoto>,
+      ),
+      AvatarFoto,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6658,4 +7220,6 @@ class $AppDatabaseManager {
       $$ValoracionesTableTableManager(_db, _db.valoraciones);
   $$AvataresTableTableManager get avatares =>
       $$AvataresTableTableManager(_db, _db.avatares);
+  $$AvatarFotosTableTableManager get avatarFotos =>
+      $$AvatarFotosTableTableManager(_db, _db.avatarFotos);
 }

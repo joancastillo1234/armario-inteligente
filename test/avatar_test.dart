@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tevisto/data/database/app_database.dart';
 import 'package:tevisto/data/repositories/avatar_repository.dart';
+import 'package:tevisto/domain/avatar/ajuste_talla.dart';
+import 'package:tevisto/domain/avatar/composicion_probador.dart';
 import 'package:tevisto/domain/avatar/medidas.dart';
+import 'package:tevisto/domain/avatar/pose_foto.dart';
 import 'package:tevisto/domain/models/enums.dart';
 
 void main() {
@@ -155,7 +158,7 @@ void main() {
       expect(await repo.obtener(), isNull);
     });
 
-    test('Una base nueva nace en v4 con la tabla de avatares vacía y '
+    test('Una base nueva nace en v5 con las tablas de avatar vacías y '
         'sin afectar a las prendas', () async {
       await db
           .into(db.items)
@@ -165,9 +168,237 @@ void main() {
               colorPrincipal: '#111111'));
       final prendas = await db.select(db.items).get();
       expect(prendas, isNotEmpty);
-      expect(db.schemaVersion, 4);
-      final avatares = await db.select(db.avatares).get();
-      expect(avatares, isEmpty);
+      expect(db.schemaVersion, 5);
+      expect(await db.select(db.avatares).get(), isEmpty);
+      expect(await db.select(db.avatarFotos).get(), isEmpty);
+    });
+
+    test('Editar medidas CONSERVA las fotos del cuerpo', () async {
+      await repo.guardar(
+        const MedidasCorporales(altura: 178),
+        {'altura': OrigenMedida.usuario},
+        true,
+      );
+      await repo.guardarFoto('frontal', '/tmp/foto_frontal.jpg');
+      await repo.guardar(
+        const MedidasCorporales(altura: 180, pecho: 100),
+        {'altura': OrigenMedida.usuario, 'pecho': OrigenMedida.usuario},
+        true,
+      );
+      final avatar = await repo.obtener();
+      expect(avatar!.tieneFotos, isTrue);
+      expect(avatar.fotoDe('frontal')!.fotoPath, '/tmp/foto_frontal.jpg');
+      expect(repo.aMedidas(avatar.avatar).altura, 180);
+    });
+
+    test('guardarFoto sustituye por ángulo y devuelve la ruta anterior',
+        () async {
+      await repo.guardar(
+        const MedidasCorporales(altura: 178),
+        {'altura': OrigenMedida.usuario},
+        true,
+      );
+      final primera =
+          await repo.guardarFoto('frontal', '/tmp/a.jpg', poseJson: '{}');
+      expect(primera, isNull);
+      final segunda = await repo.guardarFoto('frontal', '/tmp/b.jpg');
+      expect(segunda, '/tmp/a.jpg');
+      final avatar = await repo.obtener();
+      expect(avatar!.fotos, hasLength(1));
+      expect(avatar.fotoPrincipal!.fotoPath, '/tmp/b.jpg');
+    });
+
+    test('Pose normalizada se guarda, recupera y valida', () async {
+      await repo.guardar(
+        const MedidasCorporales(altura: 178),
+        {'altura': OrigenMedida.usuario},
+        true,
+      );
+      final pose = PoseFoto.estandar();
+      await repo.guardarFoto('frontal', '/tmp/a.jpg',
+          poseJson: pose.codificar());
+      final avatar = await repo.obtener();
+      final recuperada = avatar!.poseDe(avatar.fotoPrincipal);
+      expect(recuperada, isNotNull);
+      expect(recuperada!.puntos, hasLength(17));
+      expect(recuperada.hombroIzq!.x, closeTo(pose.hombroIzq!.x, 1e-9));
+    });
+
+    test('Eliminar borra también las filas de fotos', () async {
+      await repo.guardar(
+        const MedidasCorporales(altura: 178),
+        {'altura': OrigenMedida.usuario},
+        true,
+      );
+      await repo.guardarFoto('frontal', '/tmp/a.jpg');
+      final rutas = await repo.eliminar();
+      expect(rutas, ['/tmp/a.jpg']);
+      expect(await repo.obtener(), isNull);
+      expect(await db.select(db.avatarFotos).get(), isEmpty);
+    });
+  });
+
+  group('PoseFoto normalizada', () {
+    test('JSON corrupto devuelve null, nunca lanza', () {
+      expect(PoseFoto.decodificar(null), isNull);
+      expect(PoseFoto.decodificar(''), isNull);
+      expect(PoseFoto.decodificar('no es json'), isNull);
+      expect(PoseFoto.decodificar('{"puntos":[]}'), isNull);
+    });
+
+    test('La pose estándar encajada deja el cuerpo dentro del encuadre',
+        () {
+      final pose = PoseFoto.estandarEncajada();
+      for (final p in pose.puntos) {
+        expect(p.x, inInclusiveRange(0, 1));
+        expect(p.y, inInclusiveRange(0, 1));
+      }
+      // Tobillos cerca del borde inferior útil.
+      expect(pose.tobilloIzq!.y, greaterThan(0.85));
+    });
+  });
+
+  group('ComparadorTallas — probador', () {
+    const comparador = ComparadorTallas();
+
+    test('XL de costumbre probando S: MUY ajustada y holgura negativa',
+        () {
+      final r = comparador.compararSuperior(
+        const MedidasCorporales(altura: 178, pecho: 112),
+        'S',
+      );
+      expect(r.nivel, NivelAjuste.muyAjustada);
+      expect(r.holguraCm, lessThan(-15));
+      expect(r.tallaRecomendada, 'XL');
+      expect(r.escalaVisual, lessThan(1));
+    });
+
+    test('S de costumbre probando XL: MUY grande y escala mayor que 1',
+        () {
+      final r = comparador.compararSuperior(
+        const MedidasCorporales(altura: 175, pecho: 90),
+        'XL',
+      );
+      expect(r.nivel, NivelAjuste.muyGrande);
+      expect(r.holguraCm, greaterThan(20));
+      expect(r.escalaVisual, greaterThan(1.05));
+    });
+
+    test('La medida real de la prenda manda sobre la tabla estándar',
+        () {
+      final r = comparador.compararSuperior(
+        const MedidasCorporales(altura: 178, pecho: 100),
+        'M',
+        pechoPrendaCm: 110,
+      );
+      expect(r.origenPrenda, OrigenTallaPrenda.fabricante);
+      expect(r.confianza, greaterThan(0.8));
+      expect(r.nivel, NivelAjuste.bien);
+    });
+
+    test('Pantalón: 34 habitual probando 40 se ve muy grande', () {
+      final r = comparador.compararPantalon(
+        const MedidasCorporales(altura: 175, cintura: 84),
+        '40',
+      );
+      expect(r.nivel, NivelAjuste.muyGrande);
+      expect(r.tallaRecomendada, '34');
+    });
+
+    test('Pantalón: 34 habitual probando 28 se ve muy ajustado', () {
+      final r = comparador.compararPantalon(
+        const MedidasCorporales(altura: 175, cintura: 84),
+        '28',
+      );
+      expect(r.nivel, NivelAjuste.muyAjustada);
+    });
+
+    test('Sin medidas del usuario compara por talla y baja la confianza',
+        () {
+      final r = comparador.compararSuperior(
+        const MedidasCorporales(altura: 178),
+        'L',
+      );
+      expect(r.confianza, lessThan(0.5));
+      expect(r.descripcion, contains('pecho'));
+    });
+  });
+
+  group('ComposicionProbador — zonas del probador', () {
+    const composicion = ComposicionProbador();
+
+    test('Cada categoría cae en su zona del cuerpo', () {
+      expect(
+        ComposicionProbador.zonaDe(Categoria.chaquetas),
+        ZonaCuerpo.torso,
+      );
+      expect(
+        ComposicionProbador.zonaDe(Categoria.pantalones),
+        ZonaCuerpo.piernas,
+      );
+      expect(
+        ComposicionProbador.zonaDe(Categoria.calzado),
+        ZonaCuerpo.pies,
+      );
+      expect(
+        ComposicionProbador.zonaDe(Categoria.gorras),
+        ZonaCuerpo.cabeza,
+      );
+      expect(
+        ComposicionProbador.zonaDe(Categoria.bufandas),
+        ZonaCuerpo.cuello,
+      );
+    });
+
+    test('La región respeta el encuadre (0-1) y marca colocación real',
+        () {
+      final pose = PoseFoto.estandarEncajada();
+      for (final categoria in Categoria.values) {
+        final r = composicion.regionPara(categoria, pose);
+        expect(r.izquierda, inInclusiveRange(0, 1),
+            reason: 'izquierda de ${categoria.name}');
+        expect(r.arriba, inInclusiveRange(0, 1),
+            reason: 'arriba de ${categoria.name}');
+        expect(r.izquierda + r.ancho, lessThanOrEqualTo(1.0001));
+        expect(r.arriba + r.alto, lessThanOrEqualTo(1.0001));
+        expect(r.colocacionAproximada, isFalse);
+      }
+    });
+
+    test('Sin pose usa la estándar y lo DECLARA como aproximada', () {
+      final r = composicion.regionPara(Categoria.chaquetas, null);
+      expect(r.colocacionAproximada, isTrue);
+      expect(r.zona, ZonaCuerpo.torso);
+    });
+
+    test('Escala > 1 (talla grande) ensancha la prenda visiblemente',
+        () {
+      final pose = PoseFoto.estandarEncajada();
+      final base = composicion.regionPara(Categoria.chaquetas, pose);
+      final grande =
+          composicion.regionPara(Categoria.chaquetas, pose, escala: 1.25);
+      expect(grande.ancho, greaterThan(base.ancho));
+    });
+
+    test('Con hombros muy anchos y talla grande la región no desborda',
+        () {
+      final pose = PoseFoto(List<PuntoPose>.generate(17, (i) {
+        return switch (i) {
+          5 => const PuntoPose(0.02, 0.2, 0.9), // hombro izq
+          6 => const PuntoPose(0.98, 0.2, 0.9), // hombro der
+          11 => const PuntoPose(0.2, 0.45, 0.9), // cadera izq
+          12 => const PuntoPose(0.8, 0.45, 0.9), // cadera der
+          _ => const PuntoPose(0.5, 0.5, 0.9),
+        };
+      }));
+      for (final categoria in Categoria.values) {
+        final r = composicion.regionPara(categoria, pose, escala: 1.4);
+        expect(r.ancho, lessThanOrEqualTo(0.9801),
+            reason: 'ancho de ${categoria.name}');
+        expect(r.izquierda, inInclusiveRange(0, 1));
+        expect(r.izquierda + r.ancho, lessThanOrEqualTo(1.0001),
+            reason: 'derecha de ${categoria.name}');
+      }
     });
   });
 }

@@ -23,10 +23,24 @@ Funciona en **Android** y en **Windows** con la misma base de código (Flutter).
   carpeta en Windows, cámara en el teléfono). Se optimizan automáticamente
   (máx. 1024 px, JPEG calidad 85 + miniatura 256 px) y se detecta el color
   principal sin conexión.
-- **Identificación con IA (opcional)**: compatible con cualquier servicio de
-  chat con visión (OpenAI, Azure, Ollama local…). La clave API se introduce
-  en Ajustes y se guarda **solo en este dispositivo**; nunca va en el código.
-  Si la IA no tiene suficiente confianza, no inventa datos.
+- **Identificación local en el dispositivo**: clasificador CLIP ViT-B/32
+  cuantizado en ONNX, con 50 etiquetas de prenda y dos pasadas de refuerzo
+  cuando hay duda (p. ej. chaqueta de cuero / de moto / bomber). Sin conexión
+  y sin enviar fotos a ningún servidor. También admite un proveedor externo
+  opcional (OpenAI, Azure, Ollama local…), cuya clave se guarda solo en este
+  dispositivo. Si no hay confianza suficiente, la app no inventa la categoría.
+- **Avatar real por usuario**: tu cuerpo es una fotografía tuya (frontal, de
+  lado y de espalda), no un maniquí. Las medidas las escribes tú con cinta
+  métrica y tienen prioridad; la estimación desde foto es solo orientativa y
+  se etiqueta como tal. Incluye un aviso visible de que ninguna medida es
+  100 % precisa. Si no subes foto, se muestra una silueta proporcionada.
+  Todo se guarda solo en el dispositivo (base de datos v5, carpeta `avatar/`).
+- **Probador**: pruébate un conjunto guardado sobre tu foto real o una prenda
+  de una tienda online (enlace con imagen Open Graph o foto/captura propia)
+  con una talla concreta. Compara tus medidas con la talla estándar o con las
+  medidas reales de la prenda y muestra si te quedará muy ajustada, bien o
+  demasiado grande, con borde y escala visibles. Es una simulación 2D
+  orientativa, no un render fotorrealista.
 - **Motor de outfits local** (sin depender de IA): reglas + puntuación que
   tienen en cuenta temperatura, lluvia, viento, estación, color, estilo,
   formalidad, disponibilidad y rotación.

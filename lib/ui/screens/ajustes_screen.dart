@@ -16,6 +16,7 @@ import '../widgets/dialogo_paleta.dart';
 import 'avatar_screen.dart';
 import 'historial_screen.dart';
 import 'maleta_screen.dart';
+import 'probador_screen.dart';
 import 'rotacion_screen.dart';
 
 /// Perfil: cabecera personal con accesos a historial, maleta y
@@ -205,10 +206,19 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
           ListTile(
             leading: const Icon(Icons.accessibility_new),
             title: const Text('Mi avatar'),
-            subtitle: const Text('Medidas y tallas'),
+            subtitle: const Text('Tu cuerpo, medidas y tallas'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const AvatarScreen()),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.person_search_outlined),
+            title: const Text('Probador'),
+            subtitle: const Text('Pruébate conjuntos y tallas'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ProbadorScreen()),
             ),
           ),
           ListTile(

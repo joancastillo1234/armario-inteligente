@@ -115,7 +115,7 @@ class AtributosLocales {
           poner('estilo', Estilo.formal);
           poner('formalidad', 4);
           poner('usos', ['Oficina', 'Formal']);
-        } else if (sub.contains('cuero')) {
+        } else if (sub.contains('cuero') || sub.contains('moto')) {
           poner('material', 'Cuero');
           poner('cierre', 'Cremallera');
           poner('estilo', Estilo.callejero);

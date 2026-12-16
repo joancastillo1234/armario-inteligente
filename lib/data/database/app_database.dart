@@ -26,6 +26,10 @@ part 'app_database.g.dart';
 /// - v4: tabla `avatares` con las medidas corporales del usuario y su
 ///   consentimiento. Aditiva: no toca ninguna tabla existente. Las fotos
 ///   del escaneo no se guardan en la base de datos ni en las copias.
+/// - v5: avatar basado en el CUERPO REAL del usuario: tabla nueva
+///   `avatar_fotos` con sus fotografías por ángulo y la pose normalizada.
+///   Aditiva: no se modifica ni borra ninguna fila existente; si el
+///   usuario no sube fotos, el avatar sigue funcionando con medidas.
 @DriftDatabase(tables: [
   Items,
   Outfits,
@@ -34,6 +38,7 @@ part 'app_database.g.dart';
   MeteoCache,
   Valoraciones,
   Avatares,
+  AvatarFotos,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_abrir());
@@ -42,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.paraPruebas(super.ejecutor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -73,6 +78,10 @@ class AppDatabase extends _$AppDatabase {
           // v3 → v4: avatar corporal (tabla nueva, aditiva).
           if (desde < 4) {
             await m.createTable(avatares);
+          }
+          // v4 → v5: fotos del cuerpo del usuario (tabla nueva, aditiva).
+          if (desde < 5) {
+            await m.createTable(avatarFotos);
           }
         },
         beforeOpen: (detalles) async {

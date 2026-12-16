@@ -100,6 +100,7 @@ class _Recomendados extends ConsumerWidget {
                   TarjetaOutfit(
                     porRol: c.porRol,
                     pie: 'Para el ${formato.format(c.conjunto.fecha)}',
+                    mostrarProbador: true,
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -181,6 +182,7 @@ class _Guardados extends ConsumerWidget {
                             if (c.conjunto.tempReal != null)
                               '${c.conjunto.tempReal!.toStringAsFixed(0)} °C',
                           ].join(' · '),
+                          mostrarProbador: true,
                         ),
                       ],
                     ),
@@ -285,7 +287,7 @@ class _Favoritos extends ConsumerWidget {
             return Column(
               children: [
                 for (final porRol in favoritos) ...[
-                  TarjetaOutfit(porRol: porRol),
+                  TarjetaOutfit(porRol: porRol, mostrarProbador: true),
                   const SizedBox(height: 10),
                 ],
               ],

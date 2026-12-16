@@ -56,6 +56,23 @@ def preprocesar(proc, path):
     return proc(images=img, return_tensors="np")["pixel_values"]
 
 
+def preprocesar_refuerzo(proc, path):
+    """Tensores de la segunda pasada (encuadre completo y franja superior),
+    idénticos a `_tensoresClipRefuerzo` del clasificador."""
+    img = Image.open(path).convert("RGB")
+    completo = proc(images=img.resize((224, 224)), return_tensors="np")[
+        "pixel_values"
+    ]
+    w, h = img.size
+    y0 = int(h * 0.06)
+    y1 = int(h * 0.74)
+    superior = proc(
+        images=img.crop((0, y0, w, max(y0 + 8, y1))),
+        return_tensors="np",
+    )["pixel_values"]
+    return completo, superior
+
+
 def evaluar(textos, items, proc):
     sesion = ort.InferenceSession(ONNX, providers=["CPUExecutionProvider"])
     entrada = sesion.get_inputs()[0].name
@@ -67,10 +84,36 @@ def evaluar(textos, items, proc):
     por_grupo = defaultdict(lambda: [0, 0])
     por_etiqueta = defaultdict(lambda: [0, 0])
     confianzas = []
+    refinadas = 0
     for slug, path in items:
         pix = preprocesar(proc, path)
         emb = sesion.run(None, {entrada: pix})[0][0]
         emb = emb / np.linalg.norm(emb)
+        refinada = False
+        probs = _probs(textos, emb)
+        orden = np.argsort(probs)[::-1]
+
+        # Refinamiento condicional, igual que en la app: cuando la primera
+        # pasada es dudosa se promedian recorte central (0.5), encuadre
+        # completo (0.25) y franja superior (0.25).
+        margen = float(probs[orden[0]] - probs[orden[1]])
+        if probs[orden[0]] < 0.55 or margen < 0.12:
+            c_full, c_sup = preprocesar_refuerzo(proc, path)
+            e_full = sesion.run(None, {entrada: c_full})[0][0]
+            e_sup = sesion.run(None, {entrada: c_sup})[0][0]
+            e_full = e_full / np.linalg.norm(e_full)
+            e_sup = e_sup / np.linalg.norm(e_sup)
+            emb_ref = 0.5 * emb + 0.25 * e_full + 0.25 * e_sup
+            emb_ref = emb_ref / np.linalg.norm(emb_ref)
+            probs_ref = _probs(textos, emb_ref)
+            orden_ref = np.argsort(probs_ref)[::-1]
+            if probs_ref[orden_ref[0]] >= probs[orden[0]] - 0.02:
+                emb = emb_ref
+                probs = probs_ref
+                orden = orden_ref
+                refinada = True
+                refinadas += 1
+
         sims = textos @ emb
         logits = sims * 100.0
         probs = np.exp(logits - logits.max())
@@ -98,6 +141,7 @@ def evaluar(textos, items, proc):
             "ok": ok_fino,
             "prob": float(probs[orden[0]]),
             "margen": float(probs[orden[0]] - probs[orden[1]]),
+            "refinada": refinada,
             "top3": [
                 {
                     "etiqueta": ETIQUETAS[int(i)][0],
@@ -117,6 +161,7 @@ def evaluar(textos, items, proc):
         "confianza_media": float(np.mean(confianzas)),
         "confianza_min": float(np.min(confianzas)),
         "confianza_max": float(np.max(confianzas)),
+        "analisis_reforzados": refinadas,
         "por_grupo": {k: v for k, v in sorted(por_grupo.items())},
         "por_etiqueta_predicha": {k: v for k, v in sorted(por_etiqueta.items())},
         "detalle": detalle,
@@ -125,7 +170,8 @@ def evaluar(textos, items, proc):
         f"top-1 categoría {resumen['top1_categoria']:.3f} | "
         f"top-3 {resumen['top3_categoria']:.3f} | "
         f"top-1 subcategoría {resumen['top1_subcategoria']:.3f} | "
-        f"top-3 {resumen['top3_subcategoria']:.3f}"
+        f"top-3 {resumen['top3_subcategoria']:.3f} | "
+        f"reforzados {refinadas}"
     )
     print(
         f"confianza media {resumen['confianza_media']:.3f} "
@@ -135,6 +181,13 @@ def evaluar(textos, items, proc):
         if ok < total:
             print(f"  fallo {grupo:<14} {ok}/{total}")
     return resumen
+
+
+def _probs(textos, emb):
+    logits = (textos @ emb) * 100.0
+    probs = np.exp(logits - logits.max())
+    probs /= probs.sum()
+    return probs
 
 
 def main() -> None:
@@ -150,7 +203,7 @@ def main() -> None:
     etiquetas_json = {
         "modelo": MODEL_ID,
         "licencia": "MIT",
-        "version": 2,
+        "version": 3,
         "entrada": {
             "alto": 224,
             "ancho": 224,

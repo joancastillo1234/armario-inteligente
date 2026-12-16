@@ -120,6 +120,13 @@ void main() {
     expect(ok.categoria, Categoria.chaquetas,
         reason: 'Una chaqueta de motorista no puede salir como '
             '${ok.categoria.etiqueta}');
+    expect(
+      const {'chaqueta de cuero', 'chaqueta de moto', 'chaqueta'},
+      contains(ok.subcategoria),
+      reason: 'La subcategoría reconocida fue "${ok.subcategoria}": la foto '
+          'es una chaqueta de motorista y la etiqueta debe ser de chaqueta '
+          'de cuero o de moto, nunca una sudadera o bomber',
+    );
   }, timeout: const Timeout(Duration(minutes: 3)));
 
   test('Un archivo ilegible produce un error tipado, no un falso éxito',

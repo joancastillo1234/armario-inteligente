@@ -70,6 +70,7 @@ class SeccionOutfitDiario extends ConsumerWidget {
           const SizedBox(height: 8),
           TarjetaOutfit(
             porRol: aceptado.porRol,
+            mostrarProbador: true,
             titulo: 'Tu outfit de hoy',
             pie: aceptado.conjunto.condicion.isEmpty
                 ? null
@@ -129,6 +130,7 @@ class SeccionOutfitDiario extends ConsumerWidget {
         ],
         TarjetaOutfit(
           porRol: sugerido.porRol,
+          mostrarProbador: true,
           explicaciones: sugerido.explicaciones,
           pendientes: sugerido.pendientes,
           titulo: 'Perfecto para hoy',

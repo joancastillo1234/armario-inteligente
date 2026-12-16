@@ -108,6 +108,7 @@ class AnalisisLocalOk extends ResultadoAnalisisLocal {
     required this.alternativas,
     required this.latencia,
     this.margen = 1,
+    this.refinada = false,
   });
 
   final Categoria categoria;
@@ -121,13 +122,22 @@ class AnalisisLocalOk extends ResultadoAnalisisLocal {
   final List<HipotesisPrenda> alternativas;
   final Duration latencia;
 
+  /// Verdadero cuando la segunda pasada (recorte reforzado) cambió o
+  /// confirmó la hipótesis: la interfaz puede explicar que el análisis
+  /// dedicó más esfuerzo a esta imagen.
+  final bool refinada;
+
   /// La sugerencia es una detección visual del modelo (origen A).
   bool get esDeteccionVisual => true;
+
+  /// Dos hipótesis casi empatadas: la interfaz debe presentarlas como
+  /// alternativas y nunca como certeza.
+  bool get ambiguo => margen < 0.12;
 
   /// Verdadero cuando hay confianza y además ventaja clara sobre la
   /// alternativa; solo entonces la interfaz la presenta como «detectado».
   bool get fiable =>
-      confianza >= ClasificadorLocal.umbralFiable && margen >= 0.05;
+      confianza >= ClasificadorLocal.umbralFiable && margen >= 0.12;
 }
 
 /// El modelo ejecutó correctamente pero ninguna clase supera el umbral.
@@ -425,6 +435,7 @@ class ClasificadorLocal {
     final reloj = Stopwatch()..start();
     List<double>? probabilidades;
     List<double>? embedding;
+    var refinada = false;
     try {
       embedding = await _incrustar(bytes);
       if (embedding == null) {
@@ -435,6 +446,37 @@ class ClasificadorLocal {
         );
       }
       probabilidades = _puntuar(embedding);
+
+      // Segunda pasada SOLO cuando la primera queda dudosa: recorte
+      // central + encuadre completo + parte superior, promediados. En
+      // fotos claras no gasta cómputo extra; en fotos ambiguas recupera
+      // prendas que el recorte central dejaba fuera.
+      final orden = List<int>.generate(probabilidades.length, (i) => i)
+        ..sort((a, b) => probabilidades![b].compareTo(probabilidades[a]));
+      final margen = probabilidades.length > 1
+          ? probabilidades[orden[0]] - probabilidades[orden[1]]
+          : 1.0;
+      if (probabilidades[orden[0]] < 0.55 || margen < 0.12) {
+        final reforzado = await _incrustarRefinado(bytes, embedding);
+        if (reforzado != null) {
+          final probabilidadesRefinadas = _puntuar(reforzado);
+          final mejorOriginal = probabilidades[orden[0]];
+          final ordenRefinado =
+              List<int>.generate(probabilidadesRefinadas.length, (i) => i)
+                ..sort((a, b) =>
+                    probabilidadesRefinadas[b]
+                        .compareTo(probabilidadesRefinadas[a]));
+          // Se acepta el análisis reforzado si no pierde confianza de
+          // forma apreciable: así evita empeorar fotos que ya estaban
+          // bien identificadas.
+          if (probabilidadesRefinadas[ordenRefinado[0]] >=
+              mejorOriginal - 0.02) {
+            probabilidades = probabilidadesRefinadas;
+            embedding = reforzado;
+            refinada = true;
+          }
+        }
+      }
     } catch (e) {
       return AnalisisLocalError(
         tipo: TipoErrorAnalisis.inferenciaFallida,
@@ -483,6 +525,7 @@ class ClasificadorLocal {
           : mejor.probabilidad,
       alternativas: alternativas,
       latencia: reloj.elapsed,
+      refinada: refinada,
     );
   }
 
@@ -496,6 +539,34 @@ class ClasificadorLocal {
     final datos = await Isolate.run(() => _tensorClip(bytes));
     if (datos == null) return null;
     return _ejecutarEnAislado(datos);
+  }
+
+  /// Segunda pasada de refuerzo: promedia la incrustación del recorte
+  /// central con la del encuadre completo y la de la franja superior de la
+  /// foto (donde suele quedar la prenda cuando el recorte central la
+  /// corta). Cada incrustación se normaliza antes de mezclar.
+  Future<List<double>?> _incrustarRefinado(
+    Uint8List bytes,
+    List<double> central,
+  ) async {
+    final tensores = await Isolate.run(() => _tensoresClipRefuerzo(bytes));
+    if (tensores == null) return null;
+
+    final pesos = [0.5, 0.25, 0.25];
+    final partes = <List<double>>[central];
+    for (final tensor in tensores) {
+      partes.add(await _ejecutarEnAislado(tensor));
+    }
+
+    final suma = List<double>.filled(partes.first.length, 0);
+    for (var i = 0; i < partes.length && i < pesos.length; i++) {
+      final norma = math.sqrt(partes[i].fold<double>(0, (a, b) => a + b * b));
+      if (norma == 0) continue;
+      for (var j = 0; j < suma.length; j++) {
+        suma[j] += pesos[i] * partes[i][j] / norma;
+      }
+    }
+    return suma;
   }
 
   /// Similitud coseno entre la imagen y las incrustaciones de texto
@@ -636,5 +707,56 @@ Float32List? _tensorClip(Uint8List bytes) {
     }
   }
   return datos;
+}
+
+/// Tensores adicionales para la segunda pasada: encuadre completo cuadrado
+/// y franja superior (6 %–74 % de la altura, ancho completo). Devuelve null
+/// si la imagen no se puede leer.
+List<Float32List>? _tensoresClipRefuerzo(Uint8List bytes) {
+  const lado = 224;
+  final imagen = img.decodeImage(bytes);
+  if (imagen == null) return null;
+
+  Float32List de(img.Image fuente) {
+    final escalada = img.copyResize(
+      fuente,
+      width: lado,
+      height: lado,
+      interpolation: img.Interpolation.cubic,
+    );
+    const media = [0.48145466, 0.4578275, 0.40821073];
+    const desviacion = [0.26862954, 0.26130258, 0.27577711];
+    const plano = lado * lado;
+    final datos = Float32List(3 * plano);
+    for (var y = 0; y < lado; y++) {
+      for (var x = 0; x < lado; x++) {
+        final px = escalada.getPixel(x, y);
+        final i = y * lado + x;
+        datos[i] = (px.r / 255.0 - media[0]) / desviacion[0];
+        datos[plano + i] = (px.g / 255.0 - media[1]) / desviacion[1];
+        datos[2 * plano + i] = (px.b / 255.0 - media[2]) / desviacion[2];
+      }
+    }
+    return datos;
+  }
+
+  // Encuadre completo (comprime a cuadrado): conserva la silueta completa.
+  final completo = de(imagen);
+
+  // Franja superior: la prenda suele ocupar el tercio alto cuando la foto
+  // es de cuerpo entero.
+  final y0 = (imagen.height * 0.06).round();
+  final y1 = (imagen.height * 0.74).round();
+  final superior = de(
+    img.copyCrop(
+      imagen,
+      x: 0,
+      y: y0,
+      width: imagen.width,
+      height: math.max(8, y1 - y0),
+    ),
+  );
+
+  return [completo, superior];
 }
 

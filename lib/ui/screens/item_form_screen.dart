@@ -1340,9 +1340,13 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                             ? 'Detectado en el dispositivo: '
                                 '${_mayuscula(ok.subcategoria)} · '
                                 '${(ok.confianza * 100).round()}%'
-                            : 'Sugerencia con confianza baja: '
-                                '${_mayuscula(ok.subcategoria)} · '
-                                '${(ok.confianza * 100).round()}%',
+                            : ok.ambiguo
+                                ? 'Dos tipos muy parecidos: '
+                                    '${_mayuscula(ok.subcategoria)} frente a '
+                                    '${_mayuscula(ok.alternativas[1].subcategoria)}'
+                                : 'Sugerencia con confianza baja: '
+                                    '${_mayuscula(ok.subcategoria)} · '
+                                    '${(ok.confianza * 100).round()}%',
                         style: tt.bodySmall
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
@@ -1356,8 +1360,11 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                   fiable
                       ? 'Origen A · modelo local, sin conexión. Revisa y '
                           'corrige lo que quieras.'
-                      : 'Origen A · modelo local. La confianza es baja: '
-                          'confirma o elige otra opción.',
+                      : ok.ambiguo
+                          ? 'Origen A · modelo local. Las dos opciones se '
+                              'parecen mucho: confirma cuál es la correcta.'
+                          : 'Origen A · modelo local. La confianza es baja: '
+                              'confirma o elige otra opción.',
                   style: tt.labelSmall,
                 ),
                 if (ok.alternativas.length > 1) ...[

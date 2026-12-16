@@ -8,6 +8,7 @@ import '../../data/database/app_database.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/outfit/capas.dart';
 import '../../domain/outfit/motor_outfits.dart';
+import '../screens/probador_screen.dart';
 import 'dialogo_paleta.dart';
 
 /// Tarjeta de outfit al estilo de la referencia premium: banda con
@@ -25,6 +26,7 @@ class TarjetaOutfit extends StatelessWidget {
     this.etiquetaEstilo,
     this.porcentajeEstilo,
     this.pendientes = const [],
+    this.mostrarProbador = false,
   });
 
   final Map<Rol, List<Prenda>> porRol;
@@ -47,6 +49,10 @@ class TarjetaOutfit extends StatelessWidget {
   /// Requisitos de sastrería que el conjunto no cumple. Si hay alguno, la
   /// tarjeta se presenta como incompleta en lugar de fingir un look cerrado.
   final List<RequisitoPendiente> pendientes;
+
+  /// Muestra el botón «Probar en mi cuerpo» que abre el PROBADOR con este
+  /// conjunto superpuesto sobre la foto del usuario.
+  final bool mostrarProbador;
 
   @override
   Widget build(BuildContext context) {
@@ -381,6 +387,21 @@ class TarjetaOutfit extends StatelessWidget {
                         ),
                       ),
                   ],
+                ),
+              ),
+            ],
+            if (mostrarProbador) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.tonalIcon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ProbadorScreen(porRol: porRol),
+                    ),
+                  ),
+                  icon: const Icon(Icons.person_search_outlined, size: 19),
+                  label: const Text('Probar en mi cuerpo'),
                 ),
               ),
             ],

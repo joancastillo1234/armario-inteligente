@@ -19,7 +19,7 @@ void main() {
     await db.close();
   });
 
-  testWidgets('Flujo completo: presentación → crear → silueta y talla',
+  testWidgets('Flujo completo: presentación → medidas → ficha y talla',
       (tester) async {
     // Viewport alto para que la hoja de edición quepa completa y todos los
     // controles sean alcanzables con un tap directo.
@@ -36,12 +36,12 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    // Estado inicial: presentación con la explicación de privacidad.
-    expect(find.text('Solo números'), findsOneWidget);
-    expect(find.text('Escanearme con una foto'), findsOneWidget);
+    // Estado inicial: presentación con el cuerpo real como protagonista.
+    expect(find.text('Tu cuerpo es el avatar'), findsOneWidget);
+    expect(find.text('Subir mi foto de cuerpo'), findsOneWidget);
 
     // Abrir la hoja de edición manual.
-    await tester.tap(find.text('Prefiero poner mis medidas a mano'));
+    await tester.tap(find.text('Poner mis medidas a mano'));
     await tester.pumpAndSettle();
 
     // El botón de guardar está DESHABILITADO sin consentimiento.
@@ -62,11 +62,18 @@ void main() {
     await tester.tap(find.text('Guardar medidas'));
     await tester.pumpAndSettle();
 
-    // El avatar existe: silueta, medidas y recomendación visibles.
+    // El avatar existe: banner honesto, medidas, recomendación y probador.
     expect(find.text('Mi avatar'), findsOneWidget);
     expect(find.byType(SiluetaAvatar), findsOneWidget);
     expect(find.text('100 cm'), findsOneWidget);
     expect(find.text('Talla superior'), findsOneWidget);
     expect(find.text('Confianza 75%'), findsOneWidget);
+    // El banner de honestidad está siempre presente.
+    expect(
+      find.textContaining('100% precisa'),
+      findsOneWidget,
+    );
+    // Y el acceso al probador.
+    expect(find.text('Abrir el probador'), findsOneWidget);
   });
 }

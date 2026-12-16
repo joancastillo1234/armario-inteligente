@@ -103,6 +103,7 @@ ETIQUETAS: list[tuple[str, str, list[str]]] = [
     ("chaqueta bomber", "chaquetas", [
         "a photo of a bomber jacket",
         "a zip-up bomber jacket with ribbed cuffs",
+        "an MA-1 bomber jacket with a utility pocket on the sleeve",
     ]),
     ("chaqueta vaquera", "chaquetas", [
         "a photo of a denim jacket with long sleeves",
@@ -113,6 +114,21 @@ ETIQUETAS: list[tuple[str, str, list[str]]] = [
         "a photo of a leather jacket",
         "a black leather biker jacket with a zip",
         "a smooth leather moto jacket",
+        "a black leather motorcycle jacket with an asymmetric diagonal "
+        "zipper and metal hardware",
+        "a leather biker jacket with a snap-down collar and zipped cuffs, "
+        "no hood",
+        "a heavy biker jacket with lapels and a diagonal front zip",
+    ]),
+    # La moto merece etiqueta propia: comparte material con la chaqueta de
+    # cuero, pero el usuario la busca y la corrige como «chaqueta de moto».
+    # Las dos etiquetas son aceptadas en el banco para no castigar esa
+    # ambigüedad real; la interfaz muestra siempre las alternativas.
+    ("chaqueta de moto", "chaquetas", [
+        "a photo of a motorcycle jacket",
+        "a black leather biker jacket with a diagonal front zipper",
+        "a moto jacket with shoulder panels and zipped pockets",
+        "a leather motorcycle riding jacket with metal zippers and no hood",
     ]),
     # --- Abrigos -------------------------------------------------------------
     ("abrigo", "abrigos", [
@@ -260,9 +276,9 @@ ACEPTADAS: dict[str, tuple[str, ...]] = {
     "jersey": ("jersey", "jersey de cuello redondo", "jersey de cuello pico",
                "jersey de cuello vuelto"),
     "sudadera": ("sudadera", "sudadera con capucha"),
-    "chaqueta_moto": ("chaqueta de cuero", "chaqueta"),
+    "chaqueta_moto": ("chaqueta de moto", "chaqueta de cuero", "chaqueta"),
     "chaqueta_denim": ("chaqueta vaquera", "chaqueta"),
-    "chaqueta_cuero": ("chaqueta de cuero", "chaqueta"),
+    "chaqueta_cuero": ("chaqueta de cuero", "chaqueta de moto", "chaqueta"),
     "pantalon": ("pantalón", "pantalón chino", "pantalón de vestir"),
     "vaqueros": ("vaquero",),
     "vestido": ("vestido",),
@@ -280,7 +296,7 @@ ACEPTADAS: dict[str, tuple[str, ...]] = {
 
 # Subcategoría esperada cuando el banco permite varias: la primera es la fina.
 ESPERADO_FINO: dict[str, str] = {
-    "chaqueta_moto": "chaqueta de cuero",
+    "chaqueta_moto": "chaqueta de moto",
     "chaqueta_denim": "chaqueta vaquera",
     "chaqueta_cuero": "chaqueta de cuero",
     "gorro": "gorro de lana",

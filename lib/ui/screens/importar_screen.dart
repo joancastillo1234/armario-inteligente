@@ -981,12 +981,17 @@ class _ImportarScreenState extends ConsumerState<ImportarScreen> {
           item.alternativas = ok.alternativas;
           // Nombre combinado: solo si la detección es fiable y el usuario
           // no lo ha editado a mano.
-          if (!item.nombreEditadoManual && pipeline.nombreSugerido != null) {
+          if (!item.nombreEditadoManual &&
+              ok.fiable &&
+              pipeline.nombreSugerido != null) {
             item.nombre = _mayuscula(pipeline.nombreSugerido!);
           }
-          item.error = ok.confianza < ClasificadorLocal.umbralFiable
-              ? 'Confianza baja (${(ok.confianza * 100).round()}%): '
-                  'revisa el tipo antes de guardar.'
+          item.error = !ok.fiable
+              ? (ok.ambiguo
+                  ? 'Dos tipos muy parecidos: elige el correcto antes de '
+                      'guardar.'
+                  : 'Confianza baja (${(ok.confianza * 100).round()}%): '
+                      'revisa el tipo antes de guardar.')
               : null;
         case final AnalisisLocalSinCoincidencia sin:
           item.error = 'No identificada con seguridad '

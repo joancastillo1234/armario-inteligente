@@ -118,7 +118,7 @@ class HistorialScreen extends ConsumerWidget {
                       fontSize: 12, color: esquema.onSurfaceVariant),
                 ),
               ),
-            TarjetaOutfit(porRol: conjunto.porRol),
+            TarjetaOutfit(porRol: conjunto.porRol, mostrarProbador: true),
           ],
         ),
       ),

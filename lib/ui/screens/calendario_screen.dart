@@ -344,7 +344,7 @@ class _CalendarioScreenState extends ConsumerState<CalendarioScreen> {
                 style: const TextStyle(fontSize: 12),
               ),
             const SizedBox(height: 8),
-            TarjetaOutfit(porRol: conjunto.porRol),
+            TarjetaOutfit(porRol: conjunto.porRol, mostrarProbador: true),
           ],
         ),
       ),

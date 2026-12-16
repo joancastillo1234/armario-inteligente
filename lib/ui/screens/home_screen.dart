@@ -182,12 +182,16 @@ class HomeScreen extends ConsumerWidget {
                 color: esquema.onSurfaceVariant,
               ),
               const SizedBox(width: 6),
-              Text(
-                fecha[0].toUpperCase() + fecha.substring(1),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: esquema.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
+              Expanded(
+                child: Text(
+                  fecha[0].toUpperCase() + fecha.substring(1),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: esquema.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
               ),
             ],
           ),
